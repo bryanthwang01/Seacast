@@ -1,6 +1,6 @@
 //
-//  GLInputController.cpp
-//  Geometry Lab
+//  SCInputController.cpp
+//  Secast
 //
 //  This class buffers in input from the devices and converts it into its
 //  semantic meaning. If your game had an option that allows the player to
@@ -55,13 +55,13 @@ bool InputController::init() {
     if (mouse) {
         mouse->setPointerAwareness(Mouse::PointerAwareness::DRAG);
         _mouseKey = mouse->acquireKey();
-        mouse->addPressListener(_mouseKey,[this](const cugl::MouseEvent& event, Uint8 clicks, bool focus) {
+        mouse->addPressListener(_mouseKey,[=,this](const cugl::MouseEvent& event, Uint8 clicks, bool focus) {
             this->buttonDownCB(event,clicks,focus);
         });
-        mouse->addReleaseListener(_mouseKey,[this](const cugl::MouseEvent& event, Uint8 clicks, bool focus) {
+        mouse->addReleaseListener(_mouseKey,[=,this](const cugl::MouseEvent& event, Uint8 clicks, bool focus) {
             this->buttonUpCB(event,clicks,focus);
         });
-        mouse->addDragListener(_mouseKey,[this](const cugl::MouseEvent& event, const Vec2 previous, bool focus) {
+        mouse->addDragListener(_mouseKey,[=,this](const cugl::MouseEvent& event, const Vec2 previous, bool focus) {
             this->motionCB(event,previous,focus);
         });
         _active = true;

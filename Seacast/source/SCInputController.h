@@ -1,6 +1,6 @@
 //
-//  GLInputController.h
-//  Geometry Lab
+//  InputController.h
+//  Seacast
 //
 //  This class buffers in input from the devices and converts it into its
 //  semantic meaning. If your game had an option that allows the player to
@@ -11,8 +11,8 @@
 //  Author: Walker M. White
 //  Version: 1/29/24
 //
-#ifndef __SC_INPUT_CONTROLLER_H__
-#define __SC_INPUT_CONTROLLER_H__
+#ifndef __GL_INPUT_CONTROLLER_H__
+#define __GL_INPUT_CONTROLLER_H__
 
 /**
  * Device-independent input manager.

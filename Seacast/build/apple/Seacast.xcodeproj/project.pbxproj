@@ -8,17 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		AB1ECF72041B5B548912DAFD /* json in Resources */ = {isa = PBXBuildFile; fileRef = AAA65345A24E57179F4BB2EB /* json */; };
+		AB3151A302485477B397F43D /* widgets in Resources */ = {isa = PBXBuildFile; fileRef = AA4D962C05E6584BA243D891 /* widgets */; };
 		ABF9657C72E255AE843B7659 /* textures in Resources */ = {isa = PBXBuildFile; fileRef = AA29F770BBE7550BB7E91663 /* textures */; };
-		BB17E558838C56948D115147 /* PhysicsSystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BABE9CA162855A2A84BE7402 /* PhysicsSystem.cpp */; };
-		BB53D19622EB5CAB95AAD3BE /* CollisionSystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA684179A7345676A18A7341 /* CollisionSystem.cpp */; };
-		BB55AC27CCE95ECF8536D946 /* WizardSystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA98750C86DB50C6AA09A49A /* WizardSystem.cpp */; };
+		BB405226E456514388673D4B /* OceanScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA5DF896D51B50DBAF82BFE7 /* OceanScene.cpp */; };
 		BB5CBCED068A5F4E8DE29727 /* SCApp.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BABA9E2277565B75B9DA0F78 /* SCApp.cpp */; };
-		BB6725DA0BC45146B20EAF43 /* MovementSystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BABB99716E135A7699C4C204 /* MovementSystem.cpp */; };
-		BBB4501DD89758EAB4E763B0 /* AISystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA65053847A45BB0BD1F630C /* AISystem.cpp */; };
 		BBBAF4131DE55E4D8B496423 /* SCInputController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAE17D2295D953E49418E597 /* SCInputController.cpp */; };
-		BBC25500989F5D30A185C792 /* PlayercontrolSystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAAF17D5FED156F182918B02 /* PlayercontrolSystem.cpp */; };
-		BBC7FCA0ACB4531DBDEE9E64 /* SCGameScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA5AA27CEC4D5D28BD1880AC /* SCGameScene.cpp */; };
-		BBDA57F1861D57209EBD9C12 /* PlayerShip.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA2294FC782757E8B43C8DF8 /* PlayerShip.cpp */; };
+		BBDBE3AD26ED5543A12723DB /* DeckScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA61840F9314573D84DEDFB5 /* DeckScene.cpp */; };
 		EB0F3CB827FB9FD40037CC66 /* Mac.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EB0F3CB327FB9FD40037CC66 /* Mac.xcassets */; platformFilters = (macos, ); };
 		EB19F8A92EF5B593003D11B2 /* libcugl-backend-opengl.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EB19F8A62EF5B549003D11B2 /* libcugl-backend-opengl.a */; platformFilters = (ios, macos, tvos, xros, ); };
 		EB19F8C02EF5B5E0003D11B2 /* ApplicationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EB19F8BF2EF5B5E0003D11B2 /* ApplicationServices.framework */; platformFilters = (maccatalyst, macos, ); };
@@ -139,27 +134,16 @@
 
 /* Begin PBXFileReference section */
 		AA29F770BBE7550BB7E91663 /* textures */ = {isa = PBXFileReference; lastKnownFileType = folder; path = textures; sourceTree = "<group>"; };
+		AA4D962C05E6584BA243D891 /* widgets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = widgets; sourceTree = "<group>"; };
 		AAA65345A24E57179F4BB2EB /* json */ = {isa = PBXFileReference; lastKnownFileType = folder; path = json; sourceTree = "<group>"; };
 		BA12BB1BCA6059AF8EAADD18 /* SCApp.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SCApp.h; sourceTree = "<group>"; };
-		BA189828DB2455B5BFCC7A8E /* WizardSystem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WizardSystem.h; sourceTree = "<group>"; };
-		BA1A05AA33815F868B2F925D /* CollisionSystem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CollisionSystem.h; sourceTree = "<group>"; };
-		BA2294FC782757E8B43C8DF8 /* PlayerShip.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PlayerShip.cpp; sourceTree = "<group>"; };
-		BA3B0C1D08F35BE4997F06A7 /* PhysicsSystem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PhysicsSystem.h; sourceTree = "<group>"; };
-		BA4F4C1839315B6ABB693A4E /* SCGameScene.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SCGameScene.h; sourceTree = "<group>"; };
-		BA5AA27CEC4D5D28BD1880AC /* SCGameScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SCGameScene.cpp; sourceTree = "<group>"; };
-		BA65053847A45BB0BD1F630C /* AISystem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = AISystem.cpp; sourceTree = "<group>"; };
-		BA66843D726A55EA977C41B8 /* PlayerShip.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PlayerShip.h; sourceTree = "<group>"; };
-		BA684179A7345676A18A7341 /* CollisionSystem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CollisionSystem.cpp; sourceTree = "<group>"; };
-		BA6C5A7D0C23518F818DE922 /* PlayercontrolSystem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PlayercontrolSystem.h; sourceTree = "<group>"; };
+		BA5DF896D51B50DBAF82BFE7 /* OceanScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = OceanScene.cpp; sourceTree = "<group>"; };
+		BA61840F9314573D84DEDFB5 /* DeckScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = DeckScene.cpp; sourceTree = "<group>"; };
 		BA6E53EEB0D951E3ACE7908D /* SCInputController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SCInputController.h; sourceTree = "<group>"; };
-		BA912D54681A505EBD010DE9 /* MovementSystem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MovementSystem.h; sourceTree = "<group>"; };
-		BA98750C86DB50C6AA09A49A /* WizardSystem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = WizardSystem.cpp; sourceTree = "<group>"; };
-		BAAF17D5FED156F182918B02 /* PlayercontrolSystem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PlayercontrolSystem.cpp; sourceTree = "<group>"; };
 		BABA9E2277565B75B9DA0F78 /* SCApp.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SCApp.cpp; sourceTree = "<group>"; };
-		BABB99716E135A7699C4C204 /* MovementSystem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MovementSystem.cpp; sourceTree = "<group>"; };
-		BABE9CA162855A2A84BE7402 /* PhysicsSystem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PhysicsSystem.cpp; sourceTree = "<group>"; };
-		BAC3B2FD19FB5B8CB25CB28B /* AISystem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AISystem.h; sourceTree = "<group>"; };
 		BAE17D2295D953E49418E597 /* SCInputController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SCInputController.cpp; sourceTree = "<group>"; };
+		BAEE39C3BF8059DF817CE871 /* DeckScene.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DeckScene.h; sourceTree = "<group>"; };
+		BAFFB9F109CB538AA460E82B /* OceanScene.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = OceanScene.h; sourceTree = "<group>"; };
 		EB0F3C9627FB9DCB0037CC66 /* Seacast.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Seacast.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EB0F3CB027FB9FD40037CC66 /* Landscape.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = Landscape.storyboard; sourceTree = "<group>"; };
 		EB0F3CB127FB9FD40037CC66 /* iOS.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iOS.xcassets; sourceTree = "<group>"; };
@@ -193,7 +177,7 @@
 		EB19F9382EF5D1F6003D11B2 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		EB19F9392EF5D1F6003D11B2 /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
 		EB19F93A2EF5D1F6003D11B2 /* CoreHaptics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreHaptics.framework; path = System/Library/Frameworks/CoreHaptics.framework; sourceTree = SDKROOT; };
-		EB6E0E5D298C1A3300704E87 /* licenses */ = {isa = PBXFileReference; lastKnownFileType = folder; name = licenses; path = ../../../cugl/licenses; sourceTree = "<group>"; };
+		EB6E0E5D298C1A3300704E87 /* licenses */ = {isa = PBXFileReference; lastKnownFileType = folder; name = licenses; path = ../../../../cugl/licenses; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -238,43 +222,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		CD579A1D2056581981786822 /* Entity */ = {
-			isa = PBXGroup;
-			children = (
-				BA2294FC782757E8B43C8DF8 /* PlayerShip.cpp */,
-				BA66843D726A55EA977C41B8 /* PlayerShip.h */,
-			);
-			path = Entity;
-			sourceTree = "<group>";
-		};
-		CDD8F5755A495CC19E4E50E0 /* System */ = {
-			isa = PBXGroup;
-			children = (
-				BA684179A7345676A18A7341 /* CollisionSystem.cpp */,
-				BA98750C86DB50C6AA09A49A /* WizardSystem.cpp */,
-				BABB99716E135A7699C4C204 /* MovementSystem.cpp */,
-				BABE9CA162855A2A84BE7402 /* PhysicsSystem.cpp */,
-				BA65053847A45BB0BD1F630C /* AISystem.cpp */,
-				BAAF17D5FED156F182918B02 /* PlayercontrolSystem.cpp */,
-				BA189828DB2455B5BFCC7A8E /* WizardSystem.h */,
-				BA6C5A7D0C23518F818DE922 /* PlayercontrolSystem.h */,
-				BA912D54681A505EBD010DE9 /* MovementSystem.h */,
-				BAC3B2FD19FB5B8CB25CB28B /* AISystem.h */,
-				BA1A05AA33815F868B2F925D /* CollisionSystem.h */,
-				BA3B0C1D08F35BE4997F06A7 /* PhysicsSystem.h */,
-			);
-			path = System;
-			sourceTree = "<group>";
-		};
-		CDED29DC940250BDB342FA2E /* Scene */ = {
-			isa = PBXGroup;
-			children = (
-				BA5AA27CEC4D5D28BD1880AC /* SCGameScene.cpp */,
-				BA4F4C1839315B6ABB693A4E /* SCGameScene.h */,
-			);
-			path = Scene;
-			sourceTree = "<group>";
-		};
 		EB0F3C8D27FB9DCB0037CC66 = {
 			isa = PBXGroup;
 			children = (
@@ -298,13 +245,14 @@
 		EB0F3C9827FB9DCB0037CC66 /* Source */ = {
 			isa = PBXGroup;
 			children = (
+				BA61840F9314573D84DEDFB5 /* DeckScene.cpp */,
 				BAE17D2295D953E49418E597 /* SCInputController.cpp */,
 				BABA9E2277565B75B9DA0F78 /* SCApp.cpp */,
+				BA5DF896D51B50DBAF82BFE7 /* OceanScene.cpp */,
 				BA6E53EEB0D951E3ACE7908D /* SCInputController.h */,
 				BA12BB1BCA6059AF8EAADD18 /* SCApp.h */,
-				CDED29DC940250BDB342FA2E /* Scene */,
-				CD579A1D2056581981786822 /* Entity */,
-				CDD8F5755A495CC19E4E50E0 /* System */,
+				BAEE39C3BF8059DF817CE871 /* DeckScene.h */,
+				BAFFB9F109CB538AA460E82B /* OceanScene.h */,
 			);
 			name = Source;
 			path = ../../source;
@@ -379,6 +327,7 @@
 			children = (
 				AA29F770BBE7550BB7E91663 /* textures */,
 				AAA65345A24E57179F4BB2EB /* json */,
+				AA4D962C05E6584BA243D891 /* widgets */,
 			);
 			name = Assets;
 			path = ../../assets;
@@ -411,7 +360,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastUpgradeCheck = 1620;
+				LastUpgradeCheck = 2620;
 				TargetAttributes = {
 					EB0F3C9527FB9DCB0037CC66 = {
 						CreatedOnToolsVersion = 13.3;
@@ -529,6 +478,7 @@
 			files = (
 				ABF9657C72E255AE843B7659 /* textures in Resources */,
 				AB1ECF72041B5B548912DAFD /* json in Resources */,
+				AB3151A302485477B397F43D /* widgets in Resources */,
 				EB19F96E2EF5D5FA003D11B2 /* iOS.xcassets in Resources */,
 				EB19F96F2EF5D5FA003D11B2 /* Landscape.storyboard in Resources */,
 				EB19F9702EF5D5FA003D11B2 /* Portrait.storyboard in Resources */,
@@ -544,16 +494,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BBDBE3AD26ED5543A12723DB /* DeckScene.cpp in Sources */,
 				BBBAF4131DE55E4D8B496423 /* SCInputController.cpp in Sources */,
 				BB5CBCED068A5F4E8DE29727 /* SCApp.cpp in Sources */,
-				BBC7FCA0ACB4531DBDEE9E64 /* SCGameScene.cpp in Sources */,
-				BBDA57F1861D57209EBD9C12 /* PlayerShip.cpp in Sources */,
-				BB53D19622EB5CAB95AAD3BE /* CollisionSystem.cpp in Sources */,
-				BB55AC27CCE95ECF8536D946 /* WizardSystem.cpp in Sources */,
-				BB6725DA0BC45146B20EAF43 /* MovementSystem.cpp in Sources */,
-				BB17E558838C56948D115147 /* PhysicsSystem.cpp in Sources */,
-				BBB4501DD89758EAB4E763B0 /* AISystem.cpp in Sources */,
-				BBC25500989F5D30A185C792 /* PlayercontrolSystem.cpp in Sources */,
+				BB405226E456514388673D4B /* OceanScene.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -564,7 +508,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				BOX2D_INCLUDES = "$(SRCROOT)/../../cugl/external/box2d/include";
+				BOX2D_INCLUDES = "$(SRCROOT)/../../../cugl/external/box2d/include";
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
@@ -594,11 +538,14 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CUGL_INCLUDES = "$(SRCROOT)/../../cugl/include";
-				DATACH_INCLUDES = "$(SRCROOT)/../../cugl/external/libdatachannel/include";
+				CUGL_INCLUDES = "$(SRCROOT)/../../../cugl/include";
+				DATACH_INCLUDES = "$(SRCROOT)/../../../cugl/external/libdatachannel/include";
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = A87957CMJY;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = "compiler-default";
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -625,9 +572,10 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				POLY2_INCLUDES = "$(SRCROOT)/../../cugl/external/poly2tri";
+				POLY2_INCLUDES = "$(SRCROOT)/../../../cugl/external/poly2tri";
 				SDKROOT = macosx;
-				SDL_INCLUDES = "$(SRCROOT)/../../cugl/sdlapp/include";
+				SDL_INCLUDES = "$(SRCROOT)/../../../cugl/sdlapp/include";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				TVOS_DEPLOYMENT_TARGET = 15.6;
 				VALIDATE_WORKSPACE_SKIPPED_SDK_FRAMEWORKS = "OpenGL OpenGLES";
 				WATCHOS_DEPLOYMENT_TARGET = 8.7;
@@ -639,7 +587,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				BOX2D_INCLUDES = "$(SRCROOT)/../../cugl/external/box2d/include";
+				BOX2D_INCLUDES = "$(SRCROOT)/../../../cugl/external/box2d/include";
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
@@ -669,11 +617,14 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CUGL_INCLUDES = "$(SRCROOT)/../../cugl/include";
-				DATACH_INCLUDES = "$(SRCROOT)/../../cugl/external/libdatachannel/include";
+				CUGL_INCLUDES = "$(SRCROOT)/../../../cugl/include";
+				DATACH_INCLUDES = "$(SRCROOT)/../../../cugl/external/libdatachannel/include";
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = A87957CMJY;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = "compiler-default";
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = __EXTRA_DEFINES__;
@@ -694,9 +645,10 @@
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				POLY2_INCLUDES = "$(SRCROOT)/../../cugl/external/poly2tri";
+				POLY2_INCLUDES = "$(SRCROOT)/../../../cugl/external/poly2tri";
 				SDKROOT = macosx;
-				SDL_INCLUDES = "$(SRCROOT)/../../cugl/sdlapp/include";
+				SDL_INCLUDES = "$(SRCROOT)/../../../cugl/sdlapp/include";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				TVOS_DEPLOYMENT_TARGET = 15.6;
 				VALIDATE_WORKSPACE_SKIPPED_SDK_FRAMEWORKS = "OpenGL OpenGLES";
 				WATCHOS_DEPLOYMENT_TARGET = 8.7;
@@ -710,12 +662,19 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "$(PROJECT_DIR)/resources/macos.entitlements";
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = YES;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = YES;
+				ENABLE_RESOURCE_ACCESS_USB = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"CU_USE_OPENGL=1",
@@ -768,12 +727,19 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "$(PROJECT_DIR)/resources/macos.entitlements";
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = YES;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = YES;
+				ENABLE_RESOURCE_ACCESS_USB = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"CU_USE_OPENGL=1",

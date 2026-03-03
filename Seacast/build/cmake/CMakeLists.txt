@@ -3,7 +3,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 # set the project name and version
-project(Seacast VERSION 1.0)
+project(Geometry VERSION 1.0)
 
 # Policy to pass options to CUGL
 if(POLICY CMP0077)
@@ -32,7 +32,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 # Set the correct directories
-set(CUGL_DIR  "${PROJECT_SOURCE_DIR}/../../cugl")
+set(CUGL_DIR  "${PROJECT_SOURCE_DIR}/../../../cugl")
 set(SDL3_DIR  ${CUGL_DIR}/sdlapp)
 set(BOX2_DIR  ${CUGL_DIR}/external/box2d)
 set(WRTC_DIR  ${CUGL_DIR}/external/libdatachannel)
@@ -111,25 +111,19 @@ endif()
 # Add the source code
 file(GLOB SOURCE_FILES
     ${PROJECT_SOURCE_DIR}/../../source/*.cpp
-    ${PROJECT_SOURCE_DIR}/../../source/*.h
-    ${PROJECT_SOURCE_DIR}/../../source/Scene/*.cpp
-    ${PROJECT_SOURCE_DIR}/../../source/Scene/*.h
-    ${PROJECT_SOURCE_DIR}/../../source/Entity/*.cpp
-    ${PROJECT_SOURCE_DIR}/../../source/Entity/*.h
-    ${PROJECT_SOURCE_DIR}/../../source/System/*.cpp
-    ${PROJECT_SOURCE_DIR}/../../source/System/*.h)
+    ${PROJECT_SOURCE_DIR}/../../source/*.h)
 
 # Build and link
-add_executable(Seacast ${SOURCE_FILES})
+add_executable(Geometry ${SOURCE_FILES})
 set_target_properties(
-    Seacast
+    Geometry
     PROPERTIES
-        OUTPUT_NAME "Seacast"
+        OUTPUT_NAME "Geometry Lab"
         SUFFIX ".exe"
 )
 
-target_link_libraries(Seacast PUBLIC ${EXTRA_LIBS})
-target_include_directories(Seacast PUBLIC
+target_link_libraries(Geometry PUBLIC ${EXTRA_LIBS})
+target_include_directories(Geometry PUBLIC
                            "${PROJECT_BINARY_DIR}"
                             ${EXTRA_INCLUDES}
                            )

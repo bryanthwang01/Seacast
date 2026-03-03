@@ -1,6 +1,6 @@
 //
-//  GLApp.h
-//  Geometry Lab
+//  SCApp.h
+//  Seacast
 //
 //  This is the root class for your game. You need to use CU_ROOTCLASS in your
 //  .cpp file to register this as the root with CUGL. Otherwise, it will not
@@ -16,26 +16,46 @@
 #ifndef __SC_APP_H__
 #define __SC_APP_H__
 #include <cugl/cugl.h>
-#include "Scene/SCGameScene.h"
+#include "DeckScene.h"
+#include "OceanScene.h"
+
 
 /**
- * This class represents the application root for the secast game.
+ * This class represents the application root for Seacast.
  */
 class SeacastApp : public cugl::Application {
 protected:
+    /**
+     * The current active scene
+     */
+    enum State {
+        /** The loading scene */
+        LOAD,
+        /** The ocean scene */
+        OCEAN,
+        /** The deck scene */
+        DECK,
+    };
+    
+    
     /** The global sprite batch for drawing (only want one of these) */
     std::shared_ptr<cugl::graphics::SpriteBatch> _batch;
     /** The global asset manager */
     std::shared_ptr<cugl::AssetManager> _assets;
 
     // Player modes
-    /** The primary controller for the game world */
-    GameScene _gameplay;
+    /** The deck controller for the game world */
+    DeckScene _deck;
+    /** The ocean controller for the game world */
+    OceanScene _ocean;
     /** The controller for the loading screen */
     cugl::scene2::LoadingScene _loading;
 
     /** Whether or not we have finished loading all assets */
     bool _loaded;
+    
+    /** The current active scene */
+    State _scene;
     
 public:
     /**
@@ -211,4 +231,4 @@ public:
     virtual void draw() override;
 };
 
-#endif /* __SL_APP_H__ */
+#endif /* __SC_APP_H__ */
