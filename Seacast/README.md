@@ -1,3 +1,27 @@
-# Programming Lab 2
+# Seacast
 
-This is the project for Programming Lab 2 (Geometry Lab). It consists of the assets, source, and configuration file.  There are no build files in this project. You need to run the CUGL python application to generate the build files for your computer.
+This is the repository of Seacast.
+
+## Game Architechture
+
+SeacastApp
+   ↓
+GameScene (Scene2)
+   ↓
+---------------------------
+|  Systems                     |
+|  - Physics                   |
+|  - Collision                 |
+|  - AI                        |
+---------------------------------
+   ↓
+Entities
+   - PlayerShip
+   - Enemies
+   - Projectiles
+   ↓
+Scene Graph (Nodes)
+   ↓
+SpriteBatch
+   ↓
+GPU

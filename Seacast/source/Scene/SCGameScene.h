@@ -10,6 +10,7 @@
 #include "../System/MovementSystem.h"
 #include "../System/PlayercontrolSystem.h"
 #include "../Entity/PlayerShip.h"
+#include "../Entity/Projectiles.h"
 
 /**
  * This class is the primary gameplay constroller for the demo.
@@ -35,6 +36,8 @@ protected:
     std::shared_ptr<cugl::physics2::PolygonObstacle> _star;
     /**The ship**/
     std::shared_ptr<PlayerShip> _ship;
+    /**The set of projectiles**/
+    std::vector<std::shared_ptr<Projectiles>> _projectiles;
 
     // PUT OTHER ATTRIBUTES HERE AS NECESSARY
     cugl::Poly2 capsule;

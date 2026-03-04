@@ -79,6 +79,13 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     _ship->init();
 
     addChild(_ship->getNode());
+    
+    auto projectile = std::make_shared<Projectiles>(cugl::Vec2(300, 300), cugl::Vec2(100, 0), 5, 20);
+    projectile->init();
+    _projectiles.emplace_back(projectile);
+    
+    for(auto iter = _projectiles.begin(); iter != _projectiles.end(); ++iter)
+        addChild((*iter)->getNode());
 
     return true;
 }
@@ -177,6 +184,10 @@ void GameScene::fixedUpdate(Uint64 step) {
  */
 void GameScene::postUpdate(float remain) {
     _ship->update(remain);
+    for (std::vector<std::shared_ptr<Projectiles>>::iterator iter = _projectiles.begin(); iter != _projectiles.end(); ++iter)
+    {
+        (*iter)->update(remain);
+    }
 }
 
 /**
