@@ -90,7 +90,7 @@ void SeacastApp::onStartup() {
     _assets->loadDirectory("json/loading.json");
 
     // Create a "loading" screen
-    _scene = State::LOAD;
+    _scene = State::LOADING;
     _loaded = false;
     _loading.init(_assets,"json/assets.json");
     _loading.setSpriteBatch(_batch);
@@ -114,8 +114,10 @@ void SeacastApp::onStartup() {
  */
 void SeacastApp::onShutdown() {
     _loading.dispose();
-    _ocean.dispose();
-    _deck.dispose();
+    _game.dispose();
+    _menu.dispose();
+    _settings.dispose();
+    _pause.dispose();
     _assets = nullptr;
     _batch = nullptr;
 
@@ -169,14 +171,12 @@ void SeacastApp::update(float dt) {
         _loading.update(dt);
     } else if (!_loaded) {
         _loading.dispose(); // Disables the input listeners in this mode
-        _deck.init(_assets);
-        _deck.setSpriteBatch(_batch);
-        _ocean.init(_assets);
-        _ocean.setSpriteBatch(_batch);
+        _game.init(_assets);
+        _game.setSpriteBatch(_batch);
         _loaded = true;
         
-        _ocean.setActive(true);
-        _scene = OCEAN;
+        _game.setActive(true);
+        _scene = GAME;
         // This switches us over from update to preUpdate
         setDeterministic(true);
     }
@@ -203,22 +203,8 @@ void SeacastApp::update(float dt) {
  * @param dt    The amount of time (in seconds) since the last frame
  */
 void SeacastApp::preUpdate(float dt) {
-    _ocean.preUpdate(dt);
-    _deck.preUpdate(dt);
+    _game.preUpdate(dt);
     switch (_scene) {
-        case OCEAN:
-            if (!_ocean.isActive()){
-                _ocean.setActive(false);
-                _deck.setActive(true);
-                _scene = DECK;
-            }
-            break;
-        case DECK:
-            if (!_deck.isActive()){
-                _deck.setActive(false);
-                _ocean.setActive(true);
-                _scene = OCEAN;
-            }
         default:
             break;
     }
@@ -248,10 +234,7 @@ void SeacastApp::preUpdate(float dt) {
  * @param step    The fixed timestep in microseconds
  */
 void SeacastApp::fixedUpdate(Uint64 step) {
-    _ocean.fixedUpdate(step);
-    if (_deck.isActive()){
-            _deck.fixedUpdate(step);
-    }
+    _game.fixedUpdate(step);
 }
 
 /**
@@ -280,10 +263,7 @@ void SeacastApp::fixedUpdate(Uint64 step) {
 void SeacastApp::postUpdate(float dt) {
 	// Compute time to report to game scene version of postUpdate
     float time = getFixedRemainder()/1000000.0f;
-    _ocean.postUpdate(time);
-    if (_deck.isActive()){
-        _deck.postUpdate(time);
-    }
+    _game.postUpdate(time);
 }
 
 /**
@@ -297,14 +277,20 @@ void SeacastApp::postUpdate(float dt) {
  */
 void SeacastApp::draw() {
     switch (_scene) {
-        case LOAD:
+        case LOADING:
             _loading.render();
             break;
-        case OCEAN:
-            _ocean.render();
+        case GAME:
+            _game.render();
             break;
-        case DECK:
-            _deck.render();
+        case MENU:
+            _menu.render();
+            break;
+        case PAUSE:
+            _pause.render();
+            break;
+        case SETTINGS:
+            _settings.render();
             break;
         
         default:

@@ -16,13 +16,15 @@
 #ifndef __SC_APP_H__
 #define __SC_APP_H__
 #include <cugl/cugl.h>
-<<<<<<< Updated upstream
-#include "DeckScene.h"
-#include "OceanScene.h"
-
-=======
+//<<<<<<< Updated upstream
 #include "Scenes/GameScene.h"
->>>>>>> Stashed changes
+#include "Scenes/LoadingScene.h"
+#include "Scenes/MenuScene.h"
+#include "Scenes/PauseScene.h"
+#include "Scenes/SettingsScene.h"
+
+//=======
+//>>>>>>> Stashed changes
 
 /**
  * This class represents the application root for Seacast.
@@ -34,11 +36,15 @@ protected:
      */
     enum State {
         /** The loading scene */
-        LOAD,
-        /** The ocean scene */
-        OCEAN,
-        /** The deck scene */
-        DECK,
+        LOADING,
+        /** The game scene */
+        GAME,
+        /** The menu scene */
+        MENU,
+        /** The pause scene */
+        PAUSE,
+        /** The settings scene */
+        SETTINGS,
     };
     
     
@@ -48,12 +54,16 @@ protected:
     std::shared_ptr<cugl::AssetManager> _assets;
 
     // Player modes
-    /** The deck controller for the game world */
-    DeckScene _deck;
-    /** The ocean controller for the game world */
-    OceanScene _ocean;
-    /** The controller for the loading screen */
+    /** The scene for the game world */
+    GameScene _game;
+    /** The  scene for the loading screen */
     cugl::scene2::LoadingScene _loading;
+    /** The scene for the menu screen */
+    MenuScene _menu;
+    /** The scene for the pause screen */
+    PauseScene _pause;
+    /** The scene for the settings screen */
+    SettingsScene _settings;
 
     /** Whether or not we have finished loading all assets */
     bool _loaded;

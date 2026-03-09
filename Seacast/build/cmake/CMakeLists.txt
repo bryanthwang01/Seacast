@@ -111,7 +111,13 @@ endif()
 # Add the source code
 file(GLOB SOURCE_FILES
     ${PROJECT_SOURCE_DIR}/../../source/*.cpp
-    ${PROJECT_SOURCE_DIR}/../../source/*.h)
+    ${PROJECT_SOURCE_DIR}/../../source/*.h
+    ${PROJECT_SOURCE_DIR}/../../source/Scenes/*.cpp
+    ${PROJECT_SOURCE_DIR}/../../source/Scenes/*.h
+    ${PROJECT_SOURCE_DIR}/../../source/Models/*.cpp
+    ${PROJECT_SOURCE_DIR}/../../source/Models/*.h
+    ${PROJECT_SOURCE_DIR}/../../source/Controllers/*.cpp
+    ${PROJECT_SOURCE_DIR}/../../source/Controllers/*.h)
 
 # Build and link
 add_executable(Geometry ${SOURCE_FILES})

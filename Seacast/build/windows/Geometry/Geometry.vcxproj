@@ -240,9 +240,77 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
     <ClInclude Include="resource.h" />
     <ClInclude Include="..\..\..\source\SCApp.h"/>
 
+    <ClInclude Include="..\..\..\source\Scenes\GameScene.h"/>
+
+    <ClInclude Include="..\..\..\source\Scenes\LoadingScene.h"/>
+
+    <ClInclude Include="..\..\..\source\Scenes\MenuScene.h"/>
+
+    <ClInclude Include="..\..\..\source\Scenes\PauseScene.h"/>
+
+    <ClInclude Include="..\..\..\source\Scenes\SettingsScene.h"/>
+
+    <ClInclude Include="..\..\..\source\Models\Enemy.h"/>
+
+    <ClInclude Include="..\..\..\source\Models\Field.h"/>
+
+    <ClInclude Include="..\..\..\source\Models\Obstacle.h"/>
+
+    <ClInclude Include="..\..\..\source\Models\PlayerShip.h"/>
+
+    <ClInclude Include="..\..\..\source\Models\Projectile.h"/>
+
+    <ClInclude Include="..\..\..\source\Models\Wizard.h"/>
+
+    <ClInclude Include="..\..\..\source\Controllers\AIController.h"/>
+
+    <ClInclude Include="..\..\..\source\Controllers\AudioController.h"/>
+
+    <ClInclude Include="..\..\..\source\Controllers\DeckController.h"/>
+
+    <ClInclude Include="..\..\..\source\Controllers\GameplayController.h"/>
+
+    <ClInclude Include="..\..\..\source\Controllers\InputController.h"/>
+
+    <ClInclude Include="..\..\..\source\Controllers\PhysicsController.h"/>
+
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\source\SCApp.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Scenes\GameScene.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Scenes\LoadingScene.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Scenes\MenuScene.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Scenes\PauseScene.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Scenes\SettingsScene.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Models\Enemy.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Models\Field.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Models\Obstacle.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Models\PlayerShip.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Models\Projectile.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Models\Wizard.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Controllers\AIController.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Controllers\AudioController.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Controllers\DeckController.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Controllers\GameplayController.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Controllers\InputController.cpp"/>
+
+    <ClCompile Include="..\..\..\source\Controllers\PhysicsController.cpp"/>
 
   </ItemGroup>
   <ItemGroup>
