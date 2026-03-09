@@ -208,6 +208,7 @@ public class DeviceOrientation implements SensorEventListener {
         final float hysteresis = 1.0f;
         
         int current = SDLActivity.SDL_ORIENTATION_UNKNOWN;
+        // TODO: Check on other devices
         if (Math.abs(x) > Math.abs(y) + hysteresis) {
             if (x > 0) {
                 current = SDLActivity.SDL_ORIENTATION_LANDSCAPE;

@@ -636,7 +636,7 @@
 		EB163A4B295E0A930090F7D4 /* CUGraphicsBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CUGraphicsBase.cpp; sourceTree = "<group>"; };
 		EB163A57295E13EF0090F7D4 /* CUAction.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CUAction.h; sourceTree = "<group>"; };
 		EB163A5A295E13F00090F7D4 /* cu_actions.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = cu_actions.h; sourceTree = "<group>"; };
-		EB163ADA295E1A840090F7D4 /* box2d.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = box2d.xcodeproj; path = ../../../../cugl/buildfiles/apple/support/box2d.xcodeproj; sourceTree = "<group>"; };
+		EB163ADA295E1A840090F7D4 /* box2d.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = box2d.xcodeproj; path = ../../..\cugl/buildfiles/apple/support/box2d.xcodeproj; sourceTree = "<group>"; };
 		EB163AF2295E1BC20090F7D4 /* CUObstacleSelector.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CUObstacleSelector.h; sourceTree = "<group>"; };
 		EB163AF3295E1BC20090F7D4 /* cu_physics2.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = cu_physics2.h; sourceTree = "<group>"; };
 		EB163AF4295E1BC20090F7D4 /* CUObstacle.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CUObstacle.h; sourceTree = "<group>"; };
@@ -1050,7 +1050,7 @@
 		EBDABBA72B40F35E006862AF /* CUNetcodeSerializer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CUNetcodeSerializer.cpp; sourceTree = "<group>"; };
 		EBDABBA82B40F35E006862AF /* CUNetcodeConfig.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CUNetcodeConfig.cpp; sourceTree = "<group>"; };
 		EBDABBA92B40F35E006862AF /* CUNetworkLayer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CUNetworkLayer.cpp; sourceTree = "<group>"; };
-		EBDABBB22B40F36F006862AF /* libdatachannel.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = libdatachannel.xcodeproj; path = ../../../../cugl/buildfiles/apple/support/libdatachannel.xcodeproj; sourceTree = "<group>"; };
+		EBDABBB22B40F36F006862AF /* libdatachannel.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = libdatachannel.xcodeproj; path = ../../..\cugl/buildfiles/apple/support/libdatachannel.xcodeproj; sourceTree = "<group>"; };
 		EBDABC472B429856006862AF /* CUTextureRenderer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CUTextureRenderer.h; sourceTree = "<group>"; };
 		EBDABE182B49BC70006862AF /* CUPhysicsObstacleEvent.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CUPhysicsObstacleEvent.h; sourceTree = "<group>"; };
 		EBDABE192B49BC70006862AF /* CUNetPhysicsController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CUNetPhysicsController.h; sourceTree = "<group>"; };
@@ -1097,8 +1097,8 @@
 		EBDB2A1F29560B4300A4B39C /* utf8checked.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = utf8checked.h; sourceTree = "<group>"; };
 		EBDB2A2029560B4300A4B39C /* utf8unchecked.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = utf8unchecked.h; sourceTree = "<group>"; };
 		EBDB2A2129560B4300A4B39C /* utf8.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = utf8.h; sourceTree = "<group>"; };
-		EBDB2A2529560C5900A4B39C /* sdl3app.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = sdl3app.xcodeproj; path = ../../../../cugl/sdlapp/buildfiles/apple/sdl3app.xcodeproj; sourceTree = "<group>"; };
-		EBDB2A3229560C7000A4B39C /* poly2tri.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = poly2tri.xcodeproj; path = ../../../../cugl/buildfiles/apple/support/poly2tri.xcodeproj; sourceTree = "<group>"; };
+		EBDB2A2529560C5900A4B39C /* sdl3app.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = sdl3app.xcodeproj; path = ../../..\cugl/sdlapp/buildfiles/apple/sdl3app.xcodeproj; sourceTree = "<group>"; };
+		EBDB2A3229560C7000A4B39C /* poly2tri.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = poly2tri.xcodeproj; path = ../../..\cugl/buildfiles/apple/support/poly2tri.xcodeproj; sourceTree = "<group>"; };
 		EBDC803225B8B9A1004DECAE /* CUDelaunayTriangulator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CUDelaunayTriangulator.h; sourceTree = "<group>"; };
 		EBDC803325B8CB2D004DECAE /* CUDelaunayTriangulator.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CUDelaunayTriangulator.cpp; sourceTree = "<group>"; };
 		EBDC804525BA2D73004DECAE /* CUComplexExtruder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CUComplexExtruder.h; sourceTree = "<group>"; };
@@ -1831,7 +1831,7 @@
 				EBDB2A1D29560B4300A4B39C /* utf8 */,
 			);
 			name = Include;
-			path = ../../../../cugl/include;
+			path = ../../..\cugl/include;
 			sourceTree = "<group>";
 		};
 		EBC2F1601D74A685007EC7A6 /* core */ = {
@@ -2179,7 +2179,7 @@
 				EB163AFC295E1BE00090F7D4 /* physics2 */,
 			);
 			name = Source;
-			path = ../../../../cugl/source;
+			path = ../../..\cugl/source;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -3424,7 +3424,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				BOX2D_INCLUDES = "$(SRCROOT)/../../../../cugl/external/box2d/include";
+				BOX2D_INCLUDES = "$(SRCROOT)/../../..\cugl/external/box2d/include";
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
@@ -3454,8 +3454,8 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "-";
 				COPY_PHASE_STRIP = NO;
-				CUGL_INCLUDES = "$(SRCROOT)/../../../../cugl/include";
-				DATACHANNEL_INCLUDES = "$(SRCROOT)/../../../../cugl/external/libdatachannel/include";
+				CUGL_INCLUDES = "$(SRCROOT)/../../..\cugl/include";
+				DATACHANNEL_INCLUDES = "$(SRCROOT)/../../..\cugl/external/libdatachannel/include";
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -3496,9 +3496,9 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				POLY2TRI_INCLUDES = "$(SRCROOT)/../../../../cugl/external/poly2tri";
+				POLY2TRI_INCLUDES = "$(SRCROOT)/../../..\cugl/external/poly2tri";
 				SDKROOT = "";
-				SDL_INCLUDES = "\"$(SRCROOT)/../../../../cugl/sdlapp/include\"";
+				SDL_INCLUDES = "\"$(SRCROOT)/../../..\cugl/sdlapp/include\"";
 				SKIP_INSTALL = YES;
 				TVOS_DEPLOYMENT_TARGET = 15.6;
 				WATCHOS_DEPLOYMENT_TARGET = 8.7;
@@ -3511,7 +3511,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				BOX2D_INCLUDES = "$(SRCROOT)/../../../../cugl/external/box2d/include";
+				BOX2D_INCLUDES = "$(SRCROOT)/../../..\cugl/external/box2d/include";
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
@@ -3541,8 +3541,8 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "-";
 				COPY_PHASE_STRIP = NO;
-				CUGL_INCLUDES = "$(SRCROOT)/../../../../cugl/include";
-				DATACHANNEL_INCLUDES = "$(SRCROOT)/../../../../cugl/external/libdatachannel/include";
+				CUGL_INCLUDES = "$(SRCROOT)/../../..\cugl/include";
+				DATACHANNEL_INCLUDES = "$(SRCROOT)/../../..\cugl/external/libdatachannel/include";
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -3577,9 +3577,9 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = NO;
-				POLY2TRI_INCLUDES = "$(SRCROOT)/../../../../cugl/external/poly2tri";
+				POLY2TRI_INCLUDES = "$(SRCROOT)/../../..\cugl/external/poly2tri";
 				SDKROOT = "";
-				SDL_INCLUDES = "\"$(SRCROOT)/../../../../cugl/sdlapp/include\"";
+				SDL_INCLUDES = "\"$(SRCROOT)/../../..\cugl/sdlapp/include\"";
 				SKIP_INSTALL = YES;
 				TVOS_DEPLOYMENT_TARGET = 15.6;
 				VALIDATE_PRODUCT = YES;

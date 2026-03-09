@@ -35,7 +35,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 option(BUILD_SHARED_BASE "Build the SDL component as a shared library" OFF)
 
 # Set the correct directories
-set(CUGL_DIR  "${PROJECT_SOURCE_DIR}/../../../../../../cugl")
+set(CUGL_DIR  "${PROJECT_SOURCE_DIR}/../../../../../cugl")
 set(SDL3_DIR  "${CUGL_DIR}/sdlapp")
 set(BOX2_DIR  "${CUGL_DIR}/external/box2d")
 set(WRTC_DIR  "${CUGL_DIR}/external/libdatachannel")

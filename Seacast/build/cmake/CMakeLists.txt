@@ -32,7 +32,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 # Set the correct directories
-set(CUGL_DIR  "${PROJECT_SOURCE_DIR}/../../../cugl")
+set(CUGL_DIR  "${PROJECT_SOURCE_DIR}/../../cugl")
 set(SDL3_DIR  ${CUGL_DIR}/sdlapp)
 set(BOX2_DIR  ${CUGL_DIR}/external/box2d)
 set(WRTC_DIR  ${CUGL_DIR}/external/libdatachannel)

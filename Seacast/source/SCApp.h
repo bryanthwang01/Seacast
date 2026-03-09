@@ -16,9 +16,13 @@
 #ifndef __SC_APP_H__
 #define __SC_APP_H__
 #include <cugl/cugl.h>
+<<<<<<< Updated upstream
 #include "DeckScene.h"
 #include "OceanScene.h"
 
+=======
+#include "Scenes/GameScene.h"
+>>>>>>> Stashed changes
 
 /**
  * This class represents the application root for Seacast.

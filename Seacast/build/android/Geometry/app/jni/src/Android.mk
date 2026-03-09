@@ -1,6 +1,6 @@
 LOCAL_PATH  := $(call my-dir)
 CURR_DEPTH  := ..
-CUGL_OFFSET := ../../../../../../cugl
+CUGL_OFFSET := ../../../../../cugl
 
 ########################
 #
@@ -25,10 +25,7 @@ LOCAL_C_INCLUDES += $(PROJ_PATH)/source
 # Add your application source files here.
 LOCAL_PATH = $(PROJ_PATH)
 LOCAL_SRC_FILES := $(subst $(LOCAL_PATH)/,, \
-	$(LOCAL_PATH)/source/DeckScene.cpp \
-	$(LOCAL_PATH)/source/SCInputController.cpp \
-	$(LOCAL_PATH)/source/SCApp.cpp \
-	$(LOCAL_PATH)/source/OceanScene.cpp)
+	$(LOCAL_PATH)/source/SCApp.cpp)
 
 # Link in CUGL and SDL3
 LOCAL_STATIC_LIBRARIES := CUGL

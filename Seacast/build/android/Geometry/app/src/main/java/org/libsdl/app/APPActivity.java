@@ -26,6 +26,7 @@ import android.view.Display;
 import android.view.DisplayCutout;
 import android.view.OrientationEventListener;
 import android.view.Surface;
+import android.view.SurfaceHolder;
 import android.view.WindowManager;
 import android.content.res.Resources;
 import android.graphics.Rect;
@@ -91,6 +92,22 @@ public class APPActivity extends SDLActivity {
         
         // Support for older phones
         mSurface.post(() -> { computeSafeInsets(); });
+
+        // Monitor the surface for resizes
+        SurfaceHolder holder = mSurface.getHolder();
+        holder.addCallback(new SurfaceHolder.Callback() {
+            @Override public void surfaceCreated(SurfaceHolder holder) {
+                // No op
+            }
+
+            @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+                mDisplayOrientation.update();
+            }
+
+            @Override public void surfaceDestroyed(SurfaceHolder holder) {
+                // No op
+            }
+        });
     }
 
     /**

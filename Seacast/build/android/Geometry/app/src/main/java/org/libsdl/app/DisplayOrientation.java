@@ -9,7 +9,9 @@
 package org.libsdl.app;
 
 import android.app.Activity;
+import android.content.ContentResolver;
 import android.content.res.Configuration;
+import android.database.ContentObserver;
 import android.graphics.Point;
 import android.graphics.Rect;
 import android.hardware.Sensor;
@@ -18,6 +20,7 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.content.Context;
 import android.os.Build;
+import android.provider.Settings;
 import android.view.Display;
 import android.view.OrientationEventListener;
 import android.view.Surface;
@@ -62,6 +65,8 @@ public class DisplayOrientation {
         mDeviceRotation = -1;
         mConfigOrientation = -1;
         mWindowOrientation = -1;
+
+
 
 		// Respond to orientation changed
         orientationListener = new OrientationEventListener(activity) {
@@ -173,6 +178,7 @@ public class DisplayOrientation {
         Configuration config = mActivity.getResources().getConfiguration();
         if (config != null && config.orientation == Configuration.ORIENTATION_LANDSCAPE) {
             result = SDLActivity.SDL_ORIENTATION_LANDSCAPE;
+
         } else if (config != null) {
         	// Just assume portrait if square or unknown
             result = SDLActivity.SDL_ORIENTATION_PORTRAIT;
@@ -184,6 +190,20 @@ public class DisplayOrientation {
 			nativeSetConfigOrientation(mConfigOrientation);
         }
         return changed;
+    }
+
+    /**
+     * Returns true if the system auto-rotate toggle is enabled.
+     *
+     * @return true if the system auto-rotate toggle is enabled
+     */
+    public static boolean isAutoRotateEnabled(ContentResolver cr) {
+        try {
+            return Settings.System.getInt(cr, Settings.System.ACCELEROMETER_ROTATION) == 1;
+        } catch (Settings.SettingNotFoundException e) {
+            // If missing, safest default is "enabled"
+            return true;
+        }
     }
 
     /**
@@ -215,7 +235,7 @@ public class DisplayOrientation {
         }
 
         boolean landscape = width >= height;
-
+        
         // Get rotation of THIS window, not default display
         int rotation = Surface.ROTATION_0;
         Display display = surface.getDisplay();

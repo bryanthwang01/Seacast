@@ -40,11 +40,11 @@ endif()
 set( CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/modules" )
 
 # Only allow this makefile as a subdirectory
-if(NOT DEFINED OSSL_DIR)
+if(NOT DEFINED OSSL_PATH)
 	message(FATAL_ERROR, "Makefile for OpenSSL must be called as a subdirectory")
 endif()
 
-set(OPENSSL_PATH "${OSSL_DIR}")
+set(OPENSSL_PATH "${OSSL_PATH}")
 
 # OpenSSL version detection imported from FindOpenSSL.cmake
 file( STRINGS "${OPENSSL_PATH}/include/openssl/opensslv.h" openssl_version_str

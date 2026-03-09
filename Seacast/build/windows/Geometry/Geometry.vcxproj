@@ -238,23 +238,11 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="resource.h" />
-    <ClInclude Include="..\..\..\source\SCInputController.h"/>
-
     <ClInclude Include="..\..\..\source\SCApp.h"/>
-
-    <ClInclude Include="..\..\..\source\DeckScene.h"/>
-
-    <ClInclude Include="..\..\..\source\OceanScene.h"/>
 
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\source\DeckScene.cpp"/>
-
-    <ClCompile Include="..\..\..\source\SCInputController.cpp"/>
-
     <ClCompile Include="..\..\..\source\SCApp.cpp"/>
-
-    <ClCompile Include="..\..\..\source\OceanScene.cpp"/>
 
   </ItemGroup>
   <ItemGroup>
@@ -264,19 +252,19 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
     <Image Include="icon1.ico" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\cugl\buildfiles\windows\cugl-core\cugl-core.vcxproj">
+    <ProjectReference Include="..\..\..\cugl\buildfiles\windows\cugl-core\cugl-core.vcxproj">
       <Project>{1EF11169-0BB7-438F-A0A8-E091DDABA512}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\..\cugl\buildfiles\windows\cugl-main\cugl-main.vcxproj">
+    <ProjectReference Include="..\..\..\cugl\buildfiles\windows\cugl-main\cugl-main.vcxproj">
       <Project>{2398D013-23E8-4050-9D7D-D519C39DF917}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\..\cugl\buildfiles\windows\cugl-graphics-opengl\cugl-graphics-opengl.vcxproj">
+    <ProjectReference Include="..\..\..\cugl\buildfiles\windows\cugl-graphics-opengl\cugl-graphics-opengl.vcxproj">
       <Project>{62CBAD5B-D4E7-4B0E-8D42-5065E22E602F}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\..\cugl\buildfiles\windows\cugl-scene2\cugl-scene2.vcxproj">
+    <ProjectReference Include="..\..\..\cugl\buildfiles\windows\cugl-scene2\cugl-scene2.vcxproj">
       <Project>{DE320596-02AB-43D4-A9D4-C7D7C4BF9749}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\..\cugl\buildfiles\windows\cugl-physics2\cugl-physics2.vcxproj">
+    <ProjectReference Include="..\..\..\cugl\buildfiles\windows\cugl-physics2\cugl-physics2.vcxproj">
       <Project>{D760AAB9-E462-4798-B80F-F84A9AE30540}</Project>
     </ProjectReference>
   </ItemGroup>  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
