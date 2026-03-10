@@ -2,27 +2,31 @@
 
 using namespace cugl;
 
-bool PlayerShip::init() {
+bool PlayerShip::init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
+    const std::shared_ptr<cugl::physics2::PolygonObstacle>& body) {
+    _node = node;
+    _body = body;
 
-    Poly2 rect = Poly2(Rect(0,0,80,40));
+    // TODO: add player ship specific physics parameters (such as damping, density, etc.)
 
+    // TEMPORARY
+    Poly2 rect = Poly2(Rect(0, 0, 80, 40));
     auto poly = scene2::PolygonNode::allocWithPoly(rect);
     poly->setColor(Color4::BLUE);
     poly->setPosition(500,300);
-
     _node = poly;
-    _velocity = Vec2::ZERO;
+    _body->setLinearVelocity(Vec2::ZERO);
 
-    return true;
+    return _body != nullptr && _node != nullptr;
 }
 
-void PlayerShip::setDirection(const Vec2& dir) {
-    _velocity = dir * 200;
-}
+void PlayerShip::applyForceLin(Vec2 force) {}
+
+void PlayerShip::applyForceRot(float force) {}
 
 void PlayerShip::update(float dt) {
-    if (_node) {
-        Vec2 newPos = _node->getPosition() + _velocity * dt;
-        _node->setPosition(newPos);
+    if (_body != nullptr && _node != nullptr) {
+        _node->setPosition(_body->getPosition());
+        _node->setAngle(_body->getAngle());
     }
 }

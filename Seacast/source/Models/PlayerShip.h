@@ -6,20 +6,24 @@
 class PlayerShip {
 private:
     std::shared_ptr<cugl::scene2::SceneNode> _node;
-    cugl::Vec2 _velocity;
+    std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
 
 public:
-    PlayerShip() {}
+    PlayerShip() : _node(nullptr), _body(nullptr) {}
 
-    bool init();
+    bool init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
+        const std::shared_ptr<cugl::physics2::PolygonObstacle>& body) {}
 
-    void update(float dt);
+    const std::shared_ptr<cugl::scene2::SceneNode> getNode() const { return _node; }
 
-    void setDirection(const cugl::Vec2& dir);
+    // Applies a linear force onto the ship as a whole
+    void applyForceLin(cugl::Vec2 force) {}
 
-    std::shared_ptr<cugl::scene2::SceneNode> getNode() const {
-        return _node;
-    }
+    // Applies a rotational force onto the ship
+    void applyForceRot(float force) {}
+
+    // Moves the ship based on its momenta
+    void update(float dt) {}
 };
 
 #endif

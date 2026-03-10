@@ -4,28 +4,23 @@
 
 using namespace cugl;
 
-bool Enemy::init() {
+bool Enemy::init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
+    const std::shared_ptr<cugl::physics2::PolygonObstacle>& body) {
+    _node = node;
+    _body = body;
 
-    std::shared_ptr<cugl::physics2::WheelObstacle> wheel = cugl::physics2::WheelObstacle::alloc(_pos, _radius);
+    // TODO: add enemy specific physics parameters (such as damping, density, etc.)
 
-    cugl::PolyFactory factory;
-    cugl::Poly2 circlePoly = factory.makeCircle(_pos, _radius);
-    auto circleNode = scene2::PolygonNode::allocWithPoly(circlePoly);
-    circleNode->setColor(Color4::BLACK);
-    circleNode->setPosition(_pos);
-
-    _node = circleNode;
-
-    return true;
+    return _body != nullptr && _node != nullptr;
 }
 
-void Enemy::setVelocity(const Vec2& velocity) {
-    _velocity = velocity;
-}
+void Enemy::applyForceLin(Vec2 force) {}
+
+void Enemy::applyForceRot(float force) {}
 
 void Enemy::update(float dt) {
-    if (_node) {
-        Vec2 newPos = _node->getPosition() + _velocity * dt;
-        _node->setPosition(newPos);
+    if (_body != nullptr && _node != nullptr) {
+        _node->setPosition(_body->getPosition());
+        _node->setAngle(_body->getAngle());
     }
 }

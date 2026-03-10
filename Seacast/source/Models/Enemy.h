@@ -7,23 +7,25 @@
 class Enemy {
 private:
     std::shared_ptr<cugl::scene2::SceneNode> _node;
-    cugl::Vec2 _velocity;
-    cugl::Vec2 _pos;
-    float _radius;
-    float _mass;
+    std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
 
 public:
-    Enemy(const cugl::Vec2 pos, const cugl::Vec2 velocity, float radius, float mass): _pos(pos), _velocity(velocity), _radius(radius), _mass(mass){};
+    Enemy() : _node(nullptr), _body(nullptr) {}
 
-    bool init();
-
-    void update(float dt);
-
-    void setVelocity(const cugl::Vec2& velocity);
-
-    std::shared_ptr<cugl::scene2::SceneNode> getNode() const {
-        return _node;
+    bool init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
+        const std::shared_ptr<cugl::physics2::PolygonObstacle>& body) {
     }
+
+    const std::shared_ptr<cugl::scene2::SceneNode> getNode() const { return _node; }
+
+    // Applies a linear force onto the ship as a whole
+    void applyForceLin(cugl::Vec2 force) {}
+
+    // Applies a rotational force onto the ship
+    void applyForceRot(float force) {}
+
+    // Moves the ship based on its momenta
+    void update(float dt) {}
 };
 
 #endif
