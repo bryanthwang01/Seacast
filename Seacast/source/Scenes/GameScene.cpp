@@ -31,16 +31,16 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets)
     _gameplayController.init(getSize());
     _gameplayController.loadAssets(assets);
 
-    // Build any scene-owned geometry if needed
-    buildGeometry();
-
     Size dimen = getSize();
     std::shared_ptr<scene2::SceneNode> oceanScene = _assets->get<scene2::SceneNode>("ocean");
     oceanScene->setContentSize(dimen);
     oceanScene->doLayout(); // Repositions the HUD
 
+    float buttonHeight = getSize().height * 0.2;
+    
     // Set up buttons
     _deckButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("ocean.deck button"));
+    _deckButton->setScale(getSize().height * 0.2/buttonHeight);
     _deckButton->addListener([=, this](const std::string &name, bool down)
                              {
            if (down) {
@@ -54,6 +54,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets)
     deckScene->doLayout(); // Repositions the HUD
 
     _oceanButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("deck.ocean button"));
+    _oceanButton->setScale(getSize().height * 0.2/buttonHeight);
     _oceanButton->addListener([=, this](const std::string &name, bool down)
                               {
                if (down) {
@@ -116,10 +117,4 @@ void GameScene::render()
 
     _batch->end();
     Scene2::render();
-}
-
-void GameScene::buildGeometry()
-{
-    // Scene-specific geometry can be built here later if needed.
-    // Gameplay objects should be managed by GameplayController.
 }

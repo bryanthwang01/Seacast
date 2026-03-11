@@ -50,6 +50,10 @@ bool InputController::init() {
 #ifdef CU_TOUCH_SCREEN
     Touchscreen* touch = Input::get<Touchscreen>();
     // ADD CODE HERE FOR EXTRA CREDIT
+    if (touch){
+        _touchKey = touch->acquireKey();
+//        touch->addBeginListener(_touchKey, <#ContactListener listener#>);
+    }
 #else
     Mouse* mouse = Input::get<Mouse>();
     if (mouse) {

@@ -43,6 +43,10 @@ protected:
     cugl::Vec2 _mousePos;
     /** Whether the (left) mouse button is down */
     bool _mouseDown;
+    /** The key for the touch listeners */
+    Uint32 _touchKey;
+    /** Whether a finger is down */
+    bool _touchDown;
     
 	// ADD NEW ATTRIBUTES HERE FOR EXTRA CREDIT
     /** Left joystick direction (-1..1, -1..1) */
@@ -232,6 +236,14 @@ private:
      * @param focus     Whether this device has focus (UNUSED)
      */
     void motionCB(const cugl::MouseEvent& event, const cugl::Vec2 previous, bool focus);
+    
+#pragma mark Touch Callbacks
+    
+    void touchDownCB(const cugl::MouseEvent& event, Uint8 clicks, bool focus);
+    void touchUpCB(const cugl::MouseEvent& event, Uint8 clicks, bool focus);
+    void touchReleaseCB(const cugl::MouseEvent& event, Uint8 clicks, bool focus);
+    
+    
     
 	// ADD THE TOUCH CALLBACKS FOR EXTRA CREDIT
 };

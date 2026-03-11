@@ -95,7 +95,12 @@ void DeckController::preUpdate(float dt){
     if (_grabbedIndex != -1 && _input->isDown()) {
         Vec2 p = _input->getPosition();
         p.y = _screenSize.height - p.y;
-        _wizards[_grabbedIndex]->setPosition(p);
+        p -= _screenSize/2;
+        Vec2 prev = _input->getPrevious();
+        prev.y = _screenSize.height - prev.y;
+        p -= _screenSize/2;
+        Vec2 diff = p - prev;
+        _wizards[_grabbedIndex]->setPosition(_wizards[_grabbedIndex]->getPosition()+diff);
     }
 
     // Release: drop wizard, clear grab index
