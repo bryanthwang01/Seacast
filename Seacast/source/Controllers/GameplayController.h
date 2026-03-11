@@ -13,37 +13,44 @@
 #include "PhysicsController.h"
 #include "DeckController.h"
 
-class GameplayController {
+class GameplayController
+{
 public:
 #pragma mark Constructors
     GameplayController();
-    
+
     void init(Size screenSize);
-    
+
     void update(float dt);
-    
+
     /**
-    * Draws the gameplay.
-    *
-    * @param batch     The sprite batch to draw to
-    */
-   void draw(const shared_ptr<graphics::SpriteBatch>& batch);
-    
-    void setDeck(bool isOpen){_deckIsOpen = isOpen;};
+     * Draws the gameplay.
+     *
+     * @param batch     The sprite batch to draw to
+     */
+    void draw(const shared_ptr<graphics::SpriteBatch> &batch);
+
+    void setDeck(bool isOpen) { _deckIsOpen = isOpen; };
 
 private:
-    
     Size _screenSize;
-    
+
     /** The state of the deck*/
     bool _deckIsOpen;
-    
+
+    struct PendingIceberg
+    {
+        cugl::Vec2 position;
+        float timer;
+    };
+
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;
     std::vector<std::shared_ptr<Field>> _fields;
-    std::vector<std::shared_ptr<Enemy>> _enemys;
+    std::vector<std::shared_ptr<Enemy>> _enemies;
+    std::vector<PendingIceberg> _pendingIcebergs;
     std::shared_ptr<PlayerShip> _playerShip;
-    
+
     InputController _inputController;
     std::shared_ptr<AudioController> _audioController;
     std::shared_ptr<AIController> _aiController;

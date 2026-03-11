@@ -11,32 +11,33 @@
 using namespace cugl;
 using namespace std;
 
-class DeckController {
+class DeckController
+{
 private:
     /** The controller to manage the ocean */
     InputController _input;
-    
+
     /** The state of the deck */
     bool _open;
-    
+
     /** The size of the screen */
     Size _screenSize;
-    
+
     /** The regions the contain each spell on the deck */
     Size _bounds;
-    
+
     /** The wizards on the deck */
     vector<shared_ptr<Wizard>> _wizards;
-    
+
     /** The radius of the wizards */
     float _wizardRadius;
-    
+
     /** The number of wizards in each spell */
     int _numSpeed;
     int _numWind;
     int _numIce;
     int _numTime;
-    
+
 public:
 #pragma mark Constructors
     /**
@@ -49,7 +50,7 @@ public:
      * Deletes this input controller, releasing all resources.
      */
     ~DeckController() { dispose(); }
-    
+
     /**
      * Initializes the controller for the deck.
      *
@@ -59,95 +60,92 @@ public:
      * @param input       The input controller.
      * @param num       The number of wizards to start with.
      */
-     void init(InputController input, int num);
-    
+    void init(InputController input, int num);
+
     /**
      * Sets the regoins of the deck which counts wizards for certain spells.
      *
      * @param bound     The size that defines bounds for the spells
      */
-    void setBounds(Size bound){_bounds = bound;};
+    void setBounds(Size bound) { _bounds = bound; };
 
     /**
      * Disposes this deck controller
      *
      */
     void dispose();
-    
+
 #pragma mark Gameplay Handling
 
     /**
-    * The method called to indicate the start of a deterministic loop.
-    *
-    * @param dt    The amount of time (in seconds) since the last frame
-    */
+     * The method called to indicate the start of a deterministic loop.
+     *
+     * @param dt    The amount of time (in seconds) since the last frame
+     */
     void preUpdate(float dt);
-      
+
     /**
-    * The method called to provide a deterministic application loop.
-    *
-    * @param step    The fixed timestep in microseconds
-    */
+     * The method called to provide a deterministic application loop.
+     *
+     * @param step    The fixed timestep in microseconds
+     */
     void fixedUpdate(Uint64 step);
 
     /**
-    * The method called to indicate the end of a deterministic loop.
-    *
-    * @param remain    The amount of time (in seconds) last fixedUpdate
-    */
+     * The method called to indicate the end of a deterministic loop.
+     *
+     * @param remain    The amount of time (in seconds) last fixedUpdate
+     */
     void postUpdate(float remain);
-        
+
     /**
-    * Adds one wizard to the deck, at the nearest point to the center where there is no other wizard.
-    */
+     * Adds one wizard to the deck, at the nearest point to the center where there is no other wizard.
+     */
     void addWizard();
-        
+
     /**
-    * Removes wizards from the deck at random.
-    *
-    * @param num    The number of wizards to remove.
-    */
+     * Removes wizards from the deck at random.
+     *
+     * @param num    The number of wizards to remove.
+     */
     void removeWizard(int num);
-    
+
 #pragma mark Attributes
     /**
-    * Gets the total number of wizards
-    *
-    * @return the total number of wizards on the deck.
-    */
-    int getWizardsNum(){return int(_wizards.size());};
-    
+     * Gets the total number of wizards
+     *
+     * @return the total number of wizards on the deck.
+     */
+    int getWizardsNum() { return int(_wizards.size()); };
+
     /**
-    * Gets the number of wizards in each spell in the following order:
-    * speed, wind, ice, time
-    *
-    * @return the number of wizards in each spell
-    */
+     * Gets the number of wizards in each spell in the following order:
+     * speed, wind, ice, time
+     *
+     * @return the number of wizards in each spell
+     */
     array<int, 4> getSpellNums();
-    
+
     /**
-    * Gets the state of the deck
-    *
-    * @return if the deck is open
-    */
-    bool isOpen(){return _open;};
-    
+     * Gets the state of the deck
+     *
+     * @return if the deck is open
+     */
+    bool isOpen() { return _open; };
+
     /**
-    * Sets the state of the deck
-    *
-    * @param open    if the deck is open
-    */
-    void setOpen(bool open){_open = open;};
-    
-    
+     * Sets the state of the deck
+     *
+     * @param open    if the deck is open
+     */
+    void setOpen(bool open) { _open = open; };
 
 #pragma mark Visual
     /**
-    * Draws the deck.
-    *
-    * @param batch     The sprite batch to draw to
-    */
-   void draw(const shared_ptr<graphics::SpriteBatch>& batch);
-    
+     * Draws the deck.
+     *
+     * @param batch     The sprite batch to draw to
+     */
+    void draw(const shared_ptr<graphics::SpriteBatch> &batch);
 };
 #endif

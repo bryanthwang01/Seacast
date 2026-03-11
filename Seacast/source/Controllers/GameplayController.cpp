@@ -1,96 +1,224 @@
 #include "GameplayController.h"
 #pragma mark Constructors
-GameplayController::GameplayController(){};
+GameplayController::GameplayController() {};
 
-void GameplayController::init(Size screenSize) {
+void GameplayController::init(Size screenSize)
+{
     _deckIsOpen = false;
     _screenSize = screenSize;
-    
+
     // TODO: These should read from files
-//    _enemys.emplace_back(std::make_shared<Enemy>(Enemy()));
-//    _obstacles.emplace_back(std::make_shared<Obstacle>());
-    
+    //    _enemys.emplace_back(std::make_shared<Enemy>(Enemy()));
+    //    _obstacles.emplace_back(std::make_shared<Obstacle>());
+
     // Create the models and controllers
     _playerShip = std::make_shared<PlayerShip>();
-    
+
     _inputController = InputController();
     _inputController.init();
     _audioController = std::make_shared<AudioController>();
+    //_audioController->init();
     _aiController = std::make_shared<AIController>();
+    //_aiController->init();
     _physicsController = std::make_shared<PhysicsController>();
+    _physicsController->init(screenSize);
     _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(_inputController, 5); //TODO: Change to numWizardsStart
-    _deckController->setBounds(Size(_screenSize.width/3, _screenSize.height/3));//TODO: Change to json
-    
+    _deckController->init(_inputController, 5);                                          // TODO: Change to numWizardsStart
+    _deckController->setBounds(Size(_screenSize.width / 2.5, _screenSize.height / 2.5)); // TODO: Change to json
+    createPlayerShip();
 }
 
-void GameplayController::update(float dt) {
-    /* Update the PlayerShip */
-    // get the velocity and position
-    cugl::Vec2 playerVelocity = _playerShip->getVelocity();
-    cugl::Vec2 playerPosition = _playerShip->getPosition();
-    // update the position
-    _playerShip->setPosition(playerPosition + playerVelocity * dt);
-    // update the input
-    _inputController.update();
-    cugl::Vec2 dir = _inputController.getLeftStick().getNormalization();
-    // get the speed
-    float speed = _deckController->getSpellNums()[0] * 10; // TODO: replace 10 with speedPerWizard
-    // set the velocity and angle
-    _playerShip->setVelocity(speed * dir);
-    _playerShip->setAngle(atan2(dir.y, dir.x) * 180 / M_PI);
-    
-    /* Update the projectiles */
-    for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
+void GameplayController::createPlayerShip()
+{
+    _playerShip = std::make_shared<PlayerShip>();
+
+    std::shared_ptr<cugl::physics2::PolygonObstacle> body = std::make_shared<cugl::physics2::PolygonObstacle>();
+    std::shared_ptr<cugl::scene2::SceneNode> node = std::make_shared<cugl::scene2::SceneNode>();
+    _playerShip->init(node, body);
+
+    _physicsController->addObstacle(_playerShip->getBody());
+}
+
+void GameplayController::update(float dt)
+{
+    // Update the input
+    _inputController->update();
+
+    // TODO: implement win/lose state detection
+
+    /* Time spell: global slow motion based on number of time wizards */
+    int numTime = _deckController->getSpellNums()[3];
+    float timeScale = 1.0f;
+    if (numTime > 0)
     {
-        // each projectile updates its position
-        cugl::Vec2 projectileVelocity = (*it)->getVelocity();
-        cugl::Vec2 projectilePosition = (*it)->getPosition();
-        (*it)->setPosition(projectilePosition + projectileVelocity * dt);
-        // TODO: update the lifetime of projectiles
-        // handle possible collision
-        // TODO: use _physicsController
+        // More time wizards → slower world (cap to avoid freezing)
+        timeScale = 1.0f / (1.0f + 0.5f * numTime);
     }
-    
+    float slowDt = dt * timeScale;
+
+    /* Update the PlayerShip */
+    // Apply a force directly proportional to number of wizards on speed spell
+    int num = _deckController->getSpellNums()[0];
+    _playerShip->applyForwardForce(num);
+    // Apply a rotational force based on joystick direction
+    cugl::Vec2 dir = _inputController->getLeftStick().getNormalization();
+    _playerShip->applyRotationalForce(dir);
+
+    /* Tornado spell*/
+    if (_inputController->didSwipe())
+    {
+        cugl::Vec2 swipe = _inputController->getSwipeDelta();
+        if (swipe.lengthSquared() > 0)
+        {
+            swipe.normalize();
+            int numTornado = _deckController->getSpellNums()[1];
+            if (numTornado > 0)
+            {
+                cugl::Vec2 spawnPos = _playerShip->getPosition() + swipe * 30.0f;
+                float speed = 60.0f + 20.0f * (numTornado - 1);
+                float radius = 30.0f;
+                float mass = 1.0f;
+                std::shared_ptr<Field> field = std::make_shared<Field>(spawnPos, swipe * speed, radius, mass);
+                if (field->init())
+                {
+                    _fields.emplace_back(field);
+                }
+            }
+        }
+    }
+
+    /* Update fields */
+    for (auto &field : _fields)
+    {
+        field->update(slowDt);
+    }
+
+    /* Tornado and Iceberg interaction: push icebergs*/
+    for (auto &field : _fields)
+    {
+        auto fieldNode = field->getNode();
+        if (!fieldNode)
+            continue;
+        cugl::Vec2 fpos = fieldNode->getPosition();
+        float fradius = 30.0f;
+        for (auto &iceberg : _obstacles)
+        {
+            auto inode = iceberg->getNode();
+            if (!inode)
+                continue;
+            cugl::Vec2 ipos = inode->getPosition();
+            cugl::Vec2 diff = ipos - fpos;
+            float dist2 = diff.lengthSquared();
+            float range = fradius + 40.0f;
+            if (dist2 <= range * range && dist2 > 0)
+            {
+                diff.normalize();
+                float pushSpeed = 80.0f;
+                iceberg->setVelocity(diff * pushSpeed);
+            }
+        }
+    }
+
+    /* Iceberg spell */
+    // TEMP: use a tap to place iceberg at tap pos; delay based on # of ice wizards
+    if (_inputController->didTap())
+    {
+        int numIce = _deckController->getSpellNums()[2];
+        if (numIce > 0)
+        {
+            PendingIceberg pending;
+            pending.position = _inputController->getTapPos();
+            pending.timer = 1.0f;
+            _pendingIcebergs.push_back(pending);
+        }
+    }
+
+    // Update pending icebergs and spawn
+    for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
+    {
+        it->timer -= slowDt;
+        if (it->timer <= 0.0f)
+        {
+            cugl::Vec2 pos = it->position;
+            cugl::Vec2 vel = cugl::Vec2::ZERO;
+            float radius = 40.0f;
+            float mass = 5.0f;
+            std::shared_ptr<Obstacle> iceberg = std::make_shared<Obstacle>(pos, vel, radius, mass);
+            if (iceberg->init())
+            {
+                _obstacles.emplace_back(iceberg);
+            }
+            it = _pendingIcebergs.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    /* Update the projectiles */
+    // TODO: update lifetime
+
     /* Update the enemies */
-//    for (auto it = _enemys.begin(); it != _enemys.end(); ++it)
-//    {
-//        // each enemy updates its position
-//        cugl::Vec2 enemyVelocity = (*it)->getVelocity();
-//        cugl::Vec2 enemyPosition = (*it)->getPosition();
-//        (*it)->setPosition(enemyPosition + enemyVelocity * dt);
-//        // handle possible collision
-//        // TODO: use _physicsController
-//        // fire cannonballs
-////        if (/*TODO: use _aiController*/)
-////        {
-////            /* TODO: read mass, radius, velocity of the projectiles from files */
-////            std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>(enemyPosition, launchVelocity + enemyVelocity, radius, mass);
-////            _projectiles.emplace_back(projectile);
-////        }
-//    }
-    
+    // TODO: use aiController to determine its actions
+    // TODO: implement projectile spawning
+
+    /* Iceberg and Enemy interaction: moving icebergs destroy enemies on contact */
+    for (auto eit = _enemies.begin(); eit != _enemies.end();)
+    {
+        bool destroyed = false;
+        cugl::Vec2 epos = (*eit)->getPosition();
+        for (auto &iceberg : _obstacles)
+        {
+            auto inode = iceberg->getNode();
+            if (!inode)
+                continue;
+            cugl::Vec2 ipos = inode->getPosition();
+            cugl::Vec2 diff = epos - ipos;
+            float dist2 = diff.lengthSquared();
+            float collideRange = 40.0f + 20.0f;
+            if (dist2 <= collideRange * collideRange)
+            {
+                eit = _enemies.erase(eit);
+                destroyed = true;
+                break;
+            }
+        }
+        if (!destroyed)
+        {
+            ++eit;
+        }
+    }
+
+    // TODO: implement new enemy spawning
+
+    // Physics world now automatically handles all object updates and collisions,
+    // given forces applied above
+    _physicsController->update(slowDt);
 }
 
-void GameplayController::draw(const shared_ptr<graphics::SpriteBatch>& batch){
+void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
+{
 
-    if(_deckIsOpen){
+    if (_deckIsOpen)
+    {
         _deckController->draw(batch);
-    }else{
-        //Background
-            batch->setColor(Color4(1, 174, 223,255));
-            batch->fill(Rect(0,0,_screenSize.width,_screenSize.height));
-        //TODO: Draw playerShip
-        
-        //TODO: Draw enemies
-        
-        //TODO: Draw obstacles
-        
-        //TODO: Draw projectiles
-        
-        //TODO: Draw fields
-        
-        //TODO: Draw Obstacles
+    }
+    else
+    {
+        // Background
+        batch->setColor(Color4(1, 174, 223, 255));
+        batch->fill(Rect(0, 0, _screenSize.width, _screenSize.height));
+        // TODO: Draw playerShip
+
+        // TODO: Draw enemies
+
+        // TODO: Draw obstacles
+
+        // TODO: Draw projectiles
+
+        // TODO: Draw fields
+
+        // TODO: Draw Obstacles
     }
 }
-

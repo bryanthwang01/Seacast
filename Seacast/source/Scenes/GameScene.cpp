@@ -7,100 +7,118 @@ using namespace std;
 #pragma mark -
 #pragma mark Constructors
 
-bool GameScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
-    if (assets == nullptr) {
+bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets)
+{
+    if (assets == nullptr)
+    {
         return false;
     }
     _assets = assets;
-    if (!Scene2::init()) {
+    if (!Scene2::init())
+    {
         return false;
     }
-    
+
     _deckIsOpen = false;
 
     // Initialize gameplay controller
+
+    // Use deterministic update loop if desired by the engine setup
+    // setDeterministic(true);
+
+    // Initialize gameplay controller
+    _gameplayController = GameplayController();
     _gameplayController.init(getSize());
 
     // Build any scene-owned geometry if needed
     buildGeometry();
-    
+
     Size dimen = getSize();
     std::shared_ptr<scene2::SceneNode> oceanScene = _assets->get<scene2::SceneNode>("ocean");
     oceanScene->setContentSize(dimen);
     oceanScene->doLayout(); // Repositions the HUD
-    
-    //Set up buttons
+
+    // Set up buttons
     _deckButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("ocean.deck button"));
-    _deckButton->addListener([=,this](const std::string& name, bool down) {
+    _deckButton->addListener([=, this](const std::string &name, bool down)
+                             {
            if (down) {
                _deckIsOpen = true;
                _gameplayController.setDeck(true);
-           }
-       });
+           } });
     addChild(oceanScene);
-    
+
     std::shared_ptr<scene2::SceneNode> deckScene = _assets->get<scene2::SceneNode>("deck");
     deckScene->setContentSize(dimen);
     deckScene->doLayout(); // Repositions the HUD
-    
+
     _oceanButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("deck.ocean button"));
-    _oceanButton->addListener([=,this](const std::string& name, bool down) {
+    _oceanButton->addListener([=, this](const std::string &name, bool down)
+                              {
                if (down) {
                    _deckIsOpen = false;
                    _gameplayController.setDeck(false);
-               }
-           });
-    
+               } });
+
     addChild(deckScene);
 
     return true;
 }
 
-void GameScene::dispose() {
+void GameScene::dispose()
+{
     Scene2::dispose();
 }
 
 #pragma mark -
 #pragma mark Gameplay Handling
 
-void GameScene::preUpdate(float dt) {
-    if (_deckIsOpen){
+void GameScene::preUpdate(float dt)
+{
+    if (_deckIsOpen)
+    {
         _oceanButton->activate();
         _deckButton->deactivate();
         _deckButton->setDown(false);
-    }else{
+    }
+    else
+    {
         _deckButton->activate();
         _oceanButton->deactivate();
         _oceanButton->setDown(false);
     }
     _deckButton->setVisible(!_deckIsOpen);
     _oceanButton->setVisible(_deckIsOpen);
-    
+
     // Forward high-level update to the gameplay controller
     _gameplayController.update(dt);
 }
 
-void GameScene::fixedUpdate(Uint64 step) {
+void GameScene::fixedUpdate(Uint64 step)
+{
     // Reserved for deterministic physics updates later if needed
     // float dt = step / 1000000.0f;
 }
 
-void GameScene::postUpdate(float remain) {
+void GameScene::postUpdate(float remain)
+{
     // Reserved for interpolation / visual sync later if needed
 }
 
-void GameScene::render() {
+void GameScene::render()
+{
     //  TODO: DO NOT DO THIS IN YOUR FINAL GAME
     _batch->setPerspective(getCamera()->getCombined());
     _batch->begin();
 
     _gameplayController.draw(_batch);
-    
+
     _batch->end();
     Scene2::render();
 }
 
-void GameScene::buildGeometry() {
+void GameScene::buildGeometry()
+{
     // Scene-specific geometry can be built here later if needed.
     // Gameplay objects should be managed by GameplayController.
 }

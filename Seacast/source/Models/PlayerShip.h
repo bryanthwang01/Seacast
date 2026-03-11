@@ -17,14 +17,15 @@ public:
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
     std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
 
+    void spawn(cugl::Vec2& pos, float angle = 0);
+
+    void applyForwardForce(float force);
+
+    void applyRotationalForce(cugl::Vec2 direction);
+
     cugl::Vec2 getPosition() const;
-    void setPosition(const cugl::Vec2& pos);
-
     cugl::Vec2 getVelocity() const;
-    void setVelocity(const cugl::Vec2& vel);
-
     float getAngle() const;
-    void setAngle(float angle);
 
     void update(float dt);
 };
