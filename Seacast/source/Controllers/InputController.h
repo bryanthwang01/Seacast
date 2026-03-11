@@ -45,7 +45,19 @@ protected:
     bool _mouseDown;
     
 	// ADD NEW ATTRIBUTES HERE FOR EXTRA CREDIT
-	
+    /** Left joystick direction (-1..1, -1..1) */
+    cugl::Vec2 _leftStick;
+    /** Right joystick direction (-1..1, -1..1) */
+    cugl::Vec2 _rightStick;
+    /** True if a tap was detected this frame */
+    bool _tapThisFrame;
+    /** Position of the tap detected this frame */
+    cugl::Vec2 _tapPos;
+    /** True if a swipe was detected this frame */
+    bool _swipeThisFrame;
+    /** Delta of the swipe detected this frame */
+    cugl::Vec2 _swipeDelta;
+    
 #pragma mark Input Control
 public:
     /**
@@ -164,6 +176,24 @@ public:
     bool isDown() const {
         return _currDown;
     }
+
+    /** Returns the current left joystick vector */
+    cugl::Vec2 getLeftStick() const { return _leftStick; }
+    
+    /** Returns the current right joystick vector */
+    cugl::Vec2 getRightStick() const { return _rightStick; }
+    
+    /** Returns true if a tap started and ended this frame */
+    bool didTap() const { return _tapThisFrame; }
+    
+    /** Returns the tap position for this frame (if any) */
+    cugl::Vec2 getTapPos() const { return _tapPos; }
+    
+    /** Returns true if a swipe was completed this frame */
+    bool didSwipe() const { return _swipeThisFrame; }
+    
+    /** Returns the swipe delta for this frame (if any) */
+    cugl::Vec2 getSwipeDelta() const { return _swipeDelta; }
 
 #pragma mark Mouse Callbacks
 private:

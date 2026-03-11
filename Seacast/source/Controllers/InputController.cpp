@@ -103,12 +103,49 @@ void InputController::update() {
     _prevDown = _currDown;
 #ifdef CU_TOUCH_SCREEN
     _currDown = _touchDown;
-# else
+#else
     _currDown = _mouseDown;
 #endif
     _prevPos = _currPos;
     _currPos = _mousePos;
-    
+
+    // Reset gesture flags each frame
+    _tapThisFrame = false;
+    _swipeThisFrame = false;
+    _swipeDelta = Vec2::ZERO;
+
+    // Simple tap / swipe detection based on mouse press and release
+    if (didPress()) {
+        _tapPos = _currPos;
+    } else if (didRelease()) {
+        Vec2 diff = _currPos - _tapPos;
+        const float SWIPE_THRESHOLD = 10.0f;
+        if (diff.length() < SWIPE_THRESHOLD) {
+            _tapThisFrame = true;
+        } else {
+            _swipeThisFrame = true;
+            _swipeDelta = diff;
+        }
+    }
+
+    // Basic joystick vectors derived from drag direction
+    _leftStick = Vec2::ZERO;
+    _rightStick = Vec2::ZERO;
+
+    // For now, interpret drag in left half as left stick and right half as right stick
+    if (isDown()) {
+        Size size = Application::get()->getDisplaySize();
+        Vec2 center = _tapPos;
+        Vec2 dir = _currPos - center;
+        if (dir.lengthSquared() > 0) {
+            dir.normalize();
+        }
+        if (_tapPos.x <= size.width*0.5f) {
+            _leftStick = dir;
+        } else {
+            _rightStick = dir;
+        }
+    }
 }
 
 #pragma mark -
