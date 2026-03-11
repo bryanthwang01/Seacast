@@ -21,7 +21,7 @@ public:
 
     void applyForwardForce(float force);
 
-    void applyRotationalForce(Vec2 direction);
+    void applyRotationalForce(cugl::Vec2 direction);
 
     cugl::Vec2 getPosition() const;
     cugl::Vec2 getVelocity() const;

@@ -26,7 +26,7 @@ std::shared_ptr<physics2::PolygonObstacle> PlayerShip::getBody() const {
     return _body;
 }
 
-void PlayerShip::spawn(Vec2& pos, float angle = 0) {
+void PlayerShip::spawn(Vec2& pos, float angle) {
     if (_body == nullptr) return;
     _body->setPosition(pos);
     _body->setAngle(angle);
@@ -43,8 +43,9 @@ void PlayerShip::applyForwardForce(float force) {
 void PlayerShip::applyRotationalForce(Vec2 direction) {
     if (_body == nullptr || direction.isZero()) return;
 
+    float currAngle = getAngle();
     float targetAngle = std::atan2(direction.y, direction.x);
-    float angleDiff = targetAngle - getAngle();
+    float angleDiff = targetAngle - currAngle;
 
     // Normalize the angle to be between -pi and pi
     while (angleDiff < -M_PI) angleDiff += 2.0f * M_PI;
