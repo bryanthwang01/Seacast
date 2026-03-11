@@ -39,10 +39,9 @@ void Wizard::update(float dt) {
 }
 
 void Wizard::draw(const shared_ptr<graphics::SpriteBatch>& batch){
-    Vec2 origin = Vec2(0,0);
     Affine2 trans = Affine2();
     trans.translate(_pos);
 
     batch->setColor(Color4::WHITE);
-    batch->fill(_body, origin, trans);
+    batch->fill(_body, Vec2(0,0), trans);
 }

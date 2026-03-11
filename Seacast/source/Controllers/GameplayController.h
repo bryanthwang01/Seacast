@@ -1,7 +1,9 @@
-#pragma once
+#ifndef __GameplayController_H__
+#define __GameplayController_H__
+
+#include <cugl/cugl.h>
 #include "../Models/Obstacle.h"
 #include "../Models/Projectile.h"
-#include "../Models/Wizard.h"
 #include "../Models/Field.h"
 #include "../Models/Enemy.h"
 #include "../Models/PlayerShip.h"
@@ -13,21 +15,40 @@
 
 class GameplayController {
 public:
-    void init();
+#pragma mark Constructors
+    GameplayController();
+    
+    void init(Size screenSize);
     
     void update(float dt);
+    
+    /**
+    * Draws the gameplay.
+    *
+    * @param batch     The sprite batch to draw to
+    */
+   void draw(const shared_ptr<graphics::SpriteBatch>& batch);
+    
+    void setDeck(bool isOpen){_deckIsOpen = isOpen;};
 
 private:
+    
+    Size _screenSize;
+    
+    /** The state of the deck*/
+    bool _deckIsOpen;
+    
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;
-    std::vector<std::shared_ptr<Wizard>> _wizards;
     std::vector<std::shared_ptr<Field>> _fields;
     std::vector<std::shared_ptr<Enemy>> _enemys;
     std::shared_ptr<PlayerShip> _playerShip;
     
-    std::shared_ptr<InputController> _inputController;
+    InputController _inputController;
     std::shared_ptr<AudioController> _audioController;
     std::shared_ptr<AIController> _aiController;
     std::shared_ptr<PhysicsController> _physicsController;
     std::shared_ptr<DeckController> _deckController;
 };
+
+#endif

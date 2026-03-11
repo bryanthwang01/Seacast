@@ -118,14 +118,15 @@ array<int, 4> DeckController::getSpellNums(){
             }
         }
     }
+    return nums;
 }
     
     
 #pragma mark Visual
 void DeckController::draw(const shared_ptr<graphics::SpriteBatch>& batch){
-    Vec2 origin = Vec2(0,0);
 
-    batch->setColor(Color4(196,150,90,255));
+    //Background
+    batch->setColor(Color4(157, 111, 88,255));
     batch->fill(Rect(0,0,_screenSize.width,_screenSize.height));
     
     //Temp to show boundaries
@@ -139,6 +140,7 @@ void DeckController::draw(const shared_ptr<graphics::SpriteBatch>& batch){
     //bottom left
     batch->fill(Rect(0,0,_bounds.width,_bounds.height));
     
+    //Wizards
     batch->setColor(Color4::WHITE);
     for (shared_ptr<Wizard> w : _wizards){
         w->draw(batch);

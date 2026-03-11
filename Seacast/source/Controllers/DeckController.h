@@ -60,19 +60,19 @@ public:
      * @param num       The number of wizards to start with.
      */
      void init(InputController input, int num);
-        
-    /**
-     * Disposes this deck controller
-     *
-     */
-    void dispose();
     
     /**
      * Sets the regoins of the deck which counts wizards for certain spells.
      *
      * @param bound     The size that defines bounds for the spells
      */
-    void setBounds(Size bound){_bounds(bound)};
+    void setBounds(Size bound){_bounds = bound;};
+
+    /**
+     * Disposes this deck controller
+     *
+     */
+    void dispose();
     
 #pragma mark Gameplay Handling
 
@@ -124,6 +124,22 @@ public:
     * @return the number of wizards in each spell
     */
     array<int, 4> getSpellNums();
+    
+    /**
+    * Gets the state of the deck
+    *
+    * @return if the deck is open
+    */
+    bool isOpen(){return _open;};
+    
+    /**
+    * Sets the state of the deck
+    *
+    * @param open    if the deck is open
+    */
+    void setOpen(bool open){_open = open;};
+    
+    
 
 #pragma mark Visual
     /**

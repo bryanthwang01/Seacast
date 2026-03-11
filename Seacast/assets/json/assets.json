@@ -20,12 +20,12 @@
                 "y_alignment" : "top"
             },
             "children":  {
-                "deck": {
+                "deck button": {
                     "type"   : "Widget",
                     "data"   : {
                         "key"     : "colorbutton",
                         "variables" : {
-                            "size": [100,100],
+                            "size": [200,200],
                             "color": "#c4965a"
                         }
                     },
@@ -45,12 +45,12 @@
                 "y_alignment" : "bottom"
             },
             "children":  {
-                "ocean": {
+                "ocean button": {
                     "type"   : "Widget",
                     "data"   : {
                         "key"     : "colorbutton",
                         "variables" : {
-                            "size": [200,100],
+                            "size": [400,200],
                             "color": "#3899e8"
                         }
                     },

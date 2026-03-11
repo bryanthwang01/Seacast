@@ -10,8 +10,19 @@
  */
 class GameScene : public cugl::scene2::Scene2 {
 protected:
+    /** The asset manager for this game mode. */
+    std::shared_ptr<cugl::AssetManager> _assets;
+    
     /** Root gameplay controller */
     GameplayController _gameplayController;
+    
+    /** The deck button */
+        std::shared_ptr<cugl::scene2::Button> _deckButton;
+    /** The ocean button */
+        std::shared_ptr<cugl::scene2::Button> _oceanButton;
+    
+    /** The state of the deck*/
+    bool _deckIsOpen;
 
     /** Optional scene geometry / debug geometry */
     cugl::Spline2 _spline;
