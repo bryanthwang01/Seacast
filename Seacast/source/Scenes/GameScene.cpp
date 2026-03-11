@@ -29,6 +29,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets)
     // Initialize gameplay controller
     _gameplayController = GameplayController();
     _gameplayController.init(getSize());
+    _gameplayController.loadAssets(assets);
 
     // Build any scene-owned geometry if needed
     buildGeometry();

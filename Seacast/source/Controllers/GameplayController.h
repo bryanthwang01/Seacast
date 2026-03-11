@@ -19,6 +19,8 @@ public:
 #pragma mark Constructors
     GameplayController();
 
+    void loadAssets(const std::shared_ptr<cugl::AssetManager>& assets);
+
     void init(Size screenSize);
 
     void update(float dt);
@@ -31,6 +33,8 @@ public:
     void draw(const shared_ptr<graphics::SpriteBatch> &batch);
 
     void setDeck(bool isOpen) { _deckIsOpen = isOpen; };
+
+    void postUpdate(float dt);
 
 private:
     void createPlayerShip();
@@ -58,6 +62,9 @@ private:
     std::shared_ptr<AIController> _aiController;
     std::shared_ptr<PhysicsController> _physicsController;
     std::shared_ptr<DeckController> _deckController;
+
+    std::shared_ptr<cugl::graphics::Texture> _shipTexture;
+    std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
 };
 
 #endif
