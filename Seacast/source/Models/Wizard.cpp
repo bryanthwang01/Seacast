@@ -2,29 +2,47 @@
 #include "Wizard.h"
 
 using namespace cugl;
+using namespace std;
 
 bool Wizard::init() {
 
-    std::shared_ptr<cugl::physics2::WheelObstacle> wheel = cugl::physics2::WheelObstacle::alloc(_pos, _radius);
+    shared_ptr<cugl::physics2::WheelObstacle> wheel = physics2::WheelObstacle::alloc(_pos, _radius);
 
-    cugl::PolyFactory factory;
-    cugl::Poly2 circlePoly = factory.makeCircle(_pos, _radius);
-    auto circleNode = scene2::PolygonNode::allocWithPoly(circlePoly);
-    circleNode->setColor(Color4::BLACK);
-    circleNode->setPosition(_pos);
+    PolyFactory factory;
+    Poly2 circlePoly = factory.makeCircle(_pos, _radius);
+    _body = circlePoly;
+    
+//    auto circleNode = scene2::PolygonNode::allocWithPoly(circlePoly);
+//    circleNode->setColor(Color4::WHITE);
+//    circleNode->setPosition(_pos);
 
-    _node = circleNode;
+//    _node = circleNode;
 
     return true;
 }
+
+
 
 void Wizard::setVelocity(const Vec2& velocity) {
     _velocity = velocity;
 }
 
+void Wizard::setPosition(const Vec2& position) {
+    _pos = position;
+}
+
 void Wizard::update(float dt) {
-    if (_node) {
-        Vec2 newPos = _node->getPosition() + _velocity * dt;
-        _node->setPosition(newPos);
-    }
+//    if (_node) {
+//        Vec2 newPos = _node->getPosition() + _velocity * dt;
+//        _node->setPosition(newPos);
+//    }
+}
+
+void Wizard::draw(const shared_ptr<graphics::SpriteBatch>& batch){
+    Vec2 origin = Vec2(0,0);
+    Affine2 trans = Affine2();
+    trans.translate(_pos);
+
+    batch->setColor(Color4::WHITE);
+    batch->fill(_body, origin, trans);
 }
