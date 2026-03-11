@@ -24,10 +24,11 @@ void GameplayController::update(float dt) {
     cugl::Vec2 playerPosition = _playerShip->getPosition();
     // update the position
     _playerShip->setPosition(playerPosition + playerVelocity * dt);
-    // get the input (change dir)
-    cugl::Vec2 dir = inputController->getDirection();
+    // update the input
+    _inputController->update();
+    cugl::Vec2 dir = _inputController->getLeftStick().getNormalization();
     // get the speed
-    float speed = deckController->getSpeedNum() * speedPerWizard;
+    float speed = _deckController->getSpeedNum() * 10; // TODO: replace 10 with speedPerWizard
     // set the velocity and angle
     _playership->setVelocity(speed * dir);
     _playerShip->setAngle(atan2(dir.y, dir.x) * 180 / M_PI);
