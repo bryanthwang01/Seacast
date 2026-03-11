@@ -124,7 +124,7 @@ public:
      *
      * @return the number of wizards in each spell
      */
-    array<int, 4> getSpellNums();
+    vector<int> getSpellNums();
 
     /**
      * Gets the state of the deck

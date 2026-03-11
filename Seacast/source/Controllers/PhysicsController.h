@@ -22,7 +22,7 @@ private:
 
 public:
 
-    PhysicsController(float scale) : PHYSICS_SCALE(scale) {};
+    PhysicsController(float scale=50) : PHYSICS_SCALE(scale) {};
     
     bool init(const Size& display);
 

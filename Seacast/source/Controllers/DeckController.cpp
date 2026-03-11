@@ -101,8 +101,8 @@ void DeckController::removeWizard(int num){
 
 #pragma mark Attributes
 
-array<int, 4> DeckController::getSpellNums(){
-    array<int, 4> nums = {0,0,0,0};
+vector<int> DeckController::getSpellNums(){
+    vector<int> nums = {0,0,0,0};
     for (shared_ptr<Wizard> w : _wizards){
         if (w->getPosition().x > 0 && w->getPosition().x < _bounds.width){
             if (w->getPosition().y > _screenSize.height - _bounds.height && w->getPosition().y < _screenSize.height){ //speed (top left)
