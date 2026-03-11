@@ -18,7 +18,7 @@ using namespace std;
 DeckController::DeckController(Size screenSize) :
 _open(false),
 _screenSize(screenSize),
-_wizardRadius((screenSize.height * 0.5)/2),
+_wizardRadius((screenSize.height * 0.15)/2),
 _numSpeed(0),
 _numWind(0),
 _numIce(0),
@@ -38,11 +38,15 @@ void DeckController::init(InputController input, int num){
     _input = input;
     float x = _screenSize.width/2;
     float y = _screenSize.height/2;
-    float a = 2 * M_PI/num;
-    Wizard wiz = Wizard(Vec2(x,y), Vec2(0,0), _wizardRadius);
+    float dist = 2.25;
+    float a = 2 * M_PI/(num-1);
+    shared_ptr<Wizard> wiz = make_shared<Wizard>(Wizard(Vec2(x,y), Vec2(0,0), _wizardRadius));
+    wiz->init();
+    _wizards.push_back(wiz);
     for (int w = 1; w < num; w++){
         float angle = w * a;
-        shared_ptr<Wizard> wiz = make_shared<Wizard>(Wizard(Vec2(x + _wizardRadius * cos(angle),y + _wizardRadius * sin(angle)), Vec2(0,0), _wizardRadius));
+        shared_ptr<Wizard> wiz = make_shared<Wizard>(Wizard(Vec2(x + dist*_wizardRadius * cos(angle), y + dist*_wizardRadius * sin(angle)), Vec2(0,0), _wizardRadius));
+        wiz->init();
         _wizards.push_back(wiz);
     }
 }
@@ -130,7 +134,7 @@ void DeckController::draw(const shared_ptr<graphics::SpriteBatch>& batch){
     batch->fill(Rect(0,0,_screenSize.width,_screenSize.height));
     
     //Temp to show boundaries
-    batch->setColor(Color4(0,0,0,100));
+    batch->setColor(Color4(0,0,0,50));
     //top left
     batch->fill(Rect(0,_screenSize.height - _bounds.height,_bounds.width,_bounds.height));
     //top right

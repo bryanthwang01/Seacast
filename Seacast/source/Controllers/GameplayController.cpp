@@ -23,8 +23,8 @@ void GameplayController::init(Size screenSize)
     _physicsController = std::make_shared<PhysicsController>();
     _physicsController->init(screenSize);
     _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(_inputController, 5);                                          // TODO: Change to numWizardsStart
-    _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 3)); // TODO: Change to json
+    _deckController->init(_inputController, 6);                                          // TODO: Change to numWizardsStart
+    _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 2.5)); // TODO: Change to json
     createPlayerShip();
 }
 
