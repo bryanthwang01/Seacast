@@ -16,15 +16,21 @@ public:
     void init(cugl::Size size);
 
     void createPlayerShip();
-    
+
     void update(float dt);
 
 private:
+    struct PendingIceberg {
+        cugl::Vec2 position;
+        float timer;
+    };
+
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;
     std::vector<std::shared_ptr<Wizard>> _wizards;
     std::vector<std::shared_ptr<Field>> _fields;
     std::vector<std::shared_ptr<Enemy>> _enemies;
+    std::vector<PendingIceberg> _pendingIcebergs;
     std::shared_ptr<PlayerShip> _playerShip;
     
     std::shared_ptr<InputController> _inputController;

@@ -72,7 +72,7 @@ public:
      *
      * @param bound     The size that defines bounds for the spells
      */
-    void setBounds(Size bound){_bounds(bound)};
+    void setBounds(Size bound){ _bounds = bound; }
     
 #pragma mark Gameplay Handling
 

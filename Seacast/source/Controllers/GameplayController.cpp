@@ -44,6 +44,15 @@ void GameplayController::update(float dt) {
 
     // TODO: implement win/lose state detection
 
+    /* Time spell: global slow motion based on number of time wizards */
+    int numTime = _deckController->getSpellNums()[3];
+    float timeScale = 1.0f;
+    if (numTime > 0) {
+        // More time wizards → slower world (cap to avoid freezing)
+        timeScale = 1.0f / (1.0f + 0.5f * numTime);
+    }
+    float slowDt = dt * timeScale;
+
     /* Update the PlayerShip */
     // Apply a force directly proportional to number of wizards on speed spell
     int num = _deckController->getSpellNums()[0];
@@ -52,6 +61,81 @@ void GameplayController::update(float dt) {
     cugl::Vec2 dir = _inputController->getLeftStick().getNormalization();
     _playerShip->applyRotationalForce(dir);
 
+    /* Tornado spell*/
+    if (_inputController->didSwipe()) {
+        cugl::Vec2 swipe = _inputController->getSwipeDelta();
+        if (swipe.lengthSquared() > 0) {
+            swipe.normalize();
+            int numTornado = _deckController->getSpellNums()[1];
+            if (numTornado > 0) {
+                cugl::Vec2 spawnPos = _playerShip->getPosition() + swipe * 30.0f;
+                float speed = 60.0f + 20.0f * (numTornado - 1);
+                float radius = 30.0f;
+                float mass = 1.0f;
+                std::shared_ptr<Field> field = std::make_shared<Field>(spawnPos, swipe * speed, radius, mass);
+                if (field->init()) {
+                    _fields.emplace_back(field);
+                }
+            }
+        }
+    }
+
+    /* Update fields */
+    for (auto& field : _fields) {
+        field->update(slowDt);
+    }
+
+    /* Tornado and Iceberg interaction: push icebergs*/
+    for (auto& field : _fields) {
+        auto fieldNode = field->getNode();
+        if (!fieldNode) continue;
+        cugl::Vec2 fpos = fieldNode->getPosition();
+        float fradius = 30.0f;
+        for (auto& iceberg : _obstacles) {
+            auto inode = iceberg->getNode();
+            if (!inode) continue;
+            cugl::Vec2 ipos = inode->getPosition();
+            cugl::Vec2 diff = ipos - fpos;
+            float dist2 = diff.lengthSquared();
+            float range = fradius + 40.0f;
+            if (dist2 <= range*range && dist2 > 0) {
+                diff.normalize();
+                float pushSpeed = 80.0f;
+                iceberg->setVelocity(diff * pushSpeed);
+            }
+        }
+    }
+
+    /* Iceberg spell */
+    // TEMP: use a tap to place iceberg at tap pos; delay based on # of ice wizards
+    if (_inputController->didTap()) {
+        int numIce = _deckController->getSpellNums()[2];
+        if (numIce > 0) {
+            PendingIceberg pending;
+            pending.position = _inputController->getTapPos();
+            pending.timer = 1.0f;
+            _pendingIcebergs.push_back(pending);
+        }
+    }
+
+    // Update pending icebergs and spawn 
+    for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end(); ) {
+        it->timer -= slowDt;
+        if (it->timer <= 0.0f) {
+            cugl::Vec2 pos = it->position;
+            cugl::Vec2 vel = cugl::Vec2::ZERO;
+            float radius = 40.0f;
+            float mass = 5.0f;
+            std::shared_ptr<Obstacle> iceberg = std::make_shared<Obstacle>(pos, vel, radius, mass);
+            if (iceberg->init()) {
+                _obstacles.emplace_back(iceberg);
+            }
+            it = _pendingIcebergs.erase(it);
+        } else {
+            ++it;
+        }
+    }
+
     /* Update the projectiles */
     // TODO: update lifetime
     
@@ -59,11 +143,33 @@ void GameplayController::update(float dt) {
     // TODO: use aiController to determine its actions
     // TODO: implement projectile spawning
 
+    /* Iceberg and Enemy interaction: moving icebergs destroy enemies on contact */
+    for (auto eit = _enemies.begin(); eit != _enemies.end(); ) {
+        bool destroyed = false;
+        cugl::Vec2 epos = (*eit)->getPosition();
+        for (auto& iceberg : _obstacles) {
+            auto inode = iceberg->getNode();
+            if (!inode) continue;
+            cugl::Vec2 ipos = inode->getPosition();
+            cugl::Vec2 diff = epos - ipos;
+            float dist2 = diff.lengthSquared();
+            float collideRange = 40.0f + 20.0f;
+            if (dist2 <= collideRange*collideRange) {
+                eit = _enemies.erase(eit);
+                destroyed = true;
+                break;
+            }
+        }
+        if (!destroyed) {
+            ++eit;
+        }
+    }
+
     // TODO: implement new enemy spawning
 
     // Physics world now automatically handles all object updates and collisions,
     // given forces applied above
-    _physicsController->update(dt);
+    _physicsController->update(slowDt);
     
 }
 
