@@ -146,6 +146,17 @@ void InputController::update() {
             _rightStick = dir;
         }
     }
+
+    // Debug logging to verify input behavior
+    if (didPress()) {
+        CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
+    }
+    if (isDown()) {
+        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
+    }
+    if (didRelease()) {
+        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
+    }
 }
 
 #pragma mark -
