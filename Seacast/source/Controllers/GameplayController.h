@@ -13,7 +13,9 @@
 
 class GameplayController {
 public:
-    void init();
+    void init(cugl::Size size);
+
+    void createPlayerShip();
     
     void update(float dt);
 
@@ -22,7 +24,7 @@ private:
     std::vector<std::shared_ptr<Projectile>> _projectiles;
     std::vector<std::shared_ptr<Wizard>> _wizards;
     std::vector<std::shared_ptr<Field>> _fields;
-    std::vector<std::shared_ptr<Enemy>> _enemys;
+    std::vector<std::shared_ptr<Enemy>> _enemies;
     std::shared_ptr<PlayerShip> _playerShip;
     
     std::shared_ptr<InputController> _inputController;

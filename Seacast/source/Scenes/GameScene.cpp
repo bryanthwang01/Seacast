@@ -16,10 +16,11 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     }
 
     // Use deterministic update loop if desired by the engine setup
-    setDeterministic(true);
+    //setDeterministic(true);
 
     // Initialize gameplay controller
-    _gameplayController.init();
+    _gameplayController = GameplayController();
+    _gameplayController.init(getSize());
 
     // Build any scene-owned geometry if needed
     buildGeometry();

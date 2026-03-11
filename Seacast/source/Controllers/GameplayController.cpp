@@ -1,67 +1,69 @@
 #include "GameplayController.h"
 
-void GameplayController::init() {
-    // TODO: These should read from files
-    _enemys.emplace_back(std::make_shared<Enemy>());
-    _obstacles.emplace_back(std::make_shared<Obstacle>());
-    _wizards.emplace_back(std::make_shared<Wizard>());
-    
-    // Create the models and controllers
-    _playerShip = std::make_shared<PlayerShip>();
-    
+void GameplayController::init(cugl::Size size) {
+    // Create all controllers
     _inputController = std::make_shared<InputController>();
+    _inputController->init();
     _audioController = std::make_shared<AudioController>();
+    //_audioController->init();
     _aiController = std::make_shared<AIController>();
+    //_aiController->init();
     _physicsController = std::make_shared<PhysicsController>();
+    _physicsController->init(size);
     _deckController = std::make_shared<DeckController>();
-    
+    //_deckController->init();
+     
+     
+     
+    // Create all models
+    // TODO: These should come from files
+
+    // Create 3 wizards
+    int TEMPORARY_STARTING_WIZARD_NUM = 3;
+    for (int i = 0; i < TEMPORARY_STARTING_WIZARD_NUM; i++) {
+        _wizards.emplace_back(std::make_shared<Wizard>());
+    }
+
+    createPlayerShip();
+}
+
+void GameplayController::createPlayerShip() {
+    _playerShip = std::make_shared<PlayerShip>();
+
+
+    std::shared_ptr<cugl::physics2::PolygonObstacle> body = std::make_shared< cugl::physics2::PolygonObstacle>();
+    std::shared_ptr<cugl::scene2::SceneNode> node = std::make_shared< cugl::scene2::SceneNode>();
+    _playerShip->init(node, body);
+
+    _physicsController->addObstacle(_playerShip->getBody());
 }
 
 void GameplayController::update(float dt) {
-    /* Update the PlayerShip */
-    // get the velocity and position
-    cugl::Vec2 playerVelocity = _playerShip->getVelocity();
-    cugl::Vec2 playerPosition = _playerShip->getPosition();
-    // update the position
-    _playerShip->setPosition(playerPosition + playerVelocity * dt);
-    // update the input
+    // Update the input
     _inputController->update();
+
+    // TODO: implement win/lose state detection
+
+    /* Update the PlayerShip */
+    // Apply a force directly proportional to number of wizards on speed spell
+    int num = _deckController->getSpellNums()[0];
+    _playerShip->applyForwardForce(num);
+    // Apply a rotational force based on joystick direction
     cugl::Vec2 dir = _inputController->getLeftStick().getNormalization();
-    // get the speed
-    float speed = _deckController->getSpeedNum() * 10; // TODO: replace 10 with speedPerWizard
-    // set the velocity and angle
-    _playership->setVelocity(speed * dir);
-    _playerShip->setAngle(atan2(dir.y, dir.x) * 180 / M_PI);
-    
+    _playerShip->applyRotationalForce(dir);
+
     /* Update the projectiles */
-    for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
-    {
-        // each projectile updates its position
-        cugl::Vec2 projectileVelocity = (*it)->getVelocity();
-        cugl::Vec2 projectilePosition = (*it)->getPosition();
-        (*it)->setPosition(projectilePosition + projectileVelocity * dt);
-        // TODO: update the lifetime of projectiles
-        // handle possible collision
-        // TODO: use _physicsController
-    }
+    // TODO: update lifetime
     
     /* Update the enemies */
-    for (auto it = _enemys.begin(); it != _enemys.end(); ++it)
-    {
-        // each enemy updates its position
-        cugl::Vec2 enemyVelocity = (*it)->getVelocity();
-        cugl::Vec2 enemyPosition = (*it)->getPosition();
-        (*it)->setPosition(enemyPosition + enemyVelocity * dt);
-        // handle possible collision
-        // TODO: use _physicsController
-        // fire cannonballs
-        if (/*TODO: use _aiController*/)
-        {
-            /* TODO: read mass, radius, velocity of the projectiles from files */
-            std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>(enemyPosition, launchVelocity + enemyVelocity, radius, mass);
-            _projectiles.emplace_back(projectile);
-        }
-    }
+    // TODO: use aiController to determine its actions
+    // TODO: implement projectile spawning
+
+    // TODO: implement new enemy spawning
+
+    // Physics world now automatically handles all object updates and collisions,
+    // given forces applied above
+    _physicsController->update(dt);
     
 }
 
