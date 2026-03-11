@@ -6,7 +6,7 @@
 
 #include <cugl/cugl.h>
 #include "InputController.h"
-#include "Wizard.h"
+#include "../Models/Wizard.h"
 
 using namespace cugl;
 using namespace std;

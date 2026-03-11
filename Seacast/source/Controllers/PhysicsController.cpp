@@ -1,9 +1,6 @@
 #include "PhysicsController.h"
 using namespace cugl;
 
-// Convert between pixels and Box2D units
-#define PHYSICS_SCALE 50
-
 bool PhysicsController::init(const Size& display) {
 	_world = std::make_shared<physics2::ObstacleWorld>();
 	_world->init(Rect(Vec2(0, 0), Vec2(display.width/PHYSICS_SCALE, display.height/PHYSICS_SCALE)), Vec2(0, 0));
@@ -14,6 +11,10 @@ bool PhysicsController::init(const Size& display) {
 	//_world->shouldCollide = [this]
 
 	return true;
+}
+
+Rect PhysicsController::getWorldSize() const {
+	return _world->getBounds();
 }
 
 void PhysicsController::addObstacle(shared_ptr<physics2::PolygonObstacle> obs) {

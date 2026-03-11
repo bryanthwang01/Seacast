@@ -2,6 +2,14 @@
 #pragma mark Constructors
 GameplayController::GameplayController() {};
 
+// Convert between pixels and Box2D units
+#define PHYSICS_SCALE 50
+
+void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager>& assets) {
+    _shipTexture = assets->get<cugl::graphics::Texture>(" ");
+    _oceanTexture = assets->get<cugl::graphics::Texture>(" ");
+}
+
 void GameplayController::init(Size screenSize)
 {
     _deckIsOpen = false;
@@ -32,8 +40,29 @@ void GameplayController::createPlayerShip()
 {
     _playerShip = std::make_shared<PlayerShip>();
 
-    std::shared_ptr<cugl::physics2::PolygonObstacle> body = std::make_shared<cugl::physics2::PolygonObstacle>();
-    std::shared_ptr<cugl::scene2::SceneNode> node = std::make_shared<cugl::scene2::SceneNode>();
+    // Define a simple rectangle for the ship for now
+    float w = 5.0f;
+    float h = 10.0f;
+    std::vector<Vec2> vertices = {
+        Vec2(-w / 2.0f, -h / 2.0f),
+        Vec2(w / 2.0f, -h / 2.0f),
+        Vec2(w / 2.0f,  h / 2.0f),
+        Vec2(-w / 2.0f,  h / 2.0f)
+    };
+
+    // Initialize physics body
+    auto body = cugl::physics2::PolygonObstacle::alloc(vertices);
+    body->setBodyType(b2_dynamicBody);
+    Rect bounds = _physicsController->getWorldSize();
+    body->setPosition(Vec2(bounds.getMidX(), bounds.getMidY()));
+    body->setAngle(M_PI_2);
+
+    // Initialize node
+    Poly2 visualPoly(vertices);
+    visualPoly *= PHYSICS_SCALE; // Scale up for the screen
+    auto node = cugl::scene2::PolygonNode::allocWithPoly(visualPoly);
+    node->setColor(Color4::BLACK);
+
     _playerShip->init(node, body);
 
     _physicsController->addObstacle(_playerShip->getBody());
@@ -222,3 +251,14 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
         // TODO: Draw Obstacles
     }
 }
+
+void GameplayController::postUpdate(float dt) {
+    _playerShip->update(dt);
+
+    // Have camera follow ship
+    //auto camera = _camera;
+    //Vec2 shipPos = _playerShip->getPosition() * PHYSICS_SCALE;
+    //camera->setPosition(shipPos);
+    //camera->update();
+}
+       

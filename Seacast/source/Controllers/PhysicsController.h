@@ -16,11 +16,17 @@ using namespace std;
 class PhysicsController {
 private:
 
+    const float PHYSICS_SCALE;
+
     shared_ptr<cugl::physics2::ObstacleWorld> _world;
 
 public:
 
+    PhysicsController(float scale) : PHYSICS_SCALE(scale) {};
+    
     bool init(const Size& display);
+
+    cugl::Rect getWorldSize() const;
     
     void addObstacle(shared_ptr<cugl::physics2::PolygonObstacle> obs);
 
