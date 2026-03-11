@@ -24,7 +24,7 @@ void GameplayController::init(Size screenSize)
     _physicsController->init(screenSize);
     _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
     _deckController->init(_inputController, 5);                                          // TODO: Change to numWizardsStart
-    _deckController->setBounds(Size(_screenSize.width / 2.5, _screenSize.height / 2.5)); // TODO: Change to json
+    _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 3)); // TODO: Change to json
     createPlayerShip();
 }
 
@@ -42,7 +42,7 @@ void GameplayController::createPlayerShip()
 void GameplayController::update(float dt)
 {
     // Update the input
-    _inputController->update();
+    _inputController.update();
 
     // TODO: implement win/lose state detection
 
@@ -61,13 +61,13 @@ void GameplayController::update(float dt)
     int num = _deckController->getSpellNums()[0];
     _playerShip->applyForwardForce(num);
     // Apply a rotational force based on joystick direction
-    cugl::Vec2 dir = _inputController->getLeftStick().getNormalization();
+    cugl::Vec2 dir = _inputController.getLeftStick().getNormalization();
     _playerShip->applyRotationalForce(dir);
 
     /* Tornado spell*/
-    if (_inputController->didSwipe())
+    if (_inputController.didSwipe())
     {
-        cugl::Vec2 swipe = _inputController->getSwipeDelta();
+        cugl::Vec2 swipe = _inputController.getSwipeDelta();
         if (swipe.lengthSquared() > 0)
         {
             swipe.normalize();
@@ -121,13 +121,13 @@ void GameplayController::update(float dt)
 
     /* Iceberg spell */
     // TEMP: use a tap to place iceberg at tap pos; delay based on # of ice wizards
-    if (_inputController->didTap())
+    if (_inputController.didTap())
     {
         int numIce = _deckController->getSpellNums()[2];
         if (numIce > 0)
         {
             PendingIceberg pending;
-            pending.position = _inputController->getTapPos();
+            pending.position = _inputController.getTapPos();
             pending.timer = 1.0f;
             _pendingIcebergs.push_back(pending);
         }

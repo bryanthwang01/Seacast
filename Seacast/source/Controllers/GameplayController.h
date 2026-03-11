@@ -33,6 +33,8 @@ public:
     void setDeck(bool isOpen) { _deckIsOpen = isOpen; };
 
 private:
+    void createPlayerShip();
+    
     Size _screenSize;
 
     /** The state of the deck*/
