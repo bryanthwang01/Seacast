@@ -1,3 +1,3 @@
 #!/bin/sh
 cd /app/data/
-"./Seacast.exe"
+"./Geometry Lab.exe"

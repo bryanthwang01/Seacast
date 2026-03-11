@@ -1,2 +1,65 @@
 {
+    "textures": {
+        "button": {
+            "file":  "textures/button.png"
+        }
+    },
+    "widgets": {
+        "colorbutton" : "widgets/colorbutton.json",
+        "textbutton" : "widgets/textbutton.json",
+        "textfield" : "widgets/textfield.json",
+        "labelbox" : "widgets/labelbox.json"
+    },
+    "scene2s" : {
+        "ocean": {
+            "type"      : "Node",
+            "format"    : {
+                "type"        : "Float",
+                "orientation" : "vertical",
+                "x_alignment" : "right",
+                "y_alignment" : "top"
+            },
+            "children":  {
+                "deck button": {
+                    "type"   : "Widget",
+                    "data"   : {
+                        "key"     : "colorbutton",
+                        "variables" : {
+                            "size": [200,200],
+                            "color": "#c4965a"
+                        }
+                    },
+                    "layout" : {
+                        "priority" : 1,
+                        "padding"  : [0,0,10,10]
+                    }
+                }
+            }
+        },
+        "deck": {
+            "type"      : "Node",
+            "format"    : {
+                "type"        : "Float",
+                "orientation" : "vertical",
+                "x_alignment" : "center",
+                "y_alignment" : "bottom"
+            },
+            "children":  {
+                "ocean button": {
+                    "type"   : "Widget",
+                    "data"   : {
+                        "key"     : "colorbutton",
+                        "variables" : {
+                            "size": [400,200],
+                            "color": "#3899e8"
+                        }
+                    },
+                    "layout" : {
+                        "priority" : 1,
+                        "padding"  : [0,10,0,0]
+                    }
+                }
+            }
+        }
+    }
 }
