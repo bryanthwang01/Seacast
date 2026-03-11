@@ -1,10 +1,3 @@
-//
-//  Projectiles.h
-//
-//
-//  Created by Keran on 2026/3/3.
-//
-
 #ifndef __PROJECTILE_H__
 #define __PROJECTILE_H__
 
@@ -13,23 +6,24 @@
 class Projectile {
 private:
     std::shared_ptr<cugl::scene2::SceneNode> _node;
-    cugl::Vec2 _velocity;
-    cugl::Vec2 _pos;
-    float _radius;
-    float _mass;
+    std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
 
 public:
-    Projectile(const cugl::Vec2 pos, const cugl::Vec2 velocity, float radius, float mass): _pos(pos), _velocity(velocity), _radius(radius), _mass(mass){};
+    Projectile();
 
-    bool init();
+    bool init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
+              const std::shared_ptr<cugl::physics2::PolygonObstacle>& body);
+
+    std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
+    std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
+
+    cugl::Vec2 getPosition() const;
+    void setPosition(const cugl::Vec2& pos);
+
+    cugl::Vec2 getVelocity() const;
+    void setVelocity(const cugl::Vec2& vel);
 
     void update(float dt);
-
-    void setVelocity(const cugl::Vec2& velocity);
-
-    std::shared_ptr<cugl::scene2::SceneNode> getNode() const {
-        return _node;
-    }
 };
 
 #endif

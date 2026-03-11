@@ -2,27 +2,73 @@
 
 using namespace cugl;
 
-bool PlayerShip::init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
-    const std::shared_ptr<cugl::physics2::PolygonObstacle>& body) {
+PlayerShip::PlayerShip() : _node(nullptr), _body(nullptr) {}
+
+bool PlayerShip::init(const std::shared_ptr<scene2::SceneNode>& node,
+                      const std::shared_ptr<physics2::PolygonObstacle>& body) {
     _node = node;
     _body = body;
 
-    // TODO: add player ship specific physics parameters (such as damping, density, etc.)
+    if (_body != nullptr) {
+        _body->setLinearDamping(0.0f);
+        _body->setAngularDamping(0.0f);
+    }
 
-    // TEMPORARY
-    Poly2 rect = Poly2(Rect(0, 0, 80, 40));
-    auto poly = scene2::PolygonNode::allocWithPoly(rect);
-    poly->setColor(Color4::BLUE);
-    poly->setPosition(500,300);
-    _node = poly;
-    _body->setLinearVelocity(Vec2::ZERO);
-
-    return _body != nullptr && _node != nullptr;
+    return _node != nullptr && _body != nullptr;
 }
 
-void PlayerShip::applyForceLin(Vec2 force) {}
+std::shared_ptr<scene2::SceneNode> PlayerShip::getNode() const {
+    return _node;
+}
 
-void PlayerShip::applyForceRot(float force) {}
+std::shared_ptr<physics2::PolygonObstacle> PlayerShip::getBody() const {
+    return _body;
+}
+
+Vec2 PlayerShip::getPosition() const {
+    if (_body != nullptr) {
+        return _body->getPosition();
+    }
+    return Vec2::ZERO;
+}
+
+void PlayerShip::setPosition(const Vec2& pos) {
+    if (_body != nullptr) {
+        _body->setPosition(pos);
+    }
+    if (_node != nullptr) {
+        _node->setPosition(pos);
+    }
+}
+
+Vec2 PlayerShip::getVelocity() const {
+    if (_body != nullptr) {
+        return _body->getLinearVelocity();
+    }
+    return Vec2::ZERO;
+}
+
+void PlayerShip::setVelocity(const Vec2& vel) {
+    if (_body != nullptr) {
+        _body->setLinearVelocity(vel);
+    }
+}
+
+float PlayerShip::getAngle() const {
+    if (_body != nullptr) {
+        return _body->getAngle();
+    }
+    return 0.0f;
+}
+
+void PlayerShip::setAngle(float angle) {
+    if (_body != nullptr) {
+        _body->setAngle(angle);
+    }
+    if (_node != nullptr) {
+        _node->setAngle(angle);
+    }
+}
 
 void PlayerShip::update(float dt) {
     if (_body != nullptr && _node != nullptr) {

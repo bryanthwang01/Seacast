@@ -1,36 +1,61 @@
-//
-//  Projectile.cpp
-//
-//
-//  Created by Keran on 2026/3/3.
-//
-
 #include "Projectile.h"
 
 using namespace cugl;
 
-bool Projectile::init() {
+Projectile::Projectile() : _node(nullptr), _body(nullptr) {}
 
-    std::shared_ptr<cugl::physics2::WheelObstacle> wheel = cugl::physics2::WheelObstacle::alloc(_pos, _radius);
+bool Projectile::init(const std::shared_ptr<scene2::SceneNode>& node,
+                      const std::shared_ptr<physics2::PolygonObstacle>& body) {
+    _node = node;
+    _body = body;
 
-    cugl::PolyFactory factory;
-    cugl::Poly2 circlePoly = factory.makeCircle(_pos, _radius);
-    auto circleNode = scene2::PolygonNode::allocWithPoly(circlePoly);
-    circleNode->setColor(Color4::BLACK);
-    circleNode->setPosition(_pos);
+    if (_body != nullptr) {
+        _body->setLinearDamping(0.0f);
+        _body->setAngularDamping(0.0f);
+    }
 
-    _node = circleNode;
-
-    return true;
+    return _node != nullptr && _body != nullptr;
 }
 
-void Projectile::setVelocity(const Vec2& velocity) {
-    _velocity = velocity;
+std::shared_ptr<scene2::SceneNode> Projectile::getNode() const {
+    return _node;
+}
+
+std::shared_ptr<physics2::PolygonObstacle> Projectile::getBody() const {
+    return _body;
+}
+
+Vec2 Projectile::getPosition() const {
+    if (_body != nullptr) {
+        return _body->getPosition();
+    }
+    return Vec2::ZERO;
+}
+
+void Projectile::setPosition(const Vec2& pos) {
+    if (_body != nullptr) {
+        _body->setPosition(pos);
+    }
+    if (_node != nullptr) {
+        _node->setPosition(pos);
+    }
+}
+
+Vec2 Projectile::getVelocity() const {
+    if (_body != nullptr) {
+        return _body->getLinearVelocity();
+    }
+    return Vec2::ZERO;
+}
+
+void Projectile::setVelocity(const Vec2& vel) {
+    if (_body != nullptr) {
+        _body->setLinearVelocity(vel);
+    }
 }
 
 void Projectile::update(float dt) {
-    if (_node) {
-        Vec2 newPos = _node->getPosition() + _velocity * dt;
-        _node->setPosition(newPos);
+    if (_body != nullptr && _node != nullptr) {
+        _node->setPosition(_body->getPosition());
     }
 }
