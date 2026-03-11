@@ -31,7 +31,7 @@ void GameplayController::init(Size screenSize)
     _physicsController = std::make_shared<PhysicsController>();
     _physicsController->init(screenSize);
     _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(_inputController, 6);                                          // TODO: Change to numWizardsStart
+    _deckController->init(&_inputController, 6);                                          // TODO: Change to numWizardsStart
     _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 2.5)); // TODO: Change to json
     createPlayerShip();
 }
@@ -70,8 +70,14 @@ void GameplayController::createPlayerShip()
 
 void GameplayController::update(float dt)
 {
-    // Update the input
+    // Update the input FIRST so didPress/didRelease/isDown reflect this frame
     _inputController.update();
+
+    // When deck is open, update deck logic (wizard dragging, etc.) using fresh input
+    if (_deckIsOpen && _deckController)
+    {
+        _deckController->preUpdate(dt);
+    }
 
     // TODO: implement win/lose state detection
 
@@ -238,17 +244,24 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
         // Background
         batch->setColor(Color4(1, 174, 223, 255));
         batch->fill(Rect(0, 0, _screenSize.width, _screenSize.height));
-        // TODO: Draw playerShip
+
+        // Draw player ship as a simple rectangle for now
+        if (_playerShip)
+        {
+            Vec2 shipPos = _playerShip->getPosition() * PHYSICS_SCALE;
+            float shipW = 20.0f;
+            float shipH = 40.0f;
+            batch->setColor(Color4::WHITE);
+            batch->fill(Rect(shipPos.x - shipW / 2.0f,
+                             shipPos.y - shipH / 2.0f,
+                             shipW,
+                             shipH));
+        }
 
         // TODO: Draw enemies
-
         // TODO: Draw obstacles
-
         // TODO: Draw projectiles
-
         // TODO: Draw fields
-
-        // TODO: Draw Obstacles
     }
 }
 

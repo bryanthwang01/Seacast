@@ -28,7 +28,13 @@ void Wizard::setVelocity(const Vec2& velocity) {
 }
 
 void Wizard::setPosition(const Vec2& position) {
+    // Move both the logical position and the geometry so drawing follows the wizard
+    Vec2 delta = position - _pos;
     _pos = position;
+
+    Affine2 trans;
+    trans.translate(delta);
+    _body *= trans;
 }
 
 void Wizard::update(float dt) {

@@ -16,6 +16,7 @@ using namespace std;
  * the {@link #init} method to initialize the scene.
  */
 DeckController::DeckController(Size screenSize) :
+_input(nullptr),
 _open(false),
 _screenSize(screenSize),
 _wizardRadius((screenSize.height * 0.15)/2),
@@ -34,7 +35,7 @@ _numTime(0){
  * @param input       The input controller.
  * @param num       The number of wizards to start with.
  */
-void DeckController::init(InputController input, int num){
+void DeckController::init(InputController* input, int num){
     _input = input;
     float x = _screenSize.width/2;
     float y = _screenSize.height/2;
@@ -66,7 +67,41 @@ void DeckController::dispose(){
 * @param dt    The amount of time (in seconds) since the last frame
 */
 void DeckController::preUpdate(float dt){
-    
+    if (_input == nullptr) return;
+
+    if (_input->didPress()) {
+        Vec2 p = _input->getPosition();
+        p.y = _screenSize.height - p.y;
+        CULog("DeckController: PRESS at (%f,%f)", p.x, p.y);
+    }
+
+    if (_grabbedIndex == -1 && _input->didPress()) {
+        Vec2 p = _input->getPosition();
+        p.y = _screenSize.height - p.y;
+        float bestDist2 = _wizardRadius * _wizardRadius * 2.25f;
+        int bestIdx = -1;
+        for (int i = 0; i < (int)_wizards.size(); i++) {
+            Vec2 diff = _wizards[i]->getPosition() - p;
+            float d2 = diff.lengthSquared();
+            if (d2 < bestDist2) {
+                bestDist2 = d2;
+                bestIdx = i;
+            }
+        }
+        _grabbedIndex = bestIdx;
+    }
+
+    // Drag: move grabbed wizard to current pointer position
+    if (_grabbedIndex != -1 && _input->isDown()) {
+        Vec2 p = _input->getPosition();
+        p.y = _screenSize.height - p.y;
+        _wizards[_grabbedIndex]->setPosition(p);
+    }
+
+    // Release: drop wizard, clear grab index
+    if (_grabbedIndex != -1 && _input->didRelease()) {
+        _grabbedIndex = -1;
+    }
 }
   
 /**
