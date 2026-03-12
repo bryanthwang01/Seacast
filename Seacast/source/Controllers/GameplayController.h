@@ -48,8 +48,6 @@ private:
      */
     void drawJoystick(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
-    cugl::Size _screenSize;
-
     /** The state of the deck */
     bool _deckIsOpen;
 
