@@ -1,4 +1,5 @@
 #include "GameplayController.h"
+
 #pragma mark Constructors
 GameplayController::GameplayController() {};
 
@@ -8,6 +9,9 @@ GameplayController::GameplayController() {};
 void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager>& assets) {
     _shipTexture = assets->get<cugl::graphics::Texture>(" ");
     _oceanTexture = assets->get<cugl::graphics::Texture>(" ");
+
+    _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
+    _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
 }
 
 void GameplayController::init(Size screenSize)
@@ -75,6 +79,7 @@ void GameplayController::update(float dt)
     // Apply a force directly proportional to number of wizards on speed spell
     int num = _deckController->getSpellNums()[0];
     _playerShip->applyForwardForce(num);
+
     // Apply a rotational force based on joystick direction
     cugl::Vec2 dir = _inputController.getLeftStick().getNormalization();
     _playerShip->applyRotationalForce(dir);
@@ -82,6 +87,55 @@ void GameplayController::update(float dt)
     // Physics world now automatically handles all object updates and collisions,
     // given forces applied above
     _physicsController->update(dt);
+}
+
+void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch>& batch)
+{
+    if (!_inputController.isDown(1)) {
+        return;
+    }
+
+    Vec2 base = _inputController.getTapPos();
+    Vec2 curr = _inputController.getPosition(1);
+
+
+    base.y = _screenSize.height - base.y;
+    curr.y = _screenSize.height - curr.y;
+
+    if (base.x > _screenSize.width * 0.5f) {
+        return;
+    }
+
+    Vec2 offset = curr - base;
+
+    float maxRadius = 60.0f;
+    if (offset.length() > maxRadius) {
+        offset.normalize();
+        offset *= maxRadius;
+    }
+
+    Vec2 knob = base + offset;
+
+    float outerSize = 120.0f;
+    float innerSize = 60.0f;
+
+    batch->setColor(Color4::WHITE);
+
+    if (_joystickOutside) {
+        batch->draw(_joystickOutside,
+                    Rect(base.x - outerSize / 2.0f,
+                         base.y - outerSize / 2.0f,
+                         outerSize,
+                         outerSize));
+    }
+
+    if (_joystickInside) {
+        batch->draw(_joystickInside,
+                    Rect(knob.x - innerSize / 2.0f,
+                         knob.y - innerSize / 2.0f,
+                         innerSize,
+                         innerSize));
+    }
 }
 
 void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
@@ -114,10 +168,11 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
         // TODO: Draw obstacles
         // TODO: Draw projectiles
         // TODO: Draw fields
+
+        drawJoystick(batch);
     }
 }
 
 void GameplayController::postUpdate(float dt) {
     _playerShip->update(dt);
 }
-       
