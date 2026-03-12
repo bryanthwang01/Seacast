@@ -1,6 +1,6 @@
 //
-//  GLApp.cpp
-//  Geometry Lab
+//  SCApp.cpp
+//  Seacast
 //
 //  This is the root class for your game. You need to use CU_ROOTCLASS in your
 //  .cpp file to register this as the root with CUGL. Otherwise, it will not
@@ -40,7 +40,7 @@ CU_ROOTCLASS(SeacastApp)
 SeacastApp::SeacastApp() : Application(), 
 _loaded(false) {
     // Pre-launch configuration. Nothing here can be reassigned later.
-    setName("Geometry Lab");
+    setName("Seacast");
     setOrganization("GDIAC");
     setAppId("edu.cornell.gdiac.code2");
     
@@ -81,13 +81,16 @@ void SeacastApp::onStartup() {
     Input::activate<Mouse>();
 #endif
     
-    // Bare bones asset loading (textures only)
+    // Asset loading
+    _assets->attach<Font>(FontLoader::alloc()->getHook());
     _assets->attach<Texture>(TextureLoader::alloc()->getHook());
-    // Needed for loading screen
+    _assets->attach<JsonValue>(JsonLoader::alloc()->getHook());
+    _assets->attach<WidgetValue>(WidgetLoader::alloc()->getHook());
     _assets->attach<scene2::SceneNode>(Scene2Loader::alloc()->getHook());
     _assets->loadDirectory("json/loading.json");
 
     // Create a "loading" screen
+    _scene = State::LOADING;
     _loaded = false;
     _loading.init(_assets,"json/assets.json");
     _loading.setSpriteBatch(_batch);
@@ -111,7 +114,10 @@ void SeacastApp::onStartup() {
  */
 void SeacastApp::onShutdown() {
     _loading.dispose();
-    _gameplay.dispose();
+    _game.dispose();
+    _menu.dispose();
+    _settings.dispose();
+    _pause.dispose();
     _assets = nullptr;
     _batch = nullptr;
 
@@ -164,12 +170,13 @@ void SeacastApp::update(float dt) {
     if (!_loaded && _loading.isActive()) {
         _loading.update(dt);
     } else if (!_loaded) {
-        std::cout << "ENTER GAMEPLAY\n";
         _loading.dispose(); // Disables the input listeners in this mode
-        _gameplay.init(_assets);
-        _gameplay.setSpriteBatch(_batch);
-        _gameplay.resizeToHint(Size(0, GAME_HEIGHT));
+        _game.init(_assets);
+        _game.setSpriteBatch(_batch);
         _loaded = true;
+        
+        _game.setActive(true);
+        _scene = GAME;
         // This switches us over from update to preUpdate
         setDeterministic(true);
     }
@@ -196,7 +203,11 @@ void SeacastApp::update(float dt) {
  * @param dt    The amount of time (in seconds) since the last frame
  */
 void SeacastApp::preUpdate(float dt) {
-    _gameplay.preUpdate(dt);
+    _game.preUpdate(dt);
+    switch (_scene) {
+        default:
+            break;
+    }
 }
 
 /**
@@ -223,7 +234,7 @@ void SeacastApp::preUpdate(float dt) {
  * @param step    The fixed timestep in microseconds
  */
 void SeacastApp::fixedUpdate(Uint64 step) {
-    _gameplay.fixedUpdate(step);
+    _game.fixedUpdate(step);
 }
 
 /**
@@ -252,7 +263,7 @@ void SeacastApp::fixedUpdate(Uint64 step) {
 void SeacastApp::postUpdate(float dt) {
 	// Compute time to report to game scene version of postUpdate
     float time = getFixedRemainder()/1000000.0f;
-    _gameplay.postUpdate(time);
+    _game.postUpdate(time);
 }
 
 /**
@@ -265,10 +276,25 @@ void SeacastApp::postUpdate(float dt) {
  * at all. The default implmentation does nothing.
  */
 void SeacastApp::draw() {
-    if (!_loaded) {
-        _loading.render();
-    } else {
-        _gameplay.render();
+    switch (_scene) {
+        case LOADING:
+            _loading.render();
+            break;
+        case GAME:
+            _game.render();
+            break;
+        case MENU:
+            _menu.render();
+            break;
+        case PAUSE:
+            _pause.render();
+            break;
+        case SETTINGS:
+            _settings.render();
+            break;
+        
+        default:
+            break;
     }
 }
 

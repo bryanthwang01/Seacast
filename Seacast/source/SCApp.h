@@ -1,6 +1,6 @@
 //
-//  GLApp.h
-//  Geometry Lab
+//  SCApp.h
+//  Seacast
 //
 //  This is the root class for your game. You need to use CU_ROOTCLASS in your
 //  .cpp file to register this as the root with CUGL. Otherwise, it will not
@@ -16,26 +16,60 @@
 #ifndef __SC_APP_H__
 #define __SC_APP_H__
 #include <cugl/cugl.h>
-#include "Scene/SCGameScene.h"
+//<<<<<<< Updated upstream
+#include "Scenes/GameScene.h"
+#include "Scenes/LoadingScene.h"
+#include "Scenes/MenuScene.h"
+#include "Scenes/PauseScene.h"
+#include "Scenes/SettingsScene.h"
+
+//=======
+//>>>>>>> Stashed changes
 
 /**
- * This class represents the application root for the secast game.
+ * This class represents the application root for Seacast.
  */
 class SeacastApp : public cugl::Application {
 protected:
+    /**
+     * The current active scene
+     */
+    enum State {
+        /** The loading scene */
+        LOADING,
+        /** The game scene */
+        GAME,
+        /** The menu scene */
+        MENU,
+        /** The pause scene */
+        PAUSE,
+        /** The settings scene */
+        SETTINGS,
+    };
+    
+    
     /** The global sprite batch for drawing (only want one of these) */
     std::shared_ptr<cugl::graphics::SpriteBatch> _batch;
     /** The global asset manager */
     std::shared_ptr<cugl::AssetManager> _assets;
 
     // Player modes
-    /** The primary controller for the game world */
-    GameScene _gameplay;
-    /** The controller for the loading screen */
+    /** The scene for the game world */
+    GameScene _game;
+    /** The  scene for the loading screen */
     cugl::scene2::LoadingScene _loading;
+    /** The scene for the menu screen */
+    MenuScene _menu;
+    /** The scene for the pause screen */
+    PauseScene _pause;
+    /** The scene for the settings screen */
+    SettingsScene _settings;
 
     /** Whether or not we have finished loading all assets */
     bool _loaded;
+    
+    /** The current active scene */
+    State _scene;
     
 public:
     /**
@@ -211,4 +245,4 @@ public:
     virtual void draw() override;
 };
 
-#endif /* __SL_APP_H__ */
+#endif /* __SC_APP_H__ */

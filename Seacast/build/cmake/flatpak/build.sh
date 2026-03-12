@@ -29,9 +29,9 @@ build() {
     mv ${BASEDIR}/edu.cornell.gdiac.code2.flatpak ${INSTDIR}/
 
     # Create the Steam shortcut
-    echo "#!/bin/sh" >> "${INSTDIR}/Seacast.exe"
-    echo "flatpak run edu.cornell.gdiac.code2" >> "${INSTDIR}/Seacast.exe"
-    chmod a+x "${INSTDIR}/Seacast.exe"
+    echo "#!/bin/sh" >> "${INSTDIR}/GeometryLab.exe"
+    echo "flatpak run edu.cornell.gdiac.code2" >> "${INSTDIR}/GeometryLab.exe"
+    chmod a+x "${INSTDIR}/GeometryLab.exe"
 
     # Create the flatpak installer
     echo "#!/bin/sh" >> ${INSTDIR}/install.sh

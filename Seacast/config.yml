@@ -1,6 +1,6 @@
 ---
-name:   Seacast                # The application display name
-short:  Seacast                    # A shortened name for reference
+name:   Geometry Lab                # The application display name
+short:  Geometry                    # A shortened name for reference
 appid:  edu.cornell.gdiac.code2     # Application identifier for Mac, iOS, Android
 suffix: GDBFBEBF
 
@@ -13,12 +13,12 @@ orientation: landscape              # The orientation for mobile devices
 sources:                            # The list of the source code files
     - source/*.cpp
     - source/*.h
-    - source/Scene/*.cpp
-    - source/Scene/*.h
-    - source/Entity/*.cpp
-    - source/Entity/*.h
-    - source/System/*.cpp
-    - source/System/*.h
+    - source/Scenes/*.cpp
+    - source/Scenes/*.h
+    - source/Models/*.cpp
+    - source/Models/*.h
+    - source/Controllers/*.cpp
+    - source/Controllers/*.h
 
 modules:
     - physics2

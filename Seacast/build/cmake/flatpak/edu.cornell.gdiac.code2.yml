@@ -20,7 +20,7 @@ finish-args:
 modules:
   - glew.json
   - glu-9.json
-  - name: seacast
+  - name: geometry
     buildsystem: simple
     build-commands:
     - echo $FLATPAK_BUILDER_BUILDDIR
