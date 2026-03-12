@@ -154,11 +154,8 @@ public:
      *
      * @return the current mouse/touch position
      */
-    const cugl::Vec2& getPosition() const {
-        return _currPos;
-    }
-    const cugl::Vec2& getPosition2() const {
-        return _currPos2;
+    const cugl::Vec2& getPosition(int finger) const {
+        return finger == 1 ? _currPos : _currPos2;
     }
 
     /**
@@ -166,11 +163,8 @@ public:
      *
      * @return the previous mouse/touch position
      */
-    const cugl::Vec2& getPrevious() const {
-        return _prevPos;
-    }
-    const cugl::Vec2& getPrevious2() const {
-        return _prevPos2;
+    const cugl::Vec2& getPrevious(int finger) const {
+        return finger == 1 ? _prevPos : _prevPos2;
     }
     
     /**
@@ -181,11 +175,8 @@ public:
      *
      * @return true if the user initiated a press this frame.
      */
-    bool didPress() const {
-        return !_prevDown && _currDown;
-    }
-    bool didPress2() const {
-        return !_prevDown2 && _currDown2;
+    bool didPress(int finger) const {
+        return finger == 1 ? !_prevDown && _currDown : !_prevDown2 && _currDown2;
     }
 
     /**
@@ -196,11 +187,8 @@ public:
      *
      * @return true if the user initiated a release this frame.
      */
-    bool didRelease() const {
-        return !_currDown && _prevDown;
-    }
-    bool didRelease2() const {
-        return !_currDown2 && _prevDown2;
+    bool didRelease(int finger) const {
+        return finger == 1 ? !_currDown && _prevDown : !_currDown2 && _prevDown2;
     }
 
     /**
@@ -211,11 +199,8 @@ public:
      *
      * @return true if the user is actively pressing this frame.
      */
-    bool isDown() const {
-        return _currDown;
-    }
-    bool isDown2() const {
-        return _currDown2;
+    bool isDown(int finger) const {
+        return finger == 1 ? _currDown : _currDown2;
     }
 
     /** Returns the current left joystick vector */
@@ -275,7 +260,6 @@ private:
     void motionCB(const cugl::MouseEvent& event, const cugl::Vec2 previous, bool focus);
 
 #pragma mark Touch Callbacks
-	// ADD THE TOUCH CALLBACKS FOR EXTRA CREDIT
     
     void touchDownCB(const TouchEvent& event, bool focus);
 

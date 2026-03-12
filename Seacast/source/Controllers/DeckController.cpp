@@ -68,100 +68,64 @@ void DeckController::dispose(){
 */
 void DeckController::preUpdate(float dt){
     if (_input == nullptr) return;
-    if (_input->didPress()) {
-        Vec2 p = _input->getPosition();
-        p.y = _screenSize.height - p.y;
-//        CULog("DeckController: PRESS at (%f,%f)", p.x, p.y);
-    }
-
-    if (_grabbedIndex == -1 && _input->didPress()) {
-        Vec2 p = _input->getPosition();
-        p.y = _screenSize.height - p.y;
-//        float bestDist2 = _wizardRadius * _wizardRadius * 2.25f;
-        int bestIdx = -1;
-        for (int i = 0; i < (int)_wizards.size(); i++) {
-            if (_grabbedIndex == -1){
-                if (p.x >= _wizards[i]->getPosition().x - _wizardRadius && p.x <= _wizards[i]->getPosition().x + _wizardRadius && p.y >= _wizards[i]->getPosition().y - _wizardRadius && p.y <= _wizards[i]->getPosition().y + _wizardRadius && _grabbedIndex2 != i){
-                    _grabbedIndex = i;
-                }
-//                Vec2 diff = _wizards[i]->getPosition() - p;
-//                float d2 = diff.lengthSquared();
-//                if (d2 < bestDist2) {
-//                    bestDist2 = d2;
-//                    bestIdx = i;
-//                }
-            }
-        
-        }
-//        _grabbedIndex = bestIdx;
-    }
-
-    // Drag: move grabbed wizard to current pointer position
-    if (_grabbedIndex != -1 && _input->isDown()) {
-        Vec2 p = _input->getPosition();
-        p.y = _screenSize.height - p.y;
-        Vec2 prev = _input->getPrevious();
-        prev.y = _screenSize.height - prev.y;
-        Vec2 diff;
-        if (!_input->didPress()){
-            diff = p - prev;
-        } else {
-            diff = Vec2();
-        }
-//        CULog("diff: %f, %f", diff.x, diff.y);
-        Vec2 wizPos =_wizards[_grabbedIndex]->getPosition();
-        _wizards[_grabbedIndex]->setPosition(wizPos + diff);
-    }
-
-    // Release: drop wizard, clear grab index
-    if (_grabbedIndex != -1 && _input->didRelease()) {
-        _grabbedIndex = -1;
-    }
+    int numFingers = 1;
 #ifdef CU_TOUCH_SCREEN
-    if (_grabbedIndex2 == -1 && _input->didPress2()) {
-        Vec2 p = _input->getPosition2();
-        p.y = _screenSize.height - p.y;
-//        float bestDist2 = _wizardRadius * _wizardRadius * 2.25f;
-        int bestIdx = -1;
-        for (int i = 0; i < (int)_wizards.size(); i++) {
-            if (_grabbedIndex2 == -1){
-                if (p.x >= _wizards[i]->getPosition().x - _wizardRadius && p.x <= _wizards[i]->getPosition().x + _wizardRadius && p.y >= _wizards[i]->getPosition().y - _wizardRadius && p.y <= _wizards[i]->getPosition().y + _wizardRadius && _grabbedIndex != i){
-                    _grabbedIndex2 = i;
-                }
-//                Vec2 diff = _wizards[i]->getPosition() - p;
-//                float d2 = diff.lengthSquared();
-//                if (d2 < bestDist2) {
-//                    bestDist2 = d2;
-//                    bestIdx = i;
-//                }
-            }
-        
-        }
-//        _grabbedIndex = bestIdx;
-    }
-
-    // Drag: move grabbed wizard by diff
-    if (_grabbedIndex2 != -1 && _input->isDown2()) {
-        Vec2 p = _input->getPosition2();
-        p.y = _screenSize.height - p.y;
-        Vec2 prev = _input->getPrevious2();
-        prev.y = _screenSize.height - prev.y;
-        Vec2 diff;
-        if (!_input->didPress2()){
-            diff = p - prev;
-        } else {
-            diff = Vec2();
-        }
-//        CULog("diff: %f, %f", diff.x, diff.y);
-        Vec2 wizPos =_wizards[_grabbedIndex2]->getPosition();
-        _wizards[_grabbedIndex2]->setPosition(wizPos + diff);
-    }
-
-    // Release: drop wizard, clear grab index
-    if (_grabbedIndex2 != -1 && _input->didRelease2()) {
-        _grabbedIndex2 = -1;
-    }
+    numFingers = 2;
 #endif
+    for (int i = 1; i <= numFingers; i++){
+//        if (_input->didPress(i)) {
+//            Vec2 p = _input->getPosition(i);
+//            p.y = _screenSize.height - p.y;
+//            CULog("DeckController: PRESS at (%f,%f)", p.x, p.y);
+//        }
+        int idx = i == 1 ? _grabbedIndex : _grabbedIndex2;
+        if (idx == -1 && _input->didPress(i)) {
+            Vec2 p = _input->getPosition(i);
+            p.y = _screenSize.height - p.y;
+            for (int j = 0; j < (int)_wizards.size(); j++) {
+                if (idx == -1){
+                    if (p.x >= _wizards[j]->getPosition().x - _wizardRadius && p.x <= _wizards[j]->getPosition().x + _wizardRadius && p.y >= _wizards[j]->getPosition().y - _wizardRadius && p.y <= _wizards[j]->getPosition().y + _wizardRadius){
+                        if ((i == 1 && _grabbedIndex2 != j) || (i == 2 && _grabbedIndex != j)){
+                            idx = i;
+                            if (i == 1){
+                                _grabbedIndex = j;
+                            }else{
+                                _grabbedIndex2 = j;
+                            }
+                        }
+                        
+                    }
+                }
+            }
+            
+        }
+        
+        // Drag: move grabbed wizard by diff
+        idx = i == 1 ? _grabbedIndex : _grabbedIndex2;
+        if (idx != -1 && _input->isDown(i)) {
+            Vec2 p = _input->getPosition(i);
+            p.y = _screenSize.height - p.y;
+            Vec2 prev = _input->getPrevious(i);
+            prev.y = _screenSize.height - prev.y;
+            Vec2 diff;
+            if (!_input->didPress(i)){
+                diff = p - prev;
+            } else {
+                diff = Vec2();
+            }
+            Vec2 wizPos =_wizards[idx]->getPosition();
+            _wizards[idx]->setPosition(wizPos + diff);
+        }
+        
+        // Release: drop wizard, clear grab index
+        if (idx != -1 && _input->didRelease(i)) {
+            if (i == 1){
+                _grabbedIndex = -1;
+            }else{
+                _grabbedIndex2 = -1;
+            }
+        }
+    }
 }
   
 /**

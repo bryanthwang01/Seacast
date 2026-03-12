@@ -140,27 +140,27 @@ void InputController::update() {
     _currPos = _mousePos;
 #endif
     // Debug logging to verify input behavior
-    if (didPress()) {
+    if (didPress(1)) {
         CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
     }
-    if (isDown()) {
+    if (isDown(1)) {
         CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
     }
-    if (didRelease()) {
+    if (didRelease(1)) {
         CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
     }
-//#ifdef CU_TOUCH_SCREEN
-//    // Debug logging to verify input behavior
-//    if (didPress2()) {
-//        CULog("InputController2: PRESS at (%f, %f)", _currPos2.x, _currPos2.y);
-//    }
-//    if (isDown2()) {
-//        CULog("InputController2: DOWN at (%f, %f)", _currPos2.x, _currPos2.y);
-//    }
-//    if (didRelease2()) {
-//        CULog("InputController2: RELEASE at (%f, %f)", _currPos2.x, _currPos2.y);
-//    }
-//#endif
+#ifdef CU_TOUCH_SCREEN
+    // Debug logging to verify input behavior
+    if (didPress(2)) {
+        CULog("InputController2: PRESS at (%f, %f)", _currPos2.x, _currPos2.y);
+    }
+    if (isDown(2)) {
+        CULog("InputController2: DOWN at (%f, %f)", _currPos2.x, _currPos2.y);
+    }
+    if (didRelease(2)) {
+        CULog("InputController2: RELEASE at (%f, %f)", _currPos2.x, _currPos2.y);
+    }
+#endif
 
     // Reset gesture flags each frame
     _tapThisFrame = false;
@@ -168,9 +168,9 @@ void InputController::update() {
     _swipeDelta = Vec2::ZERO;
 
     // Simple tap / swipe detection based on mouse press and release
-    if (didPress()) {
+    if (didPress(1)) {
         _tapPos = _currPos;
-    } else if (didRelease()) {
+    } else if (didRelease(1)) {
         Vec2 diff = _currPos - _tapPos;
         const float SWIPE_THRESHOLD = 10.0f;
         if (diff.length() < SWIPE_THRESHOLD) {
@@ -186,7 +186,7 @@ void InputController::update() {
     _rightStick = Vec2::ZERO;
 
     // For now, interpret drag in left half as left stick and right half as right stick
-    if (isDown()) {
+    if (isDown(1)) {
         Size size = Application::get()->getDisplaySize();
         Vec2 center = _tapPos;
         Vec2 dir = _currPos - center;
