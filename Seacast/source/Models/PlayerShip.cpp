@@ -4,14 +4,32 @@ using namespace cugl;
 
 PlayerShip::PlayerShip() : _node(nullptr), _body(nullptr) {}
 
-bool PlayerShip::init(const std::shared_ptr<scene2::SceneNode>& node,
-                      const std::shared_ptr<physics2::PolygonObstacle>& body) {
+bool PlayerShip::init(Size screenSize, Vec2 pos, float PHYSICS_SCALE) {
+    
+    // Define a simple rectangle for the ship for now
+    float w = screenSize.height * 0.15f / (2*PHYSICS_SCALE);
+    float h = screenSize.width * 0.05f / (2*PHYSICS_SCALE);
+    Rect r = Rect(0,0,w,h);
+
+    // Initialize physics body
+    auto body = cugl::physics2::PolygonObstacle::alloc(r);
+    body->setAngle(M_PI_2);
+    body->setBodyType(b2_dynamicBody);
+    body->setDensity(10.0f);
+    body->setPosition(pos);
+
+    // Initialize node
+    Poly2 _visualPoly(r);
+    _visualPoly *= PHYSICS_SCALE; // Scale up for the screen
+    auto node = cugl::scene2::PolygonNode::allocWithPoly(_visualPoly);
+    node->setColor(Color4::BLACK);
+    
     _node = node;
     _body = body;
-
+    
     if (_body != nullptr) {
         _body->setLinearDamping(1.0f);
-        _body->setAngularDamping(1.0f);
+        _body->setAngularDamping(2.0f);
         _body->setName("player ship");
     }
 
@@ -36,23 +54,32 @@ void PlayerShip::applyForwardForce(float force) {
     if (_body == nullptr) return;
     float currAngle = getAngle();
     b2Vec2 forceVec = b2Vec2(force * cos(currAngle), force * sin(currAngle));
-    b2Vec2 posVec = b2Vec2(getPosition().x, getPosition().y);
-    _body->getBody()->ApplyForce(forceVec, posVec, true);
+    _body->getBody()->ApplyForceToCenter(forceVec, true);
 }
 
-void PlayerShip::applyRotationalForce(Vec2 direction) {
-    if (_body == nullptr || direction.isZero()) return;
+void PlayerShip::applyRotationalForce(Vec2 direction, float force) {
+    if (_body == nullptr || direction.isZero() || force == 0) return;
 
-    float currAngle = getAngle();
-    float targetAngle = std::atan2(direction.y, direction.x);
+    float Kp = force;    // proportional gain (position)
+    float Kd = 0.5f;    // derivative gain (velocity)
+    float maxTorque = 5.0f; // clamp to avoid jitter/explosions
+    float currAngle = getAngle();           // radians
+    float targetAngle = atan2(direction.y, direction.x);
     float angleDiff = targetAngle - currAngle;
 
     // Normalize the angle to be between -pi and pi
     while (angleDiff < -M_PI) angleDiff += 2.0f * M_PI;
     while (angleDiff > M_PI) angleDiff -= 2.0f * M_PI;
 
-    float stiffness = 5.0f;
-    float torque = angleDiff * stiffness;
+    float angVel  = _body->getBody()->GetAngularVelocity(); // rad/s
+
+    // PD torque: oppose angular velocity and push toward target angle
+    float torque = Kp * angleDiff + Kd * angVel;
+
+    // Clamp
+    if (torque >  maxTorque) torque =  maxTorque;
+    if (torque < -maxTorque) torque = -maxTorque;
+
     _body->getBody()->ApplyTorque(torque, true);
 }
 
@@ -82,4 +109,26 @@ void PlayerShip::update(float dt) {
         _node->setPosition(_body->getPosition());
         _node->setAngle(_body->getAngle());
     }
+}
+
+void PlayerShip::draw(const std::shared_ptr<graphics::SpriteBatch> &batch, Size screenSize){
+    batch->setColor(Color4(157, 111, 88,255));
+    
+    float w = screenSize.height * 0.15f/2;
+    float h = screenSize.width * 0.05f/2;
+    Rect r = Rect(0,0,w,h);
+    
+    Vec2 origin = Vec2(w/2,h/2);
+    Affine2 trans = Affine2();
+    
+    trans.rotate(getAngle());
+
+    trans.translate(getPosition() * 50);
+    
+    batch->fill(r, origin, trans);
+    
+    origin = Vec2(-w/2,h/10);
+    r = Rect(0,0,w/3,h/5);
+    batch->fill(r, origin, trans);
+    
 }

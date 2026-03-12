@@ -139,28 +139,28 @@ void InputController::update() {
     _prevPos = _currPos;
     _currPos = _mousePos;
 #endif
-    // Debug logging to verify input behavior
-    if (didPress(1)) {
-        CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
-    }
-    if (isDown(1)) {
-        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
-    }
-    if (didRelease(1)) {
-        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
-    }
-#ifdef CU_TOUCH_SCREEN
-    // Debug logging to verify input behavior
-    if (didPress(2)) {
-        CULog("InputController2: PRESS at (%f, %f)", _currPos2.x, _currPos2.y);
-    }
-    if (isDown(2)) {
-        CULog("InputController2: DOWN at (%f, %f)", _currPos2.x, _currPos2.y);
-    }
-    if (didRelease(2)) {
-        CULog("InputController2: RELEASE at (%f, %f)", _currPos2.x, _currPos2.y);
-    }
-#endif
+//    // Debug logging to verify input behavior
+//    if (didPress(1)) {
+//        CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
+//    }
+//    if (isDown(1)) {
+//        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
+//    }
+//    if (didRelease(1)) {
+//        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
+//    }
+//#ifdef CU_TOUCH_SCREEN
+//    // Debug logging to verify input behavior
+//    if (didPress(2)) {
+//        CULog("InputController2: PRESS at (%f, %f)", _currPos2.x, _currPos2.y);
+//    }
+//    if (isDown(2)) {
+//        CULog("InputController2: DOWN at (%f, %f)", _currPos2.x, _currPos2.y);
+//    }
+//    if (didRelease(2)) {
+//        CULog("InputController2: RELEASE at (%f, %f)", _currPos2.x, _currPos2.y);
+//    }
+//#endif
 
     // Reset gesture flags each frame
     _tapThisFrame = false;
@@ -193,7 +193,7 @@ void InputController::update() {
         if (dir.lengthSquared() > 0) {
             dir.normalize();
         }
-        if (_tapPos.x <= size.width*0.5f) {
+        if (_tapPos.x <= size.width*0.5f && _tapPos.y <= size.height*0.5f) {
             _leftStick = dir;
         } else {
             _rightStick = dir;

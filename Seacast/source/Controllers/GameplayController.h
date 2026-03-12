@@ -35,9 +35,10 @@ public:
     void setDeck(bool isOpen) { _deckIsOpen = isOpen; };
 
     void postUpdate(float dt);
+    
+    Vec2 getPlayerPos();
 
 private:
-    void createPlayerShip();
     
     Size _screenSize;
 

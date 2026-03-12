@@ -14,10 +14,10 @@ void GameplayController::init(Size screenSize)
 {
     _deckIsOpen = false;
     _screenSize = screenSize;
-
+    
     // Create the models and controllers
     _playerShip = std::make_shared<PlayerShip>();
-
+    
     _inputController = InputController();
     _inputController.init();
     _physicsController = std::make_shared<PhysicsController>();
@@ -25,38 +25,10 @@ void GameplayController::init(Size screenSize)
     _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
     _deckController->init(&_inputController, 6);                                          // TODO: Change to numWizardsStart
     _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 2.5)); // TODO: Change to json
-    createPlayerShip();
-}
-
-void GameplayController::createPlayerShip()
-{
     _playerShip = std::make_shared<PlayerShip>();
-
-    // Define a simple rectangle for the ship for now
-    float w = _screenSize.width * 0.08f;
-    float h = _screenSize.height * 0.3f;
-    std::vector<Vec2> vertices = {
-        Vec2(-w / 2.0f, -h / 2.0f),
-        Vec2(w / 2.0f, -h / 2.0f),
-        Vec2(w / 2.0f,  h / 2.0f),
-        Vec2(-w / 2.0f,  h / 2.0f)
-    };
-
-    // Initialize physics body
-    auto body = cugl::physics2::PolygonObstacle::alloc(vertices);
-    body->setBodyType(b2_dynamicBody);
     Rect bounds = _physicsController->getWorldSize();
-    body->setPosition(Vec2(bounds.getMidX(), bounds.getMidY()));
-    body->setAngle(M_PI_2);
-
-    // Initialize node
-    Poly2 visualPoly(vertices);
-    visualPoly *= PHYSICS_SCALE; // Scale up for the screen
-    auto node = cugl::scene2::PolygonNode::allocWithPoly(visualPoly);
-    node->setColor(Color4::BLACK);
-
-    _playerShip->init(node, body);
-
+    Vec2 pos = Vec2(bounds.getMidX(), bounds.getMidY());
+    _playerShip->init(_screenSize, pos, PHYSICS_SCALE);
     _physicsController->addObstacle(_playerShip->getBody());
 }
 
@@ -71,14 +43,18 @@ void GameplayController::update(float dt)
         _deckController->preUpdate(dt);
     }
 
+
     /* Update the PlayerShip */
     // Apply a force directly proportional to number of wizards on speed spell
-    int num = _deckController->getSpellNums()[0];
+    //TODO: change scale
+    float num = _deckController->getSpellNums()[0] * 20;
+    
     _playerShip->applyForwardForce(num);
-    // Apply a rotational force based on joystick direction
-    cugl::Vec2 dir = _inputController.getLeftStick().getNormalization();
-    _playerShip->applyRotationalForce(dir);
 
+    // Apply a rotational force based on joystick direction
+    Vec2 dir = _inputController.getLeftStick().getNormalization();
+    _playerShip->applyRotationalForce(dir, num);
+    
     // Physics world now automatically handles all object updates and collisions,
     // given forces applied above
     _physicsController->update(dt);
@@ -95,19 +71,12 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
     {
         // Background
         batch->setColor(Color4(1, 174, 223, 255));
-        batch->fill(Rect(0, 0, _screenSize.width, _screenSize.height));
+        batch->fill(Rect(0, 0, _physicsController->getWorldSize().size.width * PHYSICS_SCALE,  _physicsController->getWorldSize().size.height * PHYSICS_SCALE));
 
         // Draw player ship as a simple rectangle for now
         if (_playerShip)
         {
-            Vec2 shipPos = _playerShip->getPosition() * PHYSICS_SCALE;
-            float shipW = 20.0f;
-            float shipH = 40.0f;
-            batch->setColor(Color4::WHITE);
-            batch->fill(Rect(shipPos.x - shipW / 2.0f,
-                             shipPos.y - shipH / 2.0f,
-                             shipW,
-                             shipH));
+            _playerShip->draw(batch, _screenSize);
         }
 
         // TODO: Draw enemies
@@ -119,5 +88,10 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
 
 void GameplayController::postUpdate(float dt) {
     _playerShip->update(dt);
+    
+}
+
+Vec2 GameplayController::getPlayerPos() {
+    return _playerShip->getPosition();
 }
        
