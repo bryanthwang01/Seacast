@@ -19,9 +19,9 @@ public:
 #pragma mark Constructors
     GameplayController();
 
-    void loadAssets(const std::shared_ptr<cugl::AssetManager>& assets);
+    void loadAssets(const std::shared_ptr<cugl::AssetManager> &assets);
 
-    void init(Size screenSize);
+    void init(cugl::Size screenSize);
 
     void update(float dt);
 
@@ -30,19 +30,27 @@ public:
      *
      * @param batch     The sprite batch to draw to
      */
-    void draw(const shared_ptr<graphics::SpriteBatch> &batch);
+    void draw(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
-    void setDeck(bool isOpen) { _deckIsOpen = isOpen; };
+    void setDeck(bool isOpen) { _deckIsOpen = isOpen; }
 
     void postUpdate(float dt);
-    
+
     Vec2 getPlayerPos();
 
 private:
-    
     Size _screenSize;
 
-    /** The state of the deck*/
+    /**
+     * Draws the left-half-screen joystick.
+     *
+     * @param batch     The sprite batch to draw to
+     */
+    void drawJoystick(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
+
+    cugl::Size _screenSize;
+
+    /** The state of the deck */
     bool _deckIsOpen;
 
     struct PendingIceberg
@@ -66,6 +74,10 @@ private:
 
     std::shared_ptr<cugl::graphics::Texture> _shipTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
+
+    // Joystick textures
+    std::shared_ptr<cugl::graphics::Texture> _joystickInside;
+    std::shared_ptr<cugl::graphics::Texture> _joystickOutside;
 };
 
 #endif
