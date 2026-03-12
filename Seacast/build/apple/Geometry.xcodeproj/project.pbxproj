@@ -7,9 +7,28 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AB1ECF72041B5B548912DAFD /* json in Resources */ = {isa = PBXBuildFile; fileRef = AAA65345A24E57179F4BB2EB /* json */; };
+		AB42CD73D8735ECFA7B7FFCA /* widgets in Resources */ = {isa = PBXBuildFile; fileRef = AAC9BCB2A6545CD49505E5C1 /* widgets */; };
+		ABF9657C72E255AE843B7659 /* textures in Resources */ = {isa = PBXBuildFile; fileRef = AA29F770BBE7550BB7E91663 /* textures */; };
+		BB02883D95A551B48210AA9F /* Enemy.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA37EDDE821F5F7AAAAFCE0B /* Enemy.cpp */; };
+		BB4D581877C15FDA9882D3EE /* DeckController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA01EEC30A4B5B14A0AE2517 /* DeckController.cpp */; };
+		BB4F219D1A06549895E25A4E /* LoadingScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAAC73C94BDC5ACE80F9095D /* LoadingScene.cpp */; };
+		BB54DDF18E07586AA06339C7 /* Wizard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAFDDAD7405F5F6290460E66 /* Wizard.cpp */; };
+		BB5CBCED068A5F4E8DE29727 /* SCApp.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BABA9E2277565B75B9DA0F78 /* SCApp.cpp */; };
+		BB5E6FB77D625FDF8031C4AF /* PlayerShip.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA88B465A2E153DF8DDA4A3D /* PlayerShip.cpp */; };
+		BB60C6A77C7B541991093BC0 /* AIController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAE9DE87986459A28487649A /* AIController.cpp */; };
+		BB624F51DD845B2BA28BCE0F /* SettingsScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BACC3370FA885438B2B77435 /* SettingsScene.cpp */; };
+		BB7B50C22A3D54BBA55E29B5 /* MenuScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA0BD22C540054F3A1205CA4 /* MenuScene.cpp */; };
+		BB98C9C29AB7554F96839568 /* PauseScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA1CBC6E0CBB5C8792C48FBD /* PauseScene.cpp */; };
+		BBA0D79E9873589E8F2F7A20 /* Obstacle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA8E115A57AC5F96B9B99190 /* Obstacle.cpp */; };
+		BBA1F5A72B2D5034AB104D21 /* GameplayController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAB35CE32125501DB59983DB /* GameplayController.cpp */; };
+		BBAA34DD9DA05BD8B5AB0EC1 /* Projectile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA6EEA5A6D7F5E4C9B9424F6 /* Projectile.cpp */; };
+		BBCBE2052B2059DBADE5F1B2 /* AudioController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA768110BCC0555CB915A901 /* AudioController.cpp */; };
+		BBCE422CA7755A529B364433 /* GameScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAC49AA17936562E9512B4B8 /* GameScene.cpp */; };
+		BBDF41CFC509580385230AD0 /* InputController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA837415F47558D2AA11F339 /* InputController.cpp */; };
+		BBE631E46FA45EFBB1C6FB12 /* Field.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BADDEEDA6FCA5CFF86E6F9D2 /* Field.cpp */; };
+		BBF8C67C00D0554AAE46F505 /* PhysicsController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA999C8FA5A150CDB7342802 /* PhysicsController.cpp */; };
 		EB0F3CB827FB9FD40037CC66 /* Mac.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EB0F3CB327FB9FD40037CC66 /* Mac.xcassets */; platformFilters = (macos, ); };
-		EB19F8A72EF5B588003D11B2 /* libcugl-physics2-lights.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EB19F8A22EF5B549003D11B2 /* libcugl-physics2-lights.a */; };
-		EB19F8A82EF5B593003D11B2 /* libcugl-backend-headless.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EB19F8A42EF5B549003D11B2 /* libcugl-backend-headless.a */; platformFilters = (macos, ); };
 		EB19F8A92EF5B593003D11B2 /* libcugl-backend-opengl.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EB19F8A62EF5B549003D11B2 /* libcugl-backend-opengl.a */; platformFilters = (ios, macos, tvos, xros, ); };
 		EB19F8C02EF5B5E0003D11B2 /* ApplicationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EB19F8BF2EF5B5E0003D11B2 /* ApplicationServices.framework */; platformFilters = (maccatalyst, macos, ); };
 		EB19F93B2EF5D1F6003D11B2 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EB19F9222EF5D1F5003D11B2 /* CoreFoundation.framework */; };
@@ -41,35 +60,10 @@
 		EB19F96F2EF5D5FA003D11B2 /* Landscape.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = EB0F3CB027FB9FD40037CC66 /* Landscape.storyboard */; platformFilters = (ios, maccatalyst, tvos, xros, ); };
 		EB19F9702EF5D5FA003D11B2 /* Portrait.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = EB0F3CB527FB9FD40037CC66 /* Portrait.storyboard */; platformFilters = (ios, maccatalyst, tvos, xros, ); };
 		EB6E0E61298C1A3E00704E87 /* licenses in Resources */ = {isa = PBXBuildFile; fileRef = EB6E0E5D298C1A3300704E87 /* licenses */; };
-		EBAD58462C3CAC2700B77A34 /* libcugl-audio.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EBAD58392C3CAC1700B77A34 /* libcugl-audio.a */; };
 		EBAD58472C3CAC2700B77A34 /* libcugl-core.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EBAD58332C3CAC1700B77A34 /* libcugl-core.a */; };
-		EBAD58482C3CAC2700B77A34 /* libcugl-physics2-distrib.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EBAD58452C3CAC1700B77A34 /* libcugl-physics2-distrib.a */; };
 		EBAD58492C3CAC2700B77A34 /* libcugl-graphics.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EBAD58372C3CAC1700B77A34 /* libcugl-graphics.a */; };
-		EBAD584A2C3CAC2700B77A34 /* libcugl-netcode.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EBAD58412C3CAC1700B77A34 /* libcugl-netcode.a */; };
 		EBAD584B2C3CAC2700B77A34 /* libcugl-physics2.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EBAD583F2C3CAC1700B77A34 /* libcugl-physics2.a */; };
 		EBAD584C2C3CAC2700B77A34 /* libcugl-scene2.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EBAD583B2C3CAC1700B77A34 /* libcugl-scene2.a */; };
-		EBAD584D2C3CAC2700B77A34 /* libcugl-scene3.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EBAD583D2C3CAC1700B77A34 /* libcugl-scene3.a */; };
-		ABF9657C72E255AE843B7659 /* textures in Resources */ = {isa = PBXBuildFile; fileRef = AA29F770BBE7550BB7E91663 /* textures */; };
-		AB1ECF72041B5B548912DAFD /* json in Resources */ = {isa = PBXBuildFile; fileRef = AAA65345A24E57179F4BB2EB /* json */; };
-		AB42CD73D8735ECFA7B7FFCA /* widgets in Resources */ = {isa = PBXBuildFile; fileRef = AAC9BCB2A6545CD49505E5C1 /* widgets */; };
-		BB5CBCED068A5F4E8DE29727 /* SCApp.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BABA9E2277565B75B9DA0F78 /* SCApp.cpp */; };
-		BB624F51DD845B2BA28BCE0F /* SettingsScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BACC3370FA885438B2B77435 /* SettingsScene.cpp */; };
-		BB7B50C22A3D54BBA55E29B5 /* MenuScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA0BD22C540054F3A1205CA4 /* MenuScene.cpp */; };
-		BB4F219D1A06549895E25A4E /* LoadingScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAAC73C94BDC5ACE80F9095D /* LoadingScene.cpp */; };
-		BBCE422CA7755A529B364433 /* GameScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAC49AA17936562E9512B4B8 /* GameScene.cpp */; };
-		BB98C9C29AB7554F96839568 /* PauseScene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA1CBC6E0CBB5C8792C48FBD /* PauseScene.cpp */; };
-		BBA0D79E9873589E8F2F7A20 /* Obstacle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA8E115A57AC5F96B9B99190 /* Obstacle.cpp */; };
-		BBAA34DD9DA05BD8B5AB0EC1 /* Projectile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA6EEA5A6D7F5E4C9B9424F6 /* Projectile.cpp */; };
-		BB54DDF18E07586AA06339C7 /* Wizard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAFDDAD7405F5F6290460E66 /* Wizard.cpp */; };
-		BBE631E46FA45EFBB1C6FB12 /* Field.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BADDEEDA6FCA5CFF86E6F9D2 /* Field.cpp */; };
-		BB02883D95A551B48210AA9F /* Enemy.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA37EDDE821F5F7AAAAFCE0B /* Enemy.cpp */; };
-		BB5E6FB77D625FDF8031C4AF /* PlayerShip.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA88B465A2E153DF8DDA4A3D /* PlayerShip.cpp */; };
-		BBCBE2052B2059DBADE5F1B2 /* AudioController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA768110BCC0555CB915A901 /* AudioController.cpp */; };
-		BBDF41CFC509580385230AD0 /* InputController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA837415F47558D2AA11F339 /* InputController.cpp */; };
-		BBF8C67C00D0554AAE46F505 /* PhysicsController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA999C8FA5A150CDB7342802 /* PhysicsController.cpp */; };
-		BB60C6A77C7B541991093BC0 /* AIController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAE9DE87986459A28487649A /* AIController.cpp */; };
-		BB4D581877C15FDA9882D3EE /* DeckController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA01EEC30A4B5B14A0AE2517 /* DeckController.cpp */; };
-		BBA1F5A72B2D5034AB104D21 /* GameplayController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BAB35CE32125501DB59983DB /* GameplayController.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -153,6 +147,45 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		AA29F770BBE7550BB7E91663 /* textures */ = {isa = PBXFileReference; lastKnownFileType = folder; path = textures; sourceTree = "<group>"; };
+		AAA65345A24E57179F4BB2EB /* json */ = {isa = PBXFileReference; lastKnownFileType = folder; path = json; sourceTree = "<group>"; };
+		AAC9BCB2A6545CD49505E5C1 /* widgets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = widgets; sourceTree = "<group>"; };
+		BA01EEC30A4B5B14A0AE2517 /* DeckController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = DeckController.cpp; sourceTree = "<group>"; };
+		BA027079AC755EF5B43B0101 /* GameplayController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GameplayController.h; sourceTree = "<group>"; };
+		BA0A5B456B7F5D3E858ACF42 /* Obstacle.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Obstacle.h; sourceTree = "<group>"; };
+		BA0AD10841815DFBA65EAA5B /* GameScene.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GameScene.h; sourceTree = "<group>"; };
+		BA0BD22C540054F3A1205CA4 /* MenuScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MenuScene.cpp; sourceTree = "<group>"; };
+		BA12BB1BCA6059AF8EAADD18 /* SCApp.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SCApp.h; sourceTree = "<group>"; };
+		BA1CBC6E0CBB5C8792C48FBD /* PauseScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PauseScene.cpp; sourceTree = "<group>"; };
+		BA1DA2C4EBFE51398D6C39AF /* PhysicsController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PhysicsController.h; sourceTree = "<group>"; };
+		BA1DE693ED5B522BAA213741 /* AudioController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AudioController.h; sourceTree = "<group>"; };
+		BA302396DE325034AAD9836F /* DeckController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DeckController.h; sourceTree = "<group>"; };
+		BA30FE55D33955D8831F6D9E /* InputController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = InputController.h; sourceTree = "<group>"; };
+		BA3430481EBC5FA6B5F79DF6 /* LoadingScene.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LoadingScene.h; sourceTree = "<group>"; };
+		BA37DADFD47C5B6CBDA2944E /* Field.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Field.h; sourceTree = "<group>"; };
+		BA37EDDE821F5F7AAAAFCE0B /* Enemy.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Enemy.cpp; sourceTree = "<group>"; };
+		BA5368CEB54E5AAF9726EDD8 /* PauseScene.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PauseScene.h; sourceTree = "<group>"; };
+		BA6C811C44245240ACF9C111 /* AIController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AIController.h; sourceTree = "<group>"; };
+		BA6EEA5A6D7F5E4C9B9424F6 /* Projectile.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Projectile.cpp; sourceTree = "<group>"; };
+		BA768110BCC0555CB915A901 /* AudioController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = AudioController.cpp; sourceTree = "<group>"; };
+		BA78B5A633655318904E4386 /* Enemy.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Enemy.h; sourceTree = "<group>"; };
+		BA837415F47558D2AA11F339 /* InputController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = InputController.cpp; sourceTree = "<group>"; };
+		BA88B465A2E153DF8DDA4A3D /* PlayerShip.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PlayerShip.cpp; sourceTree = "<group>"; };
+		BA8B15036A7B504583335B41 /* MenuScene.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MenuScene.h; sourceTree = "<group>"; };
+		BA8E115A57AC5F96B9B99190 /* Obstacle.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Obstacle.cpp; sourceTree = "<group>"; };
+		BA999C8FA5A150CDB7342802 /* PhysicsController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PhysicsController.cpp; sourceTree = "<group>"; };
+		BAAC73C94BDC5ACE80F9095D /* LoadingScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = LoadingScene.cpp; sourceTree = "<group>"; };
+		BAB35CE32125501DB59983DB /* GameplayController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = GameplayController.cpp; sourceTree = "<group>"; };
+		BAB7D8F113875C4D86B7BAEF /* Wizard.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Wizard.h; sourceTree = "<group>"; };
+		BAB8D6B4C4EB51999428A19E /* Projectile.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Projectile.h; sourceTree = "<group>"; };
+		BABA9E2277565B75B9DA0F78 /* SCApp.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SCApp.cpp; sourceTree = "<group>"; };
+		BAC49AA17936562E9512B4B8 /* GameScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = GameScene.cpp; sourceTree = "<group>"; };
+		BACC3370FA885438B2B77435 /* SettingsScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SettingsScene.cpp; sourceTree = "<group>"; };
+		BACDB6FE60AE5D48A7EC2C51 /* SettingsScene.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SettingsScene.h; sourceTree = "<group>"; };
+		BADDEEDA6FCA5CFF86E6F9D2 /* Field.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Field.cpp; sourceTree = "<group>"; };
+		BAE400BC52775E5593ED08A3 /* PlayerShip.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PlayerShip.h; sourceTree = "<group>"; };
+		BAE9DE87986459A28487649A /* AIController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = AIController.cpp; sourceTree = "<group>"; };
+		BAFDDAD7405F5F6290460E66 /* Wizard.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Wizard.cpp; sourceTree = "<group>"; };
 		EB0F3C9627FB9DCB0037CC66 /* Geometry Lab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Geometry Lab.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		EB0F3CB027FB9FD40037CC66 /* Landscape.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = Landscape.storyboard; sourceTree = "<group>"; };
 		EB0F3CB127FB9FD40037CC66 /* iOS.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iOS.xcassets; sourceTree = "<group>"; };
@@ -186,46 +219,7 @@
 		EB19F9382EF5D1F6003D11B2 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		EB19F9392EF5D1F6003D11B2 /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
 		EB19F93A2EF5D1F6003D11B2 /* CoreHaptics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreHaptics.framework; path = System/Library/Frameworks/CoreHaptics.framework; sourceTree = SDKROOT; };
-		EB6E0E5D298C1A3300704E87 /* licenses */ = {isa = PBXFileReference; lastKnownFileType = folder; name = licenses; path = "../../../../cugl/licenses"; sourceTree = "<group>"; };
-		AA29F770BBE7550BB7E91663 /* textures */ = {isa = PBXFileReference; lastKnownFileType = folder; path = textures; sourceTree = "<group>"; };
-		AAA65345A24E57179F4BB2EB /* json */ = {isa = PBXFileReference; lastKnownFileType = folder; path = json; sourceTree = "<group>"; };
-		AAC9BCB2A6545CD49505E5C1 /* widgets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = widgets; sourceTree = "<group>"; };
-		BABA9E2277565B75B9DA0F78 /* SCApp.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = SCApp.cpp; sourceTree = "<group>"; };
-		BA12BB1BCA6059AF8EAADD18 /* SCApp.h */ = {isa = PBXFileReference; fileEncoding = 4; path = SCApp.h; sourceTree = "<group>"; };
-		BACC3370FA885438B2B77435 /* SettingsScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = SettingsScene.cpp; sourceTree = "<group>"; };
-		BA0BD22C540054F3A1205CA4 /* MenuScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = MenuScene.cpp; sourceTree = "<group>"; };
-		BAAC73C94BDC5ACE80F9095D /* LoadingScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = LoadingScene.cpp; sourceTree = "<group>"; };
-		BAC49AA17936562E9512B4B8 /* GameScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = GameScene.cpp; sourceTree = "<group>"; };
-		BA1CBC6E0CBB5C8792C48FBD /* PauseScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = PauseScene.cpp; sourceTree = "<group>"; };
-		BA0AD10841815DFBA65EAA5B /* GameScene.h */ = {isa = PBXFileReference; fileEncoding = 4; path = GameScene.h; sourceTree = "<group>"; };
-		BA5368CEB54E5AAF9726EDD8 /* PauseScene.h */ = {isa = PBXFileReference; fileEncoding = 4; path = PauseScene.h; sourceTree = "<group>"; };
-		BA3430481EBC5FA6B5F79DF6 /* LoadingScene.h */ = {isa = PBXFileReference; fileEncoding = 4; path = LoadingScene.h; sourceTree = "<group>"; };
-		BA8B15036A7B504583335B41 /* MenuScene.h */ = {isa = PBXFileReference; fileEncoding = 4; path = MenuScene.h; sourceTree = "<group>"; };
-		BACDB6FE60AE5D48A7EC2C51 /* SettingsScene.h */ = {isa = PBXFileReference; fileEncoding = 4; path = SettingsScene.h; sourceTree = "<group>"; };
-		BA8E115A57AC5F96B9B99190 /* Obstacle.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = Obstacle.cpp; sourceTree = "<group>"; };
-		BA6EEA5A6D7F5E4C9B9424F6 /* Projectile.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = Projectile.cpp; sourceTree = "<group>"; };
-		BAFDDAD7405F5F6290460E66 /* Wizard.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = Wizard.cpp; sourceTree = "<group>"; };
-		BADDEEDA6FCA5CFF86E6F9D2 /* Field.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = Field.cpp; sourceTree = "<group>"; };
-		BA37EDDE821F5F7AAAAFCE0B /* Enemy.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = Enemy.cpp; sourceTree = "<group>"; };
-		BA88B465A2E153DF8DDA4A3D /* PlayerShip.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = PlayerShip.cpp; sourceTree = "<group>"; };
-		BAB8D6B4C4EB51999428A19E /* Projectile.h */ = {isa = PBXFileReference; fileEncoding = 4; path = Projectile.h; sourceTree = "<group>"; };
-		BA37DADFD47C5B6CBDA2944E /* Field.h */ = {isa = PBXFileReference; fileEncoding = 4; path = Field.h; sourceTree = "<group>"; };
-		BAB7D8F113875C4D86B7BAEF /* Wizard.h */ = {isa = PBXFileReference; fileEncoding = 4; path = Wizard.h; sourceTree = "<group>"; };
-		BA78B5A633655318904E4386 /* Enemy.h */ = {isa = PBXFileReference; fileEncoding = 4; path = Enemy.h; sourceTree = "<group>"; };
-		BAE400BC52775E5593ED08A3 /* PlayerShip.h */ = {isa = PBXFileReference; fileEncoding = 4; path = PlayerShip.h; sourceTree = "<group>"; };
-		BA0A5B456B7F5D3E858ACF42 /* Obstacle.h */ = {isa = PBXFileReference; fileEncoding = 4; path = Obstacle.h; sourceTree = "<group>"; };
-		BA768110BCC0555CB915A901 /* AudioController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = AudioController.cpp; sourceTree = "<group>"; };
-		BA837415F47558D2AA11F339 /* InputController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = InputController.cpp; sourceTree = "<group>"; };
-		BA999C8FA5A150CDB7342802 /* PhysicsController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = PhysicsController.cpp; sourceTree = "<group>"; };
-		BAE9DE87986459A28487649A /* AIController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = AIController.cpp; sourceTree = "<group>"; };
-		BA01EEC30A4B5B14A0AE2517 /* DeckController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = DeckController.cpp; sourceTree = "<group>"; };
-		BAB35CE32125501DB59983DB /* GameplayController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; path = GameplayController.cpp; sourceTree = "<group>"; };
-		BA027079AC755EF5B43B0101 /* GameplayController.h */ = {isa = PBXFileReference; fileEncoding = 4; path = GameplayController.h; sourceTree = "<group>"; };
-		BA30FE55D33955D8831F6D9E /* InputController.h */ = {isa = PBXFileReference; fileEncoding = 4; path = InputController.h; sourceTree = "<group>"; };
-		BA1DE693ED5B522BAA213741 /* AudioController.h */ = {isa = PBXFileReference; fileEncoding = 4; path = AudioController.h; sourceTree = "<group>"; };
-		BA6C811C44245240ACF9C111 /* AIController.h */ = {isa = PBXFileReference; fileEncoding = 4; path = AIController.h; sourceTree = "<group>"; };
-		BA1DA2C4EBFE51398D6C39AF /* PhysicsController.h */ = {isa = PBXFileReference; fileEncoding = 4; path = PhysicsController.h; sourceTree = "<group>"; };
-		BA302396DE325034AAD9836F /* DeckController.h */ = {isa = PBXFileReference; fileEncoding = 4; path = DeckController.h; sourceTree = "<group>"; };
+		EB6E0E5D298C1A3300704E87 /* licenses */ = {isa = PBXFileReference; lastKnownFileType = folder; name = licenses; path = ../../../../cugl/licenses; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -270,6 +264,61 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		CD1752BB431D5490A61251DF /* Scenes */ = {
+			isa = PBXGroup;
+			children = (
+				BACC3370FA885438B2B77435 /* SettingsScene.cpp */,
+				BA0BD22C540054F3A1205CA4 /* MenuScene.cpp */,
+				BAAC73C94BDC5ACE80F9095D /* LoadingScene.cpp */,
+				BAC49AA17936562E9512B4B8 /* GameScene.cpp */,
+				BA1CBC6E0CBB5C8792C48FBD /* PauseScene.cpp */,
+				BA0AD10841815DFBA65EAA5B /* GameScene.h */,
+				BA5368CEB54E5AAF9726EDD8 /* PauseScene.h */,
+				BA3430481EBC5FA6B5F79DF6 /* LoadingScene.h */,
+				BA8B15036A7B504583335B41 /* MenuScene.h */,
+				BACDB6FE60AE5D48A7EC2C51 /* SettingsScene.h */,
+			);
+			path = Scenes;
+			sourceTree = "<group>";
+		};
+		CD2FA11B22D75F0287D32D28 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				BA8E115A57AC5F96B9B99190 /* Obstacle.cpp */,
+				BA6EEA5A6D7F5E4C9B9424F6 /* Projectile.cpp */,
+				BAFDDAD7405F5F6290460E66 /* Wizard.cpp */,
+				BADDEEDA6FCA5CFF86E6F9D2 /* Field.cpp */,
+				BA37EDDE821F5F7AAAAFCE0B /* Enemy.cpp */,
+				BA88B465A2E153DF8DDA4A3D /* PlayerShip.cpp */,
+				BAB8D6B4C4EB51999428A19E /* Projectile.h */,
+				BA37DADFD47C5B6CBDA2944E /* Field.h */,
+				BAB7D8F113875C4D86B7BAEF /* Wizard.h */,
+				BA78B5A633655318904E4386 /* Enemy.h */,
+				BAE400BC52775E5593ED08A3 /* PlayerShip.h */,
+				BA0A5B456B7F5D3E858ACF42 /* Obstacle.h */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		CDE368586C7351B392B5A280 /* Controllers */ = {
+			isa = PBXGroup;
+			children = (
+				BA768110BCC0555CB915A901 /* AudioController.cpp */,
+				BA837415F47558D2AA11F339 /* InputController.cpp */,
+				BA999C8FA5A150CDB7342802 /* PhysicsController.cpp */,
+				BAE9DE87986459A28487649A /* AIController.cpp */,
+				BA01EEC30A4B5B14A0AE2517 /* DeckController.cpp */,
+				BAB35CE32125501DB59983DB /* GameplayController.cpp */,
+				BA027079AC755EF5B43B0101 /* GameplayController.h */,
+				BA30FE55D33955D8831F6D9E /* InputController.h */,
+				BA1DE693ED5B522BAA213741 /* AudioController.h */,
+				BA6C811C44245240ACF9C111 /* AIController.h */,
+				BA1DA2C4EBFE51398D6C39AF /* PhysicsController.h */,
+				BA302396DE325034AAD9836F /* DeckController.h */,
+			);
+			path = Controllers;
+			sourceTree = "<group>";
+		};
 		EB0F3C8D27FB9DCB0037CC66 = {
 			isa = PBXGroup;
 			children = (
@@ -300,7 +349,7 @@
 				CDE368586C7351B392B5A280 /* Controllers */,
 			);
 			name = Source;
-			path = "../../source";
+			path = ../../source;
 			sourceTree = "<group>";
 		};
 		EB0F3CAE27FB9F700037CC66 /* Resources */ = {
@@ -375,62 +424,7 @@
 				AAC9BCB2A6545CD49505E5C1 /* widgets */,
 			);
 			name = Assets;
-			path = "../../assets";
-			sourceTree = "<group>";
-		};
-		CD1752BB431D5490A61251DF /* Scenes */ = {
-			isa = PBXGroup;
-			children = (
-				BACC3370FA885438B2B77435 /* SettingsScene.cpp */,
-				BA0BD22C540054F3A1205CA4 /* MenuScene.cpp */,
-				BAAC73C94BDC5ACE80F9095D /* LoadingScene.cpp */,
-				BAC49AA17936562E9512B4B8 /* GameScene.cpp */,
-				BA1CBC6E0CBB5C8792C48FBD /* PauseScene.cpp */,
-				BA0AD10841815DFBA65EAA5B /* GameScene.h */,
-				BA5368CEB54E5AAF9726EDD8 /* PauseScene.h */,
-				BA3430481EBC5FA6B5F79DF6 /* LoadingScene.h */,
-				BA8B15036A7B504583335B41 /* MenuScene.h */,
-				BACDB6FE60AE5D48A7EC2C51 /* SettingsScene.h */,
-			);
-			path = Scenes;
-			sourceTree = "<group>";
-		};
-		CD2FA11B22D75F0287D32D28 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				BA8E115A57AC5F96B9B99190 /* Obstacle.cpp */,
-				BA6EEA5A6D7F5E4C9B9424F6 /* Projectile.cpp */,
-				BAFDDAD7405F5F6290460E66 /* Wizard.cpp */,
-				BADDEEDA6FCA5CFF86E6F9D2 /* Field.cpp */,
-				BA37EDDE821F5F7AAAAFCE0B /* Enemy.cpp */,
-				BA88B465A2E153DF8DDA4A3D /* PlayerShip.cpp */,
-				BAB8D6B4C4EB51999428A19E /* Projectile.h */,
-				BA37DADFD47C5B6CBDA2944E /* Field.h */,
-				BAB7D8F113875C4D86B7BAEF /* Wizard.h */,
-				BA78B5A633655318904E4386 /* Enemy.h */,
-				BAE400BC52775E5593ED08A3 /* PlayerShip.h */,
-				BA0A5B456B7F5D3E858ACF42 /* Obstacle.h */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		CDE368586C7351B392B5A280 /* Controllers */ = {
-			isa = PBXGroup;
-			children = (
-				BA768110BCC0555CB915A901 /* AudioController.cpp */,
-				BA837415F47558D2AA11F339 /* InputController.cpp */,
-				BA999C8FA5A150CDB7342802 /* PhysicsController.cpp */,
-				BAE9DE87986459A28487649A /* AIController.cpp */,
-				BA01EEC30A4B5B14A0AE2517 /* DeckController.cpp */,
-				BAB35CE32125501DB59983DB /* GameplayController.cpp */,
-				BA027079AC755EF5B43B0101 /* GameplayController.h */,
-				BA30FE55D33955D8831F6D9E /* InputController.h */,
-				BA1DE693ED5B522BAA213741 /* AudioController.h */,
-				BA6C811C44245240ACF9C111 /* AIController.h */,
-				BA1DA2C4EBFE51398D6C39AF /* PhysicsController.h */,
-				BA302396DE325034AAD9836F /* DeckController.h */,
-			);
-			path = Controllers;
+			path = ../../assets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -448,7 +442,7 @@
 			);
 			dependencies = (
 			);
-			name = "geometry";
+			name = geometry;
 			productName = cuglapp;
 			productReference = EB0F3C9627FB9DCB0037CC66 /* Geometry Lab.app */;
 			productType = "com.apple.product-type.application";
@@ -467,7 +461,7 @@
 					};
 				};
 			};
-			buildConfigurationList = EB0F3C9127FB9DCB0037CC66 /* Build configuration list for PBXProject "app" */;
+			buildConfigurationList = EB0F3C9127FB9DCB0037CC66 /* Build configuration list for PBXProject "Geometry" */;
 			compatibilityVersion = "Xcode 13.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -768,11 +762,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "$(PROJECT_DIR)/resources/macos.entitlements";
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = A87957CMJY;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -804,13 +798,12 @@
 				INFOPLIST_KEY_UIStatusBarHidden = NO;
 				"INFOPLIST_KEY_UIStatusBarHidden[sdk=iphone*]" = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationLandscapeRight;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationLandscapeRight;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "edu.cornell.gdiac.code2.GDBFBEBF";
+				PRODUCT_BUNDLE_IDENTIFIER = edu.cornell.gdiac.code2.GDBFBEBA;
 				PRODUCT_NAME = "Geometry Lab";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = "";
@@ -827,11 +820,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "$(PROJECT_DIR)/resources/macos.entitlements";
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = A87957CMJY;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -868,7 +861,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "edu.cornell.gdiac.code2.GDBFBEBF";
+				PRODUCT_BUNDLE_IDENTIFIER = edu.cornell.gdiac.code2.GDBFBEBA;
 				PRODUCT_NAME = "Geometry Lab";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = "";
@@ -882,7 +875,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		EB0F3C9127FB9DCB0037CC66 /* Build configuration list for PBXProject "app" */ = {
+		EB0F3C9127FB9DCB0037CC66 /* Build configuration list for PBXProject "Geometry" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EB0F3CA727FB9DCC0037CC66 /* Debug */,
@@ -901,7 +894,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = EB0F3C8E27FB9DCB0037CC66 /* Project object */;
 }

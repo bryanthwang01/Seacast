@@ -49,7 +49,16 @@ _mouseKey(0) {
 bool InputController::init() {
 #ifdef CU_TOUCH_SCREEN
     Touchscreen* touch = Input::get<Touchscreen>();
-    // ADD CODE HERE FOR EXTRA CREDIT
+    _touchKey = touch->acquireKey();
+    touch->addBeginListener(_touchKey, [this](const TouchEvent& event,  bool focus) {
+        this->touchDownCB(event,focus);
+    });
+    touch->addEndListener(_touchKey, [this](const TouchEvent& event,  bool focus) {
+        this->touchUpCB(event, focus);
+    });
+    touch->addMotionListener(_touchKey, [this](const TouchEvent& event, const Vec2 previous, bool focus) {
+        this->touchMotionCB(event, previous, focus);
+    });
 #else
     Mouse* mouse = Input::get<Mouse>();
     if (mouse) {
@@ -79,11 +88,18 @@ bool InputController::init() {
  */
 void InputController::dispose() {
     if (_active) {
+#ifdef CU_TOUCH_SCREEN
+        Touchscreen* touch = Input::get<Touchscreen>();
+        touch->removeBeginListener(_touchKey);
+        touch->removeEndListener(_touchKey);
+        touch->removeMotionListener(_touchKey);
+#else
         Mouse* mouse = Input::get<Mouse>();
         mouse->removePressListener(_mouseKey);
         mouse->removeReleaseListener(_mouseKey);
         mouse->removeDragListener(_mouseKey);
         mouse->setPointerAwareness(Mouse::PointerAwareness::BUTTON);
+#endif
         _active = false;
     }
 }
@@ -103,11 +119,13 @@ void InputController::update() {
     _prevDown = _currDown;
 #ifdef CU_TOUCH_SCREEN
     _currDown = _touchDown;
+    _prevPos = _currPos;
+    _currPos = _touchPos;
 #else
     _currDown = _mouseDown;
-#endif
     _prevPos = _currPos;
     _currPos = _mousePos;
+#endif
 
     // Reset gesture flags each frame
     _tapThisFrame = false;
@@ -210,6 +228,25 @@ void InputController::motionCB(const cugl::MouseEvent& event, const Vec2 previou
     if (_mouseDown) {
         _mousePos = event.position;
     }
+}
+    
+#pragma mark Touch Callbacks
+void InputController::touchDownCB(const TouchEvent& event, bool focus) {
+    if (!_touchDown) {
+        _touchDown = true;
+        _touchPos = event.position;
+    }
+}
+void InputController::touchUpCB(const TouchEvent& event, bool focus) {
+    if (_touchDown) {
+        _touchDown = false;
+    }
+}
+void InputController::touchMotionCB(const TouchEvent& event, const Vec2 previous, bool focus) {
+    if (_touchDown) {
+        _touchPos = event.position;
+    }
+
 }
 
 

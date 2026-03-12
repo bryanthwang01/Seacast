@@ -14,6 +14,8 @@
 #ifndef __INPUT_CONTROLLER_H__
 #define __INPUT_CONTROLLER_H__
 
+using namespace cugl;
+
 /**
  * Device-independent input manager.
  *
@@ -45,6 +47,15 @@ protected:
     bool _mouseDown;
     
 	// ADD NEW ATTRIBUTES HERE FOR EXTRA CREDIT
+    /** The key for the touch listeners */
+    Uint32 _touchKey;
+    /** The finger position */
+    Vec2 _touchPos;
+    /** Whether a finger is down */
+    bool _touchDown;
+    
+    
+    
     /** Left joystick direction (-1..1, -1..1) */
     cugl::Vec2 _leftStick;
     /** Right joystick direction (-1..1, -1..1) */
@@ -232,8 +243,17 @@ private:
      * @param focus     Whether this device has focus (UNUSED)
      */
     void motionCB(const cugl::MouseEvent& event, const cugl::Vec2 previous, bool focus);
-    
+
+#pragma mark Touch Callbacks
 	// ADD THE TOUCH CALLBACKS FOR EXTRA CREDIT
+    
+    void touchDownCB(const TouchEvent& event, bool focus);
+
+    void touchUpCB(const TouchEvent& event, bool focus);
+
+    void touchMotionCB(const TouchEvent& event, const cugl::Vec2 previous, bool focus);
+    
+    
 };
 
 #endif /* __GL_INPUT_CONTROLLER_H__ */
