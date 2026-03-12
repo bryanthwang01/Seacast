@@ -40,6 +40,7 @@ private:
 
     /** Currently grabbed wizard index, or -1 if none */
     int _grabbedIndex = -1;
+    int _grabbedIndex2 = -1;
 
 public:
 #pragma mark Constructors

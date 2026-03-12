@@ -28,8 +28,16 @@ InputController::InputController() :
 _active(false),
 _currDown(false),
 _prevDown(false),
+_currDown2(false),
+_prevDown2(false),
 _mouseDown(false),
-_mouseKey(0) {
+_mouseKey(0),
+_touchDown1(false),
+_touchDown2(false),
+_touchKey(0),
+_touchID1(-1),
+_touchID2(-1)
+{
 }
 
 
@@ -118,14 +126,41 @@ void InputController::dispose() {
 void InputController::update() {
     _prevDown = _currDown;
 #ifdef CU_TOUCH_SCREEN
-    _currDown = _touchDown;
+    _currDown = _touchDown1;
     _prevPos = _currPos;
-    _currPos = _touchPos;
+    _currPos = _touchPos1;
+    
+    _prevDown2 = _currDown2;
+    _currDown2 = _touchDown2;
+    _prevPos2 = _currPos2;
+    _currPos2 = _touchPos2;
 #else
     _currDown = _mouseDown;
     _prevPos = _currPos;
     _currPos = _mousePos;
 #endif
+    // Debug logging to verify input behavior
+    if (didPress()) {
+        CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
+    }
+    if (isDown()) {
+        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
+    }
+    if (didRelease()) {
+        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
+    }
+//#ifdef CU_TOUCH_SCREEN
+//    // Debug logging to verify input behavior
+//    if (didPress2()) {
+//        CULog("InputController2: PRESS at (%f, %f)", _currPos2.x, _currPos2.y);
+//    }
+//    if (isDown2()) {
+//        CULog("InputController2: DOWN at (%f, %f)", _currPos2.x, _currPos2.y);
+//    }
+//    if (didRelease2()) {
+//        CULog("InputController2: RELEASE at (%f, %f)", _currPos2.x, _currPos2.y);
+//    }
+//#endif
 
     // Reset gesture flags each frame
     _tapThisFrame = false;
@@ -163,17 +198,6 @@ void InputController::update() {
         } else {
             _rightStick = dir;
         }
-    }
-
-    // Debug logging to verify input behavior
-    if (didPress()) {
-        CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
-    }
-    if (isDown()) {
-        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
-    }
-    if (didRelease()) {
-        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
     }
 }
 
@@ -232,21 +256,34 @@ void InputController::motionCB(const cugl::MouseEvent& event, const Vec2 previou
     
 #pragma mark Touch Callbacks
 void InputController::touchDownCB(const TouchEvent& event, bool focus) {
-    if (!_touchDown) {
-        _touchDown = true;
-        _touchPos = event.position;
+    if (!_touchDown1 && _touchID1 == -1) {
+            _touchID1 = event.touch;
+            _touchDown1 = true;
+            _touchPos1 = event.position;
+
+    }
+    else if (!_touchDown2 && _touchID2 == -1){
+            _touchID2 = event.touch;
+            _touchDown2 = true;
+            _touchPos2 = event.position;
     }
 }
 void InputController::touchUpCB(const TouchEvent& event, bool focus) {
-    if (_touchDown) {
-        _touchDown = false;
+    if (_touchDown1 && event.touch == _touchID1) {
+        _touchID1 = -1;
+        _touchDown1 = false;
+    }else if (_touchDown2 && event.touch == _touchID2){
+        _touchID2 = -1;
+        _touchDown2 = false;
     }
 }
 void InputController::touchMotionCB(const TouchEvent& event, const Vec2 previous, bool focus) {
-    if (_touchDown) {
-        _touchPos = event.position;
+    if (_touchDown1 && event.touch == _touchID1) {
+        _touchPos1 = event.position;
     }
-
+    else if (_touchDown2 && event.touch == _touchID2){
+        _touchPos2 = event.position;
+    }
 }
 
 

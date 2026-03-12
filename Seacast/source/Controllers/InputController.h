@@ -33,10 +33,18 @@ protected:
     cugl::Vec2 _currPos;
     /** The previous touch/mouse position */
     cugl::Vec2 _prevPos;
+    /** The current touch/mouse position */
+    cugl::Vec2 _currPos2;
+    /** The previous touch/mouse position */
+    cugl::Vec2 _prevPos2;
     /** Whether there is an active button/touch press */
     bool _currDown;
     /** Whether there was an active button/touch press last frame*/
     bool _prevDown;
+    /** Whether there is an active button/touch press */
+    bool _currDown2;
+    /** Whether there was an active button/touch press last frame*/
+    bool _prevDown2;
 
 protected:
 	/** The key for the mouse listeners */
@@ -50,9 +58,16 @@ protected:
     /** The key for the touch listeners */
     Uint32 _touchKey;
     /** The finger position */
-    Vec2 _touchPos;
+    Vec2 _touchPos1;
+    /** The finger position */
+    Vec2 _touchPos2;
     /** Whether a finger is down */
-    bool _touchDown;
+    bool _touchDown1;
+    /** Whether a finger is down */
+    bool _touchDown2;
+    /** Currrent finger down */
+    float _touchID1;
+    float _touchID2;
     
     
     
@@ -142,6 +157,9 @@ public:
     const cugl::Vec2& getPosition() const {
         return _currPos;
     }
+    const cugl::Vec2& getPosition2() const {
+        return _currPos2;
+    }
 
     /**
      * Returns the previous mouse/touch position
@@ -150,6 +168,9 @@ public:
      */
     const cugl::Vec2& getPrevious() const {
         return _prevPos;
+    }
+    const cugl::Vec2& getPrevious2() const {
+        return _prevPos2;
     }
     
     /**
@@ -163,6 +184,9 @@ public:
     bool didPress() const {
         return !_prevDown && _currDown;
     }
+    bool didPress2() const {
+        return !_prevDown2 && _currDown2;
+    }
 
     /**
      * Return true if the user initiated a release this frame.
@@ -175,6 +199,9 @@ public:
     bool didRelease() const {
         return !_currDown && _prevDown;
     }
+    bool didRelease2() const {
+        return !_currDown2 && _prevDown2;
+    }
 
     /**
      * Return true if the user is actively pressing this frame.
@@ -186,6 +213,9 @@ public:
      */
     bool isDown() const {
         return _currDown;
+    }
+    bool isDown2() const {
+        return _currDown2;
     }
 
     /** Returns the current left joystick vector */
