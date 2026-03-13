@@ -17,24 +17,9 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
 
 void GameplayController::init(Size screenSize)
 {
-    _deckIsOpen = false;
     _screenSize = screenSize;
-
-    // Create the models and controllers
-    _playerShip = std::make_shared<PlayerShip>();
-
-    _inputController = std::make_shared<InputController>();
-    _inputController->init();
-    _physicsController = std::make_shared<PhysicsController>();
-    _physicsController->init(screenSize);
-    _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(_inputController, 6);                                        // TODO: Change to numWizardsStart
-    _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 2.5)); // TODO: Change to json
-    _playerShip = std::make_shared<PlayerShip>();
-    Rect bounds = _physicsController->getWorldSize();
-    Vec2 pos = Vec2(bounds.getMidX(), bounds.getMidY());
-    _playerShip->init(_screenSize, pos, PHYSICS_SCALE);
-    _physicsController->addObstacle(_playerShip->getBody());
+    
+    reset();
 }
 
 void GameplayController::update(float dt)
@@ -55,11 +40,12 @@ void GameplayController::update(float dt)
 
     _playerShip->applyForwardForce(num);
 
+    
     if (!_deckIsOpen)
     {
         // Apply a rotational force based on joystick direction
         Vec2 dir = _inputController->getLeftStick().getNormalization();
-        //            CULog("dir : %f %f", dir.x, dir.y);
+//        CULog("dir : %f %f", dir.x, dir.y);
         _playerShip->applyRotationalForce(dir, num);
     }
 
@@ -156,16 +142,37 @@ void GameplayController::postUpdate(float dt)
 void GameplayController::reset()
 {
     _deckIsOpen = false;
+    
+    //TODO: Dispose
 
-    /*_obstacles.clear();
-     _projectiles.clear();
-     _fields.clear();
-     _enemies.clear();*/
-
+//    _playerShip->dispose();
+    if (_inputController){
+        _inputController->dispose();
+    }
+    //_physicsController->dispose();
+    if (_deckController){
+        _deckController->dispose();
+    }
+    
+    
+    
+    // Create the models and controllers
+    
+    _physicsController = std::make_shared<PhysicsController>();
+        _physicsController->init(_screenSize);
+    
+    
     Rect bounds = _physicsController->getWorldSize();
-    Vec2 pos = Vec2(bounds.getMidX(), bounds.getMidY());
-    _playerShip->spawn(pos, cugl::Vec2(0, 0));
+        Vec2 pos = Vec2(bounds.getMidX(), bounds.getMidY());
+    _playerShip = std::make_shared<PlayerShip>();
+    _playerShip->init(_screenSize, pos, PHYSICS_SCALE);
+    
+    _physicsController->addObstacle(_playerShip->getBody());
 
-    _deckController->dispose();
-    _deckController->init(_inputController, 6); // TODO: Change to numWizardsStart
+    _inputController = std::make_shared<InputController>();
+    _inputController->init(_screenSize);
+    
+    _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
+    _deckController->init(_inputController, 6);                                        // TODO: Change to numWizardsStart
+    _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 2.5)); // TODO: Change to json
 }

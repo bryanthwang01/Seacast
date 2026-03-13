@@ -70,6 +70,7 @@ protected:
     float _touchID2;
     
     
+    Size _screenSize;
     
     /** Left joystick direction (-1..1, -1..1) */
     cugl::Vec2 _leftStick;
@@ -113,7 +114,7 @@ public:
      *
      * @return true if the initialization was successful
      */
-    bool init();
+    bool init(Size screenSize);
         
     /**
      * Disposes this input controller, deactivating all listeners.

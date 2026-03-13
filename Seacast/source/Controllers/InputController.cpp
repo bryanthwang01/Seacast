@@ -54,7 +54,8 @@ _touchID2(-1)
  *
  * @return true if the initialization was successful
  */
-bool InputController::init() {
+bool InputController::init(Size screenSize) {
+    _screenSize = screenSize;
 #ifdef CU_TOUCH_SCREEN
     Touchscreen* touch = Input::get<Touchscreen>();
     _touchKey = touch->acquireKey();
@@ -143,12 +144,12 @@ void InputController::update() {
 //    if (didPress(1)) {
 //        CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
 //    }
-    if (isDown(1)) {
-        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
-    }
-    if (didRelease(1)) {
-        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
-    }
+//    if (isDown(1)) {
+//        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
+//    }
+//    if (didRelease(1)) {
+//        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
+//    }
 //#ifdef CU_TOUCH_SCREEN
 //    // Debug logging to verify input behavior
 //    if (didPress(2)) {
@@ -187,12 +188,11 @@ void InputController::update() {
     _rightStick = Vec2::ZERO;
 
     // For now, interpret drag in left half as left stick and right half as right stick
-    Size size = Application::get()->getDisplaySize() * 2;
+    
 //        CULog("size : %f %f", size.width, size.height);
 //        CULog("tap : %f %f", _tapPos.x, _tapPos.y);
 //        CULog("down : %d", isDown(1));
     if (isDown(1)) {
-        CULog("do");
         Vec2 center = _tapPos;
         Vec2 dir = _currPos - center;
 //        dir.y = size.height - (dir.y*2);
@@ -201,9 +201,8 @@ void InputController::update() {
             dir.normalize();
         }
         dir.y = -dir.y;
-        CULog("dir : %f %f", dir.x, dir.y);
         
-        if (_tapPos.x <= size.width*0.3f && _tapPos.y >= size.height*0.5f) {
+        if (_tapPos.x <= _screenSize.width*0.3f && _tapPos.y >= _screenSize.height * 0.5f) {
             _leftStick = dir;
         } else {
             _rightStick = dir;

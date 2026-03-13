@@ -8,7 +8,7 @@ bool PlayerShip::init(Size screenSize, Vec2 pos, float PHYSICS_SCALE) {
     
     // Define a simple rectangle for the ship for now
     float w = screenSize.height * 0.15f / (2*PHYSICS_SCALE);
-    float h = screenSize.width * 0.05f / (2*PHYSICS_SCALE);
+    float h = w/2;
     Rect r = Rect(0,0,w,h);
 
     // Initialize physics body
@@ -116,7 +116,7 @@ void PlayerShip::draw(const std::shared_ptr<graphics::SpriteBatch> &batch, Size 
     batch->setColor(Color4(157, 111, 88,255));
     
     float w = screenSize.height * 0.15f/2;
-    float h = screenSize.width * 0.05f/2;
+    float h = w/2;
     Rect r = Rect(0,0,w,h);
     
     Vec2 origin = Vec2(w/2,h/2);
