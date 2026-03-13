@@ -20,6 +20,8 @@ protected:
         std::shared_ptr<cugl::scene2::Button> _deckButton;
     /** The ocean button */
         std::shared_ptr<cugl::scene2::Button> _oceanButton;
+    /** The pause button */
+        std::shared_ptr<cugl::scene2::Button> _pauseButton;
     
     /** The state of the deck*/
     bool _deckIsOpen;

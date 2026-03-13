@@ -62,6 +62,20 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets)
                } });
 
     addChild(deckScene);
+    
+    std::shared_ptr<scene2::SceneNode> pauseScene = _assets->get<scene2::SceneNode>("pause");
+    pauseScene->setContentSize(dimen);
+    pauseScene->doLayout(); // Repositions the HUD
+
+    _pauseButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("pause.pause button"));
+    _pauseButton->addListener([=, this](const std::string &name, bool down)
+                              {
+               if (down) {
+                   _deckIsOpen = false;
+                   _gameplayController.reset();
+               } });
+
+    addChild(pauseScene);
 
     return true;
 }
@@ -78,18 +92,21 @@ void GameScene::preUpdate(float dt)
 {
     if (_deckIsOpen)
     {
+        _pauseButton->activate();
         _oceanButton->activate();
         _deckButton->deactivate();
         _deckButton->setDown(false);
     }
     else
     {
+        _pauseButton->activate();
         _deckButton->activate();
         _oceanButton->deactivate();
         _oceanButton->setDown(false);
     }
     _deckButton->setVisible(!_deckIsOpen);
     _oceanButton->setVisible(_deckIsOpen);
+    _pauseButton->setDown(false);
 
     // Forward high-level update to the gameplay controller
     _gameplayController.update(dt);

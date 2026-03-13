@@ -43,6 +43,31 @@
                 }
             }
         },
+        "pause": {
+            "type": "Node",
+            "format": {
+                "type": "Float",
+                "orientation": "vertical",
+                "x_alignment": "left",
+                "y_alignment": "top"
+            },
+            "children": {
+                "pause button": {
+                    "type": "Widget",
+                    "data": {
+                        "key": "colorbutton",
+                        "variables": {
+                            "size": [200, 200],
+                            "color": "#000000"
+                        }
+                    },
+                    "layout": {
+                        "priority": 1,
+                        "padding": [20, 0, 0, 20]
+                    }
+                }
+            }
+        },
         "deck": {
             "type": "Node",
             "format": {

@@ -58,7 +58,7 @@ void GameplayController::update(float dt)
     if (!_deckIsOpen)
     {
         // Apply a rotational force based on joystick direction
-        Vec2 dir = _inputController.getLeftStick().getNormalization();
+        Vec2 dir = _inputController->getLeftStick().getNormalization();
         //            CULog("dir : %f %f", dir.x, dir.y);
         _playerShip->applyRotationalForce(dir, num);
     }
