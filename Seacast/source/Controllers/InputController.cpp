@@ -143,12 +143,12 @@ void InputController::update() {
 //    if (didPress(1)) {
 //        CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
 //    }
-//    if (isDown(1)) {
-//        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
-//    }
-//    if (didRelease(1)) {
-//        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
-//    }
+    if (isDown(1)) {
+        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
+    }
+    if (didRelease(1)) {
+        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
+    }
 //#ifdef CU_TOUCH_SCREEN
 //    // Debug logging to verify input behavior
 //    if (didPress(2)) {
@@ -170,6 +170,7 @@ void InputController::update() {
     // Simple tap / swipe detection based on mouse press and release
     if (didPress(1)) {
         _tapPos = _currPos;
+        
     } else if (didRelease(1)) {
         Vec2 diff = _currPos - _tapPos;
         const float SWIPE_THRESHOLD = 10.0f;
@@ -186,14 +187,23 @@ void InputController::update() {
     _rightStick = Vec2::ZERO;
 
     // For now, interpret drag in left half as left stick and right half as right stick
+    Size size = Application::get()->getDisplaySize() * 2;
+//        CULog("size : %f %f", size.width, size.height);
+//        CULog("tap : %f %f", _tapPos.x, _tapPos.y);
+//        CULog("down : %d", isDown(1));
     if (isDown(1)) {
-        Size size = Application::get()->getDisplaySize();
+        CULog("do");
         Vec2 center = _tapPos;
         Vec2 dir = _currPos - center;
+//        dir.y = size.height - (dir.y*2);
+        
         if (dir.lengthSquared() > 0) {
             dir.normalize();
         }
-        if (_tapPos.x <= size.width*0.5f && _tapPos.y <= size.height*0.5f) {
+        dir.y = -dir.y;
+        CULog("dir : %f %f", dir.x, dir.y);
+        
+        if (_tapPos.x <= size.width*0.3f && _tapPos.y >= size.height*0.5f) {
             _leftStick = dir;
         } else {
             _rightStick = dir;

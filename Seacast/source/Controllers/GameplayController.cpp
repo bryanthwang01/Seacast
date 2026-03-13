@@ -47,7 +47,8 @@ void GameplayController::update(float dt)
     {
         _deckController->preUpdate(dt);
     }
-
+    
+    
     /* Update the PlayerShip */
     // Apply a force directly proportional to number of wizards on speed spell
     // TODO: change scale
@@ -55,9 +56,13 @@ void GameplayController::update(float dt)
 
     _playerShip->applyForwardForce(num);
 
-    // Apply a rotational force based on joystick direction
-    Vec2 dir = _inputController.getLeftStick().getNormalization();
-    _playerShip->applyRotationalForce(dir, num);
+    if(!_deckIsOpen){
+        // Apply a rotational force based on joystick direction
+            Vec2 dir = _inputController.getLeftStick().getNormalization();
+//            CULog("dir : %f %f", dir.x, dir.y);
+            _playerShip->applyRotationalForce(dir, num);
+        }
+    
 
     // Physics world now automatically handles all object updates and collisions,
     // given forces applied above
@@ -72,19 +77,22 @@ void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatc
     }
 
     Vec2 base = _inputController.getTapPos();
+    
     Vec2 curr = _inputController.getPosition(1);
 
     base.y = _screenSize.height - base.y;
     curr.y = _screenSize.height - curr.y;
-
-    if (base.x > _screenSize.width * 0.5f)
+    if (base.x > _screenSize.width * 0.3f || base.y > _screenSize.height * 0.5f)
     {
         return;
     }
+    
+    float outerSize = _screenSize.height * 0.3;
+    float innerSize = outerSize/2;
 
     Vec2 offset = curr - base;
 
-    float maxRadius = 60.0f;
+    float maxRadius = innerSize;
     if (offset.length() > maxRadius)
     {
         offset.normalize();
@@ -92,9 +100,6 @@ void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatc
     }
 
     Vec2 knob = base + offset;
-
-    float outerSize = 120.0f;
-    float innerSize = 60.0f;
 
     batch->setColor(Color4::WHITE);
 
