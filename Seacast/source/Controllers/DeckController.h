@@ -15,7 +15,7 @@ class DeckController
 {
 private:
     /** The controller to manage the ocean */
-    InputController* _input;
+    std::shared_ptr<InputController> _input;
 
     /** The state of the deck */
     bool _open;
@@ -64,7 +64,7 @@ public:
      * @param input       The input controller.
      * @param num       The number of wizards to start with.
      */
-    void init(InputController* input, int num);
+    void init(std::shared_ptr<InputController> input, int num);
 
     /**
      * Sets the regoins of the deck which counts wizards for certain spells.

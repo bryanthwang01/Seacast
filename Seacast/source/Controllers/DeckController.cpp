@@ -35,7 +35,7 @@ _numTime(0){
  * @param input       The input controller.
  * @param num       The number of wizards to start with.
  */
-void DeckController::init(InputController* input, int num){
+void DeckController::init(std::shared_ptr<InputController> input, int num){
     _input = input;
     float x = _screenSize.width/2;
     float y = _screenSize.height/2;
