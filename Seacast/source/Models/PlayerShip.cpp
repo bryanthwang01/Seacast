@@ -44,9 +44,10 @@ std::shared_ptr<physics2::PolygonObstacle> PlayerShip::getBody() const {
     return _body;
 }
 
-void PlayerShip::spawn(Vec2& pos, float angle) {
+void PlayerShip::spawn(const Vec2& pos, const Vec2& velocity,  float angle) {
     if (_body == nullptr) return;
     _body->setPosition(pos);
+    _body->setLinearVelocity(velocity);
     _body->setAngle(angle);
 }
 

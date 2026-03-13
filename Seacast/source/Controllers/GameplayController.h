@@ -37,6 +37,8 @@ public:
     void postUpdate(float dt);
 
     Vec2 getPlayerPos();
+    
+    void reset();
 
 private:
     Size _screenSize;
@@ -64,7 +66,7 @@ private:
     std::vector<PendingIceberg> _pendingIcebergs;
     std::shared_ptr<PlayerShip> _playerShip;
 
-    InputController _inputController;
+    std::shared_ptr<InputController> _inputController;
     std::shared_ptr<AudioController> _audioController;
     std::shared_ptr<AIController> _aiController;
     std::shared_ptr<PhysicsController> _physicsController;

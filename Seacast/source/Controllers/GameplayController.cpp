@@ -23,12 +23,12 @@ void GameplayController::init(Size screenSize)
     // Create the models and controllers
     _playerShip = std::make_shared<PlayerShip>();
 
-    _inputController = InputController();
-    _inputController.init();
+    _inputController = std::make_shared<InputController>();
+    _inputController->init();
     _physicsController = std::make_shared<PhysicsController>();
     _physicsController->init(screenSize);
     _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(&_inputController, 6);                                       // TODO: Change to numWizardsStart
+    _deckController->init(_inputController, 6);                                       // TODO: Change to numWizardsStart
     _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 2.5)); // TODO: Change to json
     _playerShip = std::make_shared<PlayerShip>();
     Rect bounds = _physicsController->getWorldSize();
@@ -40,7 +40,7 @@ void GameplayController::init(Size screenSize)
 void GameplayController::update(float dt)
 {
     // Update the input FIRST so didPress/didRelease/isDown reflect this frame
-    _inputController.update();
+    _inputController->update();
 
     // When deck is open, update deck logic (wizard dragging, etc.) using fresh input
     if (_deckIsOpen && _deckController)
@@ -56,7 +56,7 @@ void GameplayController::update(float dt)
     _playerShip->applyForwardForce(num);
 
     // Apply a rotational force based on joystick direction
-    Vec2 dir = _inputController.getLeftStick().getNormalization();
+    Vec2 dir = _inputController->getLeftStick().getNormalization();
     _playerShip->applyRotationalForce(dir, num);
 
     // Physics world now automatically handles all object updates and collisions,
@@ -66,13 +66,13 @@ void GameplayController::update(float dt)
 
 void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)
 {
-    if (!_inputController.isDown(1))
+    if (!_inputController->isDown(1))
     {
         return;
     }
 
-    Vec2 base = _inputController.getTapPos();
-    Vec2 curr = _inputController.getPosition(1);
+    Vec2 base = _inputController->getTapPos();
+    Vec2 curr = _inputController->getPosition(1);
 
     base.y = _screenSize.height - base.y;
     curr.y = _screenSize.height - curr.y;
@@ -148,4 +148,21 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
 void GameplayController::postUpdate(float dt)
 {
     _playerShip->update(dt);
+}
+
+void GameplayController::reset()
+{
+    _deckIsOpen = false;
+    
+    /*_obstacles.clear();
+     _projectiles.clear();
+     _fields.clear();
+     _enemies.clear();*/
+    
+    Rect bounds = _physicsController->getWorldSize();
+    Vec2 pos = Vec2(bounds.getMidX(), bounds.getMidY());
+    _playerShip->spawn(pos, cugl::Vec2(0, 0));
+    
+    _deckController->dispose();
+    _deckController->init(_inputController, 6); // TODO: Change to numWizardsStart
 }

@@ -18,7 +18,7 @@ public:
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
     std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
 
-    void spawn(cugl::Vec2& pos, float angle = 0);
+    void spawn(const cugl::Vec2& pos, const cugl::Vec2& velocity, float angle = M_PI_2);
 
     void applyForwardForce(float force);
 
