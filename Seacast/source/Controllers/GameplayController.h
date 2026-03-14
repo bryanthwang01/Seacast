@@ -74,6 +74,9 @@ private:
 
     std::shared_ptr<cugl::graphics::Texture> _shipTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
+    std::shared_ptr<cugl::graphics::Texture> _deckWizardTexture;
+    std::shared_ptr<cugl::graphics::Texture> _deckTexture;
+
 
     // Joystick textures
     std::shared_ptr<cugl::graphics::Texture> _joystickInside;

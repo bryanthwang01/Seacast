@@ -8,8 +8,12 @@ GameplayController::GameplayController() {};
 
 void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &assets)
 {
-    _shipTexture = assets->get<cugl::graphics::Texture>(" ");
-    _oceanTexture = assets->get<cugl::graphics::Texture>(" ");
+    _oceanTexture = assets->get<cugl::graphics::Texture>("ocean background");
+    _shipTexture = assets->get<cugl::graphics::Texture>("ship");
+    _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
+    _deckTexture = assets->get<cugl::graphics::Texture>("deck");
+
+    
 
     _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
@@ -116,8 +120,8 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
     else
     {
         // Background
-        batch->setColor(Color4(1, 174, 223, 255));
-        batch->fill(Rect(0, 0, _physicsController->getWorldSize().size.width * PHYSICS_SCALE, _physicsController->getWorldSize().size.height * PHYSICS_SCALE));
+        batch->setColor(Color4::WHITE);
+        batch->draw(_oceanTexture, Rect(0, 0, _screenSize.width, _screenSize.height));
 
         // Draw player ship as a simple rectangle for now
         if (_playerShip)
@@ -165,7 +169,7 @@ void GameplayController::reset()
     Rect bounds = _physicsController->getWorldSize();
         Vec2 pos = Vec2(bounds.getMidX(), bounds.getMidY());
     _playerShip = std::make_shared<PlayerShip>();
-    _playerShip->init(_screenSize, pos, PHYSICS_SCALE);
+    _playerShip->init(_screenSize, pos, PHYSICS_SCALE, _shipTexture);
     
     _physicsController->addObstacle(_playerShip->getBody());
 
@@ -173,6 +177,6 @@ void GameplayController::reset()
     _inputController->init(_screenSize);
     
     _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(_inputController, 6);                                        // TODO: Change to numWizardsStart
+    _deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);                                        // TODO: Change to numWizardsStart
     _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 2.5)); // TODO: Change to json
 }

@@ -41,6 +41,9 @@ private:
     /** Currently grabbed wizard index, or -1 if none */
     int _grabbedIndex = -1;
     int _grabbedIndex2 = -1;
+    
+    std::shared_ptr<cugl::graphics::Texture> _wizardTexture;
+    std::shared_ptr<cugl::graphics::Texture> _deckTexture;
 
 public:
 #pragma mark Constructors
@@ -64,7 +67,7 @@ public:
      * @param input       The input controller.
      * @param num       The number of wizards to start with.
      */
-    void init(std::shared_ptr<InputController> input, int num);
+    void init(std::shared_ptr<InputController> input, int num, std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture);
 
     /**
      * Sets the regoins of the deck which counts wizards for certain spells.

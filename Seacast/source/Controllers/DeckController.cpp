@@ -35,19 +35,22 @@ _numTime(0){
  * @param input       The input controller.
  * @param num       The number of wizards to start with.
  */
-void DeckController::init(std::shared_ptr<InputController> input, int num){
+void DeckController::init(std::shared_ptr<InputController> input, int num, std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture){
+    _deckTexture = deckTexture;
+    _wizardTexture = wizardTexture;
+    
     _input = input;
     float x = _screenSize.width/2;
     float y = _screenSize.height/2;
     float dist = 2.25;
     float a = 2 * M_PI/(num-1);
     shared_ptr<Wizard> wiz = make_shared<Wizard>(Wizard(Vec2(x,y), Vec2(0,0), _wizardRadius));
-    wiz->init();
+    wiz->init(_wizardTexture);
     _wizards.push_back(wiz);
     for (int w = 1; w < num; w++){
         float angle = w * a;
         shared_ptr<Wizard> wiz = make_shared<Wizard>(Wizard(Vec2(x + dist*_wizardRadius * cos(angle), y + dist*_wizardRadius * sin(angle)), Vec2(0,0), _wizardRadius));
-        wiz->init();
+        wiz->init(_wizardTexture);
         _wizards.push_back(wiz);
     }
 }
@@ -189,8 +192,8 @@ vector<int> DeckController::getSpellNums(){
 void DeckController::draw(const shared_ptr<graphics::SpriteBatch>& batch){
 
     //Background
-    batch->setColor(Color4(157, 111, 88,255));
-    batch->fill(Rect(0,0,_screenSize.width,_screenSize.height));
+    batch->setColor(Color4::WHITE);
+    batch->draw(_deckTexture, Rect(0, 0, _screenSize.width, _screenSize.height));
     
     //Temp to show boundaries
     batch->setColor(Color4(0,0,0,50));

@@ -8,6 +8,18 @@
         },
         "joystick_outside": {
             "file": "textures/Joystick_outside.png"
+        },
+        "ocean background": {
+            "file": "textures/ocean.png"
+        },
+        "deck wizard": {
+            "file": "textures/deckWizard.png"
+        },
+        "ship": {
+            "file": "textures/ship.png"
+        },
+        "deck": {
+            "file": "textures/deck.png"
         }
     },
     "widgets": {

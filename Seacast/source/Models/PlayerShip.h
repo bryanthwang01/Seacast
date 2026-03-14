@@ -9,11 +9,12 @@ class PlayerShip {
 private:
     std::shared_ptr<cugl::scene2::SceneNode> _node;
     std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
+    std::shared_ptr<cugl::graphics::Texture> _texture;
 
 public:
     PlayerShip();
 
-    bool init(Size _screenSize, Vec2 pos, float PHYSICS_SCALE);
+    bool init(Size _screenSize, Vec2 pos, float PHYSICS_SCALE, std::shared_ptr<cugl::graphics::Texture> texture);
 
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
     std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;

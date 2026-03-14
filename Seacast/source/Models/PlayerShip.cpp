@@ -4,7 +4,8 @@ using namespace cugl;
 
 PlayerShip::PlayerShip() : _node(nullptr), _body(nullptr) {}
 
-bool PlayerShip::init(Size screenSize, Vec2 pos, float PHYSICS_SCALE) {
+bool PlayerShip::init(Size screenSize, Vec2 pos, float PHYSICS_SCALE, std::shared_ptr<cugl::graphics::Texture> texture) {
+    _texture = texture;
     
     // Define a simple rectangle for the ship for now
     float w = screenSize.height * 0.15f / (2*PHYSICS_SCALE);
@@ -113,23 +114,23 @@ void PlayerShip::update(float dt) {
 }
 
 void PlayerShip::draw(const std::shared_ptr<graphics::SpriteBatch> &batch, Size screenSize){
-    batch->setColor(Color4(157, 111, 88,255));
     
-    float w = screenSize.height * 0.15f/2;
+    float w = screenSize.height * 0.2f/2;
     float h = w/2;
     Rect r = Rect(0,0,w,h);
     
-    Vec2 origin = Vec2(w/2,h/2);
     Affine2 trans = Affine2();
-    
+    trans.scale(w/_texture->getSize().width);
     trans.rotate(getAngle());
+    trans.translate((getPosition() * 50) + Vec2(5,-5));
 
-    trans.translate(getPosition() * 50);
+    Vec2 origin = Vec2(w/2,h/2);
+    batch->draw(_texture,Color4(0, 0, 0,100), origin, trans);
     
-    batch->fill(r, origin, trans);
+    trans.translate(Vec2(-5,5));
+    batch->setColor(Color4::WHITE);
+    batch->draw(_texture, origin, trans);
     
-    origin = Vec2(-w/2,h/10);
-    r = Rect(0,0,w/3,h/5);
-    batch->fill(r, origin, trans);
+    
     
 }
