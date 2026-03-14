@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.2.32526.322
+# Visual Studio Version 18
+VisualStudioVersion = 18.3.11527.330 d18.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Geometry", "Geometry\Geometry.vcxproj", "{66798F2E-9EA0-58B6-8561-4A521C9DDC56}"
 EndProject
@@ -15,7 +15,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cugl-audio", "cugl-audio", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cugl-core", "cugl-core", "{EEB76177-A964-4E33-818B-213A816C2103}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cugl-graphics-headless", "cugl-graphics", "{36FA4024-2BC0-4AB8-B9FF-EF7A68BBB0D3}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cugl-graphics-headless", "cugl-graphics-headless", "{36FA4024-2BC0-4AB8-B9FF-EF7A68BBB0D3}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cugl-graphics-opengl", "cugl-graphics-opengl", "{84CC51B2-B851-443C-A24E-8C7C7BC7E527}"
 EndProject
@@ -33,53 +33,53 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cugl-scene3", "cugl-scene3"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "libdatachannel", "libdatachannel", "{CC0EDCFB-C5A6-4BB2-A6DD-A43288D677C5}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3", "..\..\..\cugl\\sdlapp\buildfiles\windows\sdl3\sdl3.vcxproj", "{81CE8DAF-EBB2-4761-8E45-B71ABCCA8C68}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3", "..\..\..\cugl\sdlapp\buildfiles\windows\sdl3\sdl3.vcxproj", "{81CE8DAF-EBB2-4761-8E45-B71ABCCA8C68}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3app", "..\..\..\cugl\\sdlapp\buildfiles\windows\sdl3app\sdl3app.vcxproj", "{AF490661-A652-4D5B-9CEE-75536D8330C4}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3app", "..\..\..\cugl\sdlapp\buildfiles\windows\sdl3app\sdl3app.vcxproj", "{AF490661-A652-4D5B-9CEE-75536D8330C4}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3image", "..\..\..\cugl\\sdlapp\buildfiles\windows\sdl3image\sdl3image.vcxproj", "{2BD5534E-00E2-4BEA-AC96-D9A92EA24696}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3image", "..\..\..\cugl\sdlapp\buildfiles\windows\sdl3image\sdl3image.vcxproj", "{2BD5534E-00E2-4BEA-AC96-D9A92EA24696}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3ttf", "..\..\..\cugl\\sdlapp\buildfiles\windows\sdl3ttf\sdl3ttf.vcxproj", "{DDDBD07D-DC76-4AF6-8D02-3E2DEB6EE255}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3ttf", "..\..\..\cugl\sdlapp\buildfiles\windows\sdl3ttf\sdl3ttf.vcxproj", "{DDDBD07D-DC76-4AF6-8D02-3E2DEB6EE255}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3atk", "..\..\..\cugl\\sdlapp\buildfiles\windows\sdl3atk\sdl3atk.vcxproj", "{531302A4-1972-4DD5-A0CD-24EE1D93D2FB}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sdl3atk", "..\..\..\cugl\sdlapp\buildfiles\windows\sdl3atk\sdl3atk.vcxproj", "{531302A4-1972-4DD5-A0CD-24EE1D93D2FB}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-main", "cugl-main\cugl-main.vcxproj", "{2398D013-23E8-4050-9D7D-D519C39DF917}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-audio", "..\..\..\cugl\\buildfiles\windows\cugl-audio\cugl-audio.vcxproj", "{F8748A4B-09DA-4738-BA8E-A803B972B2DA}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-audio", "..\..\..\cugl\buildfiles\windows\cugl-audio\cugl-audio.vcxproj", "{F8748A4B-09DA-4738-BA8E-A803B972B2DA}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-core", "..\..\..\cugl\\buildfiles\windows\cugl-core\cugl-core.vcxproj", "{1EF11169-0BB7-438F-A0A8-E091DDABA512}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-core", "..\..\..\cugl\buildfiles\windows\cugl-core\cugl-core.vcxproj", "{1EF11169-0BB7-438F-A0A8-E091DDABA512}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-graphics-headless", "..\..\..\cugl\\buildfiles\windows\cugl-graphics-headless\cugl-graphics-headless.vcxproj", "{B6B90309-0F84-4720-8C57-B4F07D0148E1}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-graphics-headless", "..\..\..\cugl\buildfiles\windows\cugl-graphics-headless\cugl-graphics-headless.vcxproj", "{B6B90309-0F84-4720-8C57-B4F07D0148E1}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-graphics-opengl", "..\..\..\cugl\\buildfiles\windows\cugl-graphics-opengl\cugl-graphics-opengl.vcxproj", "{62CBAD5B-D4E7-4B0E-8D42-5065E22E602F}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-graphics-opengl", "..\..\..\cugl\buildfiles\windows\cugl-graphics-opengl\cugl-graphics-opengl.vcxproj", "{62CBAD5B-D4E7-4B0E-8D42-5065E22E602F}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-physics2", "..\..\..\cugl\\buildfiles\windows\cugl-physics2\cugl-physics2.vcxproj", "{D760AAB9-E462-4798-B80F-F84A9AE30540}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-physics2", "..\..\..\cugl\buildfiles\windows\cugl-physics2\cugl-physics2.vcxproj", "{D760AAB9-E462-4798-B80F-F84A9AE30540}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-netcode", "..\..\..\cugl\\buildfiles\windows\cugl-netcode\cugl-netcode.vcxproj", "{9C944826-FC11-43A6-A70D-4B5507542E39}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-netcode", "..\..\..\cugl\buildfiles\windows\cugl-netcode\cugl-netcode.vcxproj", "{9C944826-FC11-43A6-A70D-4B5507542E39}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-physics2-distrib", "..\..\..\cugl\\buildfiles\windows\cugl-physics2-distrib\cugl-physics2-distrib.vcxproj", "{0B582C4D-2886-494D-A585-1E90152E337F}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-physics2-distrib", "..\..\..\cugl\buildfiles\windows\cugl-physics2-distrib\cugl-physics2-distrib.vcxproj", "{0B582C4D-2886-494D-A585-1E90152E337F}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-physics2-lights", "..\..\..\cugl\\buildfiles\windows\cugl-physics2-lights\cugl-physics2-lights.vcxproj", "{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-physics2-lights", "..\..\..\cugl\buildfiles\windows\cugl-physics2-lights\cugl-physics2-lights.vcxproj", "{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-scene2", "..\..\..\cugl\\buildfiles\windows\cugl-scene2\cugl-scene2.vcxproj", "{DE320596-02AB-43D4-A9D4-C7D7C4BF9749}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-scene2", "..\..\..\cugl\buildfiles\windows\cugl-scene2\cugl-scene2.vcxproj", "{DE320596-02AB-43D4-A9D4-C7D7C4BF9749}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-scene3", "..\..\..\cugl\\buildfiles\windows\cugl-scene3\cugl-scene3.vcxproj", "{1BD80952-C4C8-4752-8AF6-799139FA6422}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cugl-scene3", "..\..\..\cugl\buildfiles\windows\cugl-scene3\cugl-scene3.vcxproj", "{1BD80952-C4C8-4752-8AF6-799139FA6422}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "poly2tri", "..\..\..\cugl\\buildfiles\windows\cugl-core\poly2tri\poly2tri.vcxproj", "{88095B91-162E-4F58-9D8A-F3BF3F9B1213}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "poly2tri", "..\..\..\cugl\buildfiles\windows\cugl-core\poly2tri\poly2tri.vcxproj", "{88095B91-162E-4F58-9D8A-F3BF3F9B1213}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "box2d", "..\..\..\cugl\\buildfiles\windows\cugl-physics2\box2d\box2d.vcxproj", "{CF0DEAB9-A4E9-4BFC-B58C-E28DAE7D45DE}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "box2d", "..\..\..\cugl\buildfiles\windows\cugl-physics2\box2d\box2d.vcxproj", "{CF0DEAB9-A4E9-4BFC-B58C-E28DAE7D45DE}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "crypto", "..\..\..\cugl\\buildfiles\windows\cugl-netcode\datachannel\crypto\crypto.vcxproj", "{D98ACEC5-2AB7-4E6F-84A6-8F3F94020BF6}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "crypto", "..\..\..\cugl\buildfiles\windows\cugl-netcode\datachannel\crypto\crypto.vcxproj", "{D98ACEC5-2AB7-4E6F-84A6-8F3F94020BF6}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "juice", "..\..\..\cugl\\buildfiles\windows\cugl-netcode\datachannel\juice\juice.vcxproj", "{A4F96796-B98B-4863-8CBA-B026C8A6B4D8}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "juice", "..\..\..\cugl\buildfiles\windows\cugl-netcode\datachannel\juice\juice.vcxproj", "{A4F96796-B98B-4863-8CBA-B026C8A6B4D8}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "srtp2", "..\..\..\cugl\\buildfiles\windows\cugl-netcode\datachannel\srtp2\srtp2.vcxproj", "{1748028F-F5CC-4159-A0EB-C5D1DF08346E}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "srtp2", "..\..\..\cugl\buildfiles\windows\cugl-netcode\datachannel\srtp2\srtp2.vcxproj", "{1748028F-F5CC-4159-A0EB-C5D1DF08346E}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ssl", "..\..\..\cugl\\buildfiles\windows\cugl-netcode\datachannel\ssl\ssl.vcxproj", "{49A05978-E401-4926-A385-767F594075E3}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ssl", "..\..\..\cugl\buildfiles\windows\cugl-netcode\datachannel\ssl\ssl.vcxproj", "{49A05978-E401-4926-A385-767F594075E3}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "usrsctp", "..\..\..\cugl\\buildfiles\windows\cugl-netcode\datachannel\usrsctp\usrsctp.vcxproj", "{E8A8D857-421E-4A57-A2A5-4EAA9B863C5B}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "usrsctp", "..\..\..\cugl\buildfiles\windows\cugl-netcode\datachannel\usrsctp\usrsctp.vcxproj", "{E8A8D857-421E-4A57-A2A5-4EAA9B863C5B}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "datachannel", "..\..\..\cugl\\buildfiles\windows\cugl-netcode\datachannel\datachannel\datachannel.vcxproj", "{2055C252-BBA1-4BC7-A00A-1787C84EE48F}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "datachannel", "..\..\..\cugl\buildfiles\windows\cugl-netcode\datachannel\datachannel\datachannel.vcxproj", "{2055C252-BBA1-4BC7-A00A-1787C84EE48F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -137,6 +137,14 @@ Global
 		{531302A4-1972-4DD5-A0CD-24EE1D93D2FB}.Release|x64.Build.0 = Release|x64
 		{531302A4-1972-4DD5-A0CD-24EE1D93D2FB}.Release|x86.ActiveCfg = Release|Win32
 		{531302A4-1972-4DD5-A0CD-24EE1D93D2FB}.Release|x86.Build.0 = Release|Win32
+		{2398D013-23E8-4050-9D7D-D519C39DF917}.Debug|x64.ActiveCfg = Debug|x64
+		{2398D013-23E8-4050-9D7D-D519C39DF917}.Debug|x64.Build.0 = Debug|x64
+		{2398D013-23E8-4050-9D7D-D519C39DF917}.Debug|x86.ActiveCfg = Debug|Win32
+		{2398D013-23E8-4050-9D7D-D519C39DF917}.Debug|x86.Build.0 = Debug|Win32
+		{2398D013-23E8-4050-9D7D-D519C39DF917}.Release|x64.ActiveCfg = Release|x64
+		{2398D013-23E8-4050-9D7D-D519C39DF917}.Release|x64.Build.0 = Release|x64
+		{2398D013-23E8-4050-9D7D-D519C39DF917}.Release|x86.ActiveCfg = Release|Win32
+		{2398D013-23E8-4050-9D7D-D519C39DF917}.Release|x86.Build.0 = Release|Win32
 		{F8748A4B-09DA-4738-BA8E-A803B972B2DA}.Debug|x64.ActiveCfg = Debug|x64
 		{F8748A4B-09DA-4738-BA8E-A803B972B2DA}.Debug|x64.Build.0 = Debug|x64
 		{F8748A4B-09DA-4738-BA8E-A803B972B2DA}.Debug|x86.ActiveCfg = Debug|Win32
@@ -193,14 +201,14 @@ Global
 		{0B582C4D-2886-494D-A585-1E90152E337F}.Release|x64.Build.0 = Release|x64
 		{0B582C4D-2886-494D-A585-1E90152E337F}.Release|x86.ActiveCfg = Release|Win32
 		{0B582C4D-2886-494D-A585-1E90152E337F}.Release|x86.Build.0 = Release|Win32
-		{45FEB41C-EA62-4555-B3DF-81089D6B030B}.Debug|x64.ActiveCfg = Debug|x64
-		{45FEB41C-EA62-4555-B3DF-81089D6B030B}.Debug|x64.Build.0 = Debug|x64
-		{45FEB41C-EA62-4555-B3DF-81089D6B030B}.Debug|x86.ActiveCfg = Debug|Win32
-		{45FEB41C-EA62-4555-B3DF-81089D6B030B}.Debug|x86.Build.0 = Debug|Win32
-		{45FEB41C-EA62-4555-B3DF-81089D6B030B}.Release|x64.ActiveCfg = Release|x64
-		{45FEB41C-EA62-4555-B3DF-81089D6B030B}.Release|x64.Build.0 = Release|x64
-		{45FEB41C-EA62-4555-B3DF-81089D6B030B}.Release|x86.ActiveCfg = Release|Win32
-		{45FEB41C-EA62-4555-B3DF-81089D6B030B}.Release|x86.Build.0 = Release|Win32
+		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}.Debug|x64.ActiveCfg = Debug|x64
+		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}.Debug|x64.Build.0 = Debug|x64
+		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}.Debug|x86.ActiveCfg = Debug|Win32
+		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}.Debug|x86.Build.0 = Debug|Win32
+		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}.Release|x64.ActiveCfg = Release|x64
+		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}.Release|x64.Build.0 = Release|x64
+		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}.Release|x86.ActiveCfg = Release|Win32
+		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A}.Release|x86.Build.0 = Release|Win32
 		{DE320596-02AB-43D4-A9D4-C7D7C4BF9749}.Debug|x64.ActiveCfg = Debug|x64
 		{DE320596-02AB-43D4-A9D4-C7D7C4BF9749}.Debug|x64.Build.0 = Debug|x64
 		{DE320596-02AB-43D4-A9D4-C7D7C4BF9749}.Debug|x86.ActiveCfg = Debug|Win32
@@ -286,43 +294,43 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{4A2E03FB-FBB5-4066-8AD4-B3E97372FF2A} = {EEB76177-A964-4E33-818B-213A816C2103}
+		{02EA681E-C7D8-13C7-8484-4AC65E1B71E8} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
 		{F2EFDF2A-49EA-4FFB-B573-036481F0E709} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
 		{EEB76177-A964-4E33-818B-213A816C2103} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
 		{36FA4024-2BC0-4AB8-B9FF-EF7A68BBB0D3} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
+		{84CC51B2-B851-443C-A24E-8C7C7BC7E527} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
 		{3AB9972A-888A-4435-A7B8-E44ACCF59B5A} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
 		{D70418CF-3309-49A9-8FD9-B87AA9930C69} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
 		{12037762-3F2F-4287-BB27-F9E8BE442269} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
+		{B24B67B9-5FC6-437D-A141-AD40E7620ECE} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
 		{B555C4A4-A2E1-452D-BD1E-0C370C435056} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
 		{E8825738-18C0-4454-8785-673B66EACA99} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
-		{02EA681E-C7D8-13C7-8484-4AC65E1B71E8} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
-		{84CC51B2-B851-443C-A24E-8C7C7BC7E527} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
-		{B24B67B9-5FC6-437D-A141-AD40E7620ECE} = {370C058D-7815-4FB0-9E63-AC702B02CC51}
-		{2398D013-23E8-4050-9D7D-D519C39DF917} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
-		{F8748A4B-09DA-4738-BA8E-A803B972B2DA} = {F2EFDF2A-49EA-4FFB-B573-036481F0E709}
-		{4A2E03FB-FBB5-4066-8AD4-B3E97372FF2A} = {EEB76177-A964-4E33-818B-213A816C2103}
-		{88095B91-162E-4F58-9D8A-F3BF3F9B1213} = {EEB76177-A964-4E33-818B-213A816C2103}
-		{1EF11169-0BB7-438F-A0A8-E091DDABA512} = {EEB76177-A964-4E33-818B-213A816C2103}
+		{CC0EDCFB-C5A6-4BB2-A6DD-A43288D677C5} = {D70418CF-3309-49A9-8FD9-B87AA9930C69}
 		{81CE8DAF-EBB2-4761-8E45-B71ABCCA8C68} = {4A2E03FB-FBB5-4066-8AD4-B3E97372FF2A}
 		{AF490661-A652-4D5B-9CEE-75536D8330C4} = {4A2E03FB-FBB5-4066-8AD4-B3E97372FF2A}
 		{2BD5534E-00E2-4BEA-AC96-D9A92EA24696} = {4A2E03FB-FBB5-4066-8AD4-B3E97372FF2A}
 		{DDDBD07D-DC76-4AF6-8D02-3E2DEB6EE255} = {4A2E03FB-FBB5-4066-8AD4-B3E97372FF2A}
 		{531302A4-1972-4DD5-A0CD-24EE1D93D2FB} = {4A2E03FB-FBB5-4066-8AD4-B3E97372FF2A}
+		{2398D013-23E8-4050-9D7D-D519C39DF917} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{F8748A4B-09DA-4738-BA8E-A803B972B2DA} = {F2EFDF2A-49EA-4FFB-B573-036481F0E709}
+		{1EF11169-0BB7-438F-A0A8-E091DDABA512} = {EEB76177-A964-4E33-818B-213A816C2103}
 		{B6B90309-0F84-4720-8C57-B4F07D0148E1} = {36FA4024-2BC0-4AB8-B9FF-EF7A68BBB0D3}
 		{62CBAD5B-D4E7-4B0E-8D42-5065E22E602F} = {84CC51B2-B851-443C-A24E-8C7C7BC7E527}
 		{D760AAB9-E462-4798-B80F-F84A9AE30540} = {3AB9972A-888A-4435-A7B8-E44ACCF59B5A}
-		{CF0DEAB9-A4E9-4BFC-B58C-E28DAE7D45DE} = {3AB9972A-888A-4435-A7B8-E44ACCF59B5A}
-		{CC0EDCFB-C5A6-4BB2-A6DD-A43288D677C5} = {D70418CF-3309-49A9-8FD9-B87AA9930C69}
 		{9C944826-FC11-43A6-A70D-4B5507542E39} = {D70418CF-3309-49A9-8FD9-B87AA9930C69}
+		{0B582C4D-2886-494D-A585-1E90152E337F} = {12037762-3F2F-4287-BB27-F9E8BE442269}
+		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A} = {B24B67B9-5FC6-437D-A141-AD40E7620ECE}
+		{DE320596-02AB-43D4-A9D4-C7D7C4BF9749} = {B555C4A4-A2E1-452D-BD1E-0C370C435056}
+		{1BD80952-C4C8-4752-8AF6-799139FA6422} = {E8825738-18C0-4454-8785-673B66EACA99}
+		{88095B91-162E-4F58-9D8A-F3BF3F9B1213} = {EEB76177-A964-4E33-818B-213A816C2103}
+		{CF0DEAB9-A4E9-4BFC-B58C-E28DAE7D45DE} = {3AB9972A-888A-4435-A7B8-E44ACCF59B5A}
 		{D98ACEC5-2AB7-4E6F-84A6-8F3F94020BF6} = {CC0EDCFB-C5A6-4BB2-A6DD-A43288D677C5}
 		{A4F96796-B98B-4863-8CBA-B026C8A6B4D8} = {CC0EDCFB-C5A6-4BB2-A6DD-A43288D677C5}
 		{1748028F-F5CC-4159-A0EB-C5D1DF08346E} = {CC0EDCFB-C5A6-4BB2-A6DD-A43288D677C5}
 		{49A05978-E401-4926-A385-767F594075E3} = {CC0EDCFB-C5A6-4BB2-A6DD-A43288D677C5}
 		{E8A8D857-421E-4A57-A2A5-4EAA9B863C5B} = {CC0EDCFB-C5A6-4BB2-A6DD-A43288D677C5}
 		{2055C252-BBA1-4BC7-A00A-1787C84EE48F} = {CC0EDCFB-C5A6-4BB2-A6DD-A43288D677C5}
-		{0B582C4D-2886-494D-A585-1E90152E337F} = {12037762-3F2F-4287-BB27-F9E8BE442269}
-		{40C7B72D-0C66-406F-89B1-FB54D9D8DE4A} = {B24B67B9-5FC6-437D-A141-AD40E7620ECE}
-		{DE320596-02AB-43D4-A9D4-C7D7C4BF9749} = {B555C4A4-A2E1-452D-BD1E-0C370C435056}
-		{1BD80952-C4C8-4752-8AF6-799139FA6422} = {E8825738-18C0-4454-8785-673B66EACA99}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {B8FE4B13-E5F8-40D1-A2FA-4D5FD6FAA2B2}
