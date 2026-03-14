@@ -30,6 +30,8 @@ bool PlayerShip::init(Size screenSize, Vec2 pos, float PHYSICS_SCALE) {
     if (_body != nullptr) {
         _body->setLinearDamping(1.0f);
         _body->setAngularDamping(2.0f);
+        _body->setRestitution(0);
+        _body->setFriction(0.1f);
         _body->setName("player ship");
     }
 

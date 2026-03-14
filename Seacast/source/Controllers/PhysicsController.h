@@ -19,6 +19,7 @@ private:
     const float PHYSICS_SCALE;
 
     shared_ptr<cugl::physics2::ObstacleWorld> _world;
+    vector<shared_ptr<physics2::BoxObstacle>> walls;
 
 public:
 
@@ -26,11 +27,15 @@ public:
     
     bool init(const Size& display);
 
+    void createWorldBounds(const Rect& bounds);
+
     cugl::Rect getWorldSize() const;
     
     void addObstacle(shared_ptr<cugl::physics2::PolygonObstacle> obs);
 
     void handleCollision(b2Contact* contact);
+
+    bool testForCollision(b2Fixture* a, b2Fixture* b);
 
     void update(float dt);
 };
