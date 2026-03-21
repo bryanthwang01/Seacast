@@ -138,6 +138,10 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
     }
 }
 
+void GameplayController::setRootNode(const std::shared_ptr<scene2::SceneNode>& node) {
+
+}
+
 void GameplayController::postUpdate(float dt)
 {
     _playerShip->update(dt);
@@ -167,16 +171,16 @@ void GameplayController::reset()
     
     
     Rect bounds = _physicsController->getWorldSize();
-        Vec2 pos = Vec2(bounds.getMidX(), bounds.getMidY());
+    Vec2 pos = Vec2(bounds.getMidX(), bounds.getMidY());
     _playerShip = std::make_shared<PlayerShip>();
-    _playerShip->init(_screenSize, pos, PHYSICS_SCALE, _shipTexture);
+    _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
     
-    _physicsController->addObstacle(_playerShip->getBody());
+    _physicsController->addObstacle(_playerShip);
 
     _inputController = std::make_shared<InputController>();
     _inputController->init(_screenSize);
     
     _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);                                        // TODO: Change to numWizardsStart
+    _deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);      // TODO: Change to numWizardsStart
     _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 2.5)); // TODO: Change to json
 }

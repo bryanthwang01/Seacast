@@ -2,11 +2,11 @@
 
 using namespace cugl;
 
-Projectile::Projectile() : PolygonObstacle(), _node(nullptr){}
+Projectile::Projectile() : physics2::PolygonObstacle(), _node(nullptr){}
 
 bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
     PHYSICS_SCALE = physics_scale;
-    _type = type;
+    _type = Type::CANNONBALL;
     _texture = texture;
     _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
     _node->setAnchor(Vec2::ANCHOR_CENTER);

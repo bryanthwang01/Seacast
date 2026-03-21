@@ -32,6 +32,8 @@ public:
      */
     void draw(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
+    void setRootNode(const std::shared_ptr<scene2::SceneNode>& node);
+
     void setDeck(bool isOpen) { _deckIsOpen = isOpen; }
 
     void postUpdate(float dt);
