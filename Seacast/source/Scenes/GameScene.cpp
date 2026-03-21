@@ -21,10 +21,11 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets)
 
     _deckIsOpen = false;
 
-    // Initialize gameplay controller
-
-    // Use deterministic update loop if desired by the engine setup
-    // setDeterministic(true);
+    // Initialize scene nodes
+    _world = scene2::SceneNode::alloc();
+    _hud = scene2::SceneNode::alloc();
+    addChild(_world);
+    addChild(_hud);
 
     // Initialize gameplay controller
     _gameplayController = GameplayController();
@@ -123,16 +124,21 @@ void GameScene::postUpdate(float remain)
     // Reserved for interpolation / visual sync later if needed
 }
 
-void GameScene::render()
-{
-    //  TODO: DO NOT DO THIS IN YOUR FINAL GAME
-    _batch->setPerspective(getCamera()->getCombined());
-    _batch->begin();
+//void GameScene::render()
+//{
+//    //  TODO: DO NOT DO THIS IN YOUR FINAL GAME
+//    _batch->setPerspective(getCamera()->getCombined());
+//    _batch->begin();
+//
+//    _gameplayController.draw(_batch);
+//
+//    _batch->end();
+//    Scene2::render();
+//}
 
-    _gameplayController.draw(_batch);
-
-    _batch->end();
-    Scene2::render();
+void GameScene::render() {
+    _world->render(_batch);
+    _hud->render(_batch);
 }
 
 void GameScene::buildGeometry()

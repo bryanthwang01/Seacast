@@ -32,7 +32,9 @@ public:
      */
     void draw(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
-    void setRootNode(const std::shared_ptr<scene2::SceneNode>& node);
+    void setWorldNode(const std::shared_ptr<scene2::SceneNode>& node);
+
+    void setHUDNode(const std::shared_ptr<scene2::SceneNode>& node);
 
     void setDeck(bool isOpen) { _deckIsOpen = isOpen; }
 
@@ -43,6 +45,17 @@ public:
     void reset();
 
 private:
+
+    // These nodes are also held in GameScene
+    std::shared_ptr<scene2::SceneNode> _world;
+    std::shared_ptr<scene2::SceneNode> _hud;
+
+    // These nodes only exist here and are used for world layering (which objects are drawn on top of others)
+    std::shared_ptr<scene2::SceneNode> _backgroundLayer; // Ocean
+    std::shared_ptr<scene2::SceneNode> _inWaterLayer; // Obstacles, ships, anything sitting in water
+    std::shared_ptr<scene2::SceneNode> _aboveWaterLayer; // Projectiles
+    std::shared_ptr<scene2::SceneNode> _topLayer; // Wind effects
+
     Size _screenSize;
 
     /**

@@ -129,17 +129,24 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
             _playerShip->draw(batch, _screenSize);
         }
 
-        // TODO: Draw enemies
-        // TODO: Draw obstacles
-        // TODO: Draw projectiles
-        // TODO: Draw fields
-
         drawJoystick(batch);
     }
 }
 
-void GameplayController::setRootNode(const std::shared_ptr<scene2::SceneNode>& node) {
+void GameplayController::setWorldNode(const std::shared_ptr<cugl::scene2::SceneNode>& node) {
+    _world = node;
+    _backgroundLayer = cugl::scene2::SceneNode::alloc();
+    _world->addChild(_backgroundLayer);
+    _inWaterLayer = cugl::scene2::SceneNode::alloc();
+    _world->addChild(_inWaterLayer);
+    _aboveWaterLayer = cugl::scene2::SceneNode::alloc();
+    _world->addChild(_aboveWaterLayer);
+    _topLayer = cugl::scene2::SceneNode::alloc();
+    _world->addChild(_topLayer);
+}
 
+void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNode>& node) {
+    _hud = node;
 }
 
 void GameplayController::postUpdate(float dt)

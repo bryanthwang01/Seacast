@@ -10,6 +10,11 @@
  */
 class GameScene : public cugl::scene2::Scene2 {
 protected:
+
+    /** The world node (for visualizing game entities) and HUD node (for UI/buttons) */
+    std::shared_ptr<cugl::scene2::SceneNode> _world;
+    std::shared_ptr<cugl::scene2::SceneNode> _hud;
+
     /** The asset manager for this game mode. */
     std::shared_ptr<cugl::AssetManager> _assets;
     
@@ -17,11 +22,11 @@ protected:
     GameplayController _gameplayController;
     
     /** The deck button */
-        std::shared_ptr<cugl::scene2::Button> _deckButton;
+    std::shared_ptr<cugl::scene2::Button> _deckButton;
     /** The ocean button */
-        std::shared_ptr<cugl::scene2::Button> _oceanButton;
+    std::shared_ptr<cugl::scene2::Button> _oceanButton;
     /** The pause button */
-        std::shared_ptr<cugl::scene2::Button> _pauseButton;
+    std::shared_ptr<cugl::scene2::Button> _pauseButton;
     
     /** The state of the deck*/
     bool _deckIsOpen;
