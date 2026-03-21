@@ -36,7 +36,9 @@ _touchDown1(false),
 _touchDown2(false),
 _touchKey(0),
 _touchID1(-1),
-_touchID2(-1)
+_touchID2(-1),
+_leftStickFinger(-1),
+_rightStickFinger(-1)
 {
 }
 
@@ -54,8 +56,10 @@ _touchID2(-1)
  *
  * @return true if the initialization was successful
  */
-bool InputController::init(Size screenSize) {
+bool InputController::init(Size screenSize, float joystickRadius) {
     _screenSize = screenSize;
+    _joystickRadius = joystickRadius;
+    
 #ifdef CU_TOUCH_SCREEN
     Touchscreen* touch = Input::get<Touchscreen>();
     _touchKey = touch->acquireKey();
@@ -171,8 +175,12 @@ void InputController::update() {
     // Simple tap / swipe detection based on mouse press and release
     if (didPress(1)) {
         _tapPos = _currPos;
-        
     } else if (didRelease(1)) {
+//        if (_leftStickFinger == _touchID1){
+            _leftStickFinger = -1;
+//        } else if (_rightStickFinger == _touchID1){
+            _rightStickFinger = -1;
+//        }
         Vec2 diff = _currPos - _tapPos;
         const float SWIPE_THRESHOLD = 10.0f;
         if (diff.length() < SWIPE_THRESHOLD) {
@@ -182,30 +190,38 @@ void InputController::update() {
             _swipeDelta = diff;
         }
     }
-
+        
     // Basic joystick vectors derived from drag direction
     _leftStick = Vec2::ZERO;
     _rightStick = Vec2::ZERO;
-
-    // For now, interpret drag in left half as left stick and right half as right stick
     
-//        CULog("size : %f %f", size.width, size.height);
-//        CULog("tap : %f %f", _tapPos.x, _tapPos.y);
-//        CULog("down : %d", isDown(1));
+    // Interpret drag in bottom left third as left stick and bottom right third as right stick
     if (isDown(1)) {
         Vec2 center = _tapPos;
         Vec2 dir = _currPos - center;
-//        dir.y = size.height - (dir.y*2);
+        dir.y = -dir.y;
         
         if (dir.lengthSquared() > 0) {
             dir.normalize();
         }
-        dir.y = -dir.y;
         
-        if (_tapPos.x <= _screenSize.width*0.3f && _tapPos.y >= _screenSize.height * 0.5f) {
-            _leftStick = dir;
-        } else {
-            _rightStick = dir;
+        
+        if (_tapPos.y >= _screenSize.height/2) {
+            if (_tapPos.x <= _screenSize.width/3 && _tapPos.x >= _joystickRadius){
+                #ifdef CU_TOUCH_SCREEN
+                _leftStickFinger = _touchID1;
+                #else
+                _leftStickFinger = 0;
+                #endif
+                _leftStick = dir;
+            }else if (_tapPos.x >= _screenSize.width*2/3 && _tapPos.x <= _screenSize.width && _tapPos.x <= _screenSize.width - _joystickRadius){
+                #ifdef CU_TOUCH_SCREEN
+                _rightStickFinger = _touchID1;
+                #else
+                _rightStickFinger = 0;
+                #endif
+                _rightStick = dir;
+            }
         }
     }
 }

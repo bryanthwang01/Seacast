@@ -42,6 +42,8 @@ public:
 
 private:
     Size _screenSize;
+    float _joystickOuterSize;
+    float _joystickInnerSize;
 
     /**
      * Draws the left-half-screen joystick.

@@ -22,6 +22,8 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
 void GameplayController::init(Size screenSize)
 {
     _screenSize = screenSize;
+    _joystickOuterSize = _screenSize.height * 0.3;
+    _joystickInnerSize = _joystickOuterSize / 3;
     
     reset();
 }
@@ -60,27 +62,21 @@ void GameplayController::update(float dt)
 
 void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)
 {
-    if (!_inputController->isDown(1))
-    {
+    if (_inputController->getLeftStickFinger() == -1 && _inputController->getRightStickFinger() == -1){
         return;
     }
 
     Vec2 base = _inputController->getTapPos();
+    
     Vec2 curr = _inputController->getPosition(1);
 
+    //TODO: Remove after fixing input controller
     base.y = _screenSize.height - base.y;
     curr.y = _screenSize.height - curr.y;
-    if (base.x > _screenSize.width * 0.3f || base.y > _screenSize.height * 0.5f)
-    {
-        return;
-    }
-
-    float outerSize = _screenSize.height * 0.3;
-    float innerSize = outerSize / 2;
 
     Vec2 offset = curr - base;
 
-    float maxRadius = innerSize;
+    float maxRadius = _joystickInnerSize;
     if (offset.length() > maxRadius)
     {
         offset.normalize();
@@ -94,19 +90,19 @@ void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatc
     if (_joystickOutside)
     {
         batch->draw(_joystickOutside,
-                    Rect(base.x - outerSize / 2.0f,
-                         base.y - outerSize / 2.0f,
-                         outerSize,
-                         outerSize));
+                    Rect(base.x - _joystickOuterSize / 2.0f,
+                         base.y - _joystickOuterSize / 2.0f,
+                         _joystickOuterSize,
+                         _joystickOuterSize));
     }
 
     if (_joystickInside)
     {
         batch->draw(_joystickInside,
-                    Rect(knob.x - innerSize / 2.0f,
-                         knob.y - innerSize / 2.0f,
-                         innerSize,
-                         innerSize));
+                    Rect(knob.x - _joystickInnerSize / 2.0f,
+                         knob.y - _joystickInnerSize / 2.0f,
+                         _joystickInnerSize,
+                         _joystickInnerSize));
     }
 }
 
@@ -174,7 +170,7 @@ void GameplayController::reset()
     _physicsController->addObstacle(_playerShip->getBody());
 
     _inputController = std::make_shared<InputController>();
-    _inputController->init(_screenSize);
+    _inputController->init(_screenSize, _joystickOuterSize/2);
     
     _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
     _deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);                                        // TODO: Change to numWizardsStart
