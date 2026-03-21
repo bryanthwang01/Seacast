@@ -2,60 +2,90 @@
 
 using namespace cugl;
 
-Projectile::Projectile() : _node(nullptr), _body(nullptr) {}
+Projectile::Projectile() : PolygonObstacle(), _node(nullptr){}
 
-bool Projectile::init(const std::shared_ptr<scene2::SceneNode>& node,
-                      const std::shared_ptr<physics2::PolygonObstacle>& body) {
-    _node = node;
-    _body = body;
+bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
+    PHYSICS_SCALE = physics_scale;
+    _type = type;
+    _texture = texture;
+    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
 
-    if (_body != nullptr) {
-        _body->setLinearDamping(0.0f);
-        _body->setAngularDamping(0.0f);
+    // Define a simple circle for the cannonball physics
+    PolyFactory factory;
+    float rad = screenSize.height * 0.05f / (2 * PHYSICS_SCALE);
+    Poly2 circlePoly = factory.makeCircle(0, 0, rad);
+
+    // Scale node to match physics units
+    float rad_pix = rad * PHYSICS_SCALE;
+    float scale = (rad_pix * 2.0f) / texture->getSize().width;
+    _node->setScale(scale);
+
+    // Initialize physics parameters
+    if (physics2::PolygonObstacle::init(circlePoly)) {
+        setBodyType(b2_dynamicBody);
+        setDensity(10.0f);
+        setLinearDamping(1.0f);
+        setAngularDamping(2.0f);
+        setRestitution(0);
+        setFriction(0.1f);
+
+        // Set unique bit value for projectile (see physics controller for key)
+        b2Filter filter;
+        filter.categoryBits = 0x0002;
+        setFilterData(filter);
     }
 
-    return _node != nullptr && _body != nullptr;
+    return _node != nullptr;
 }
 
-std::shared_ptr<scene2::SceneNode> Projectile::getNode() const {
+std::shared_ptr<scene2::SpriteNode> Projectile::getNode() const {
     return _node;
 }
 
-std::shared_ptr<physics2::PolygonObstacle> Projectile::getBody() const {
-    return _body;
+Projectile::Type Projectile::getType() const {
+    return _type;
 }
 
-Vec2 Projectile::getPosition() const {
-    if (_body != nullptr) {
-        return _body->getPosition();
-    }
-    return Vec2::ZERO;
+void Projectile::spawn(const Vec2& pos, const Vec2& velocity, int lifetime = -1, float angle = M_PI_2) {
+    setPosition(pos);
+    setLinearVelocity(velocity);
+    setAngle(angle);
+    _lifetime = lifetime;
+    _isDestroyed = false;
 }
 
-void Projectile::setPosition(const Vec2& pos) {
-    if (_body != nullptr) {
-        _body->setPosition(pos);
-    }
-    if (_node != nullptr) {
-        _node->setPosition(pos);
-    }
-}
-
-Vec2 Projectile::getVelocity() const {
-    if (_body != nullptr) {
-        return _body->getLinearVelocity();
-    }
-    return Vec2::ZERO;
-}
-
-void Projectile::setVelocity(const Vec2& vel) {
-    if (_body != nullptr) {
-        _body->setLinearVelocity(vel);
-    }
+void Projectile::applyForce(Vec2 direction, float amplitude) {
+    if (_body == nullptr) return;
+    direction.normalize().scale(amplitude);
+    b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
+    getBody()->ApplyForceToCenter(forceVec, true);
 }
 
 void Projectile::update(float dt) {
     if (_body != nullptr && _node != nullptr) {
-        _node->setPosition(_body->getPosition());
+        _node->setPosition(getPosition() * PHYSICS_SCALE);
+        _node->setAngle(getAngle());
     }
+    if (_lifetime > 0) _lifetime--;
+    if (_lifetime == 0) _isDestroyed = true;
+}
+
+void Projectile::draw(const std::shared_ptr<graphics::SpriteBatch>& batch, Size screenSize) {
+
+    float w = screenSize.height * 0.2f / 2;
+    float h = w / 2;
+    Rect r = Rect(0, 0, w, h);
+
+    Affine2 trans = Affine2();
+    trans.scale(w / _texture->getSize().width);
+    trans.rotate(getAngle());
+    trans.translate((getPosition() * PHYSICS_SCALE) + Vec2(5, -5));
+
+    Vec2 origin = Vec2(w / 2, h / 2);
+    batch->draw(_texture, Color4(0, 0, 0, 100), origin, trans);
+
+    trans.translate(Vec2(-5, 5));
+    batch->setColor(Color4::WHITE);
+    batch->draw(_texture, origin, trans);
 }

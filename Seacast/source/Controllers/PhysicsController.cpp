@@ -9,7 +9,7 @@ bool PhysicsController::init(const Size& display) {
 
 	_world->activateCollisionCallbacks(true);
 	_world->activateFilterCallbacks(true);
-	_world->onBeginContact = [this](b2Contact* contact) { this->handleCollision(contact); };
+	_world->onBeginContact = [this](b2Contact* contact) { this->detectCollision(contact); };
 	_world->shouldCollide = [this](b2Fixture* a, b2Fixture* b) { return this->testForCollision(a, b); };
 
 	return true;
@@ -31,7 +31,9 @@ void PhysicsController::createWorldBounds(const Rect& bounds) {
 	for (auto& wall : walls) {
 		wall->setBodyType(b2_staticBody);
 		_world->addObstacle(wall);
-		wall->setName("wall"); 
+		b2Filter filter;
+		filter.categoryBits = PhysicsController::CollisionCategory::WALL;
+		wall->setFilterData(filter); 
 	}
 }
 
@@ -47,28 +49,29 @@ bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 	return true;
 }
 
-void PhysicsController::handleCollision(b2Contact* contact) {
-	CULog("OW");
+void PhysicsController::detectCollision(b2Contact* contact) {
 	physics2::Obstacle* obs1 = reinterpret_cast<physics2::Obstacle*>(
 		contact->GetFixtureA()->GetBody()->GetUserData().pointer);
 	physics2::Obstacle* obs2 = reinterpret_cast<physics2::Obstacle*>(
 		contact->GetFixtureB()->GetBody()->GetUserData().pointer);
 
 	if (obs1 == nullptr || obs2 == nullptr) return;
-	if (obs1->getName() > obs2->getName()) std::swap(obs1, obs2); 
+	uint16 cat1 = obs1->getFilterData().categoryBits;
+	uint16 cat2 = obs2->getFilterData().categoryBits;
 	// Remove redundancies in comparisons
-	// obs1 should now always be whichever name is first alphabetically
-	
+	if (cat1 > cat2) std::swap(obs1, obs2); 
+	// obs1 should now always be whichever category is first (lower int)
 
-	//if (obs2->getName() == "wall") {
-	//	// NOTE: this is bad code and assumes that no entities will be named lower alphabetically than "wall"
-	//	// This should be changed in the future
-
-	//	obs1->
-	//}
-
+	// See .h file for descriptions of each of these methods
+	if (cat1 == 0x0002) reports.push_back(projectileCollision(reinterpret_cast<Projectile*>(obs1), obs2));
+	if (cat1 == 0x0004) reports.push_back(fieldCollision(reinterpret_cast<Field*>(obs1), obs2));
+	if (cat1 == 0x0008) reports.push_back(enemyCollision(reinterpret_cast<Enemy*>(obs1), obs2));
+	if (cat1 == 0x0010) reports.push_back(obstacleCollision(reinterpret_cast<Obstacle*>(obs1), obs2));
 }
 
-void PhysicsController::update(float dt) {
+vector<PhysicsController::CollisionReport> PhysicsController::update(float dt) {
 	_world->update(dt);
+	auto output = reports;
+	reports.clear();
+	return output;
 }

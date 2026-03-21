@@ -14,14 +14,33 @@
 using namespace std;
 
 class PhysicsController {
+public:
+
+    enum CollisionCategory {
+        PLAYER_SHIP = 0x0001,
+        PROJECTILE = 0x0002,
+        FIELD = 0x0004,
+        ENEMY = 0x0008,
+        OBSTACLE = 0x0010,
+        WALL = 0x0011
+    };
+
+    struct CollisionReport {
+        vector<Obstacle*> toBeDestroyed;
+        vector<Obstacle*> toBeAdded;
+    };
+
 private:
 
     const float PHYSICS_SCALE;
 
-    shared_ptr<cugl::physics2::ObstacleWorld> _world;
+    shared_ptr<physics2::ObstacleWorld> _world;
     vector<shared_ptr<physics2::BoxObstacle>> walls;
 
+    vector<CollisionReport> reports;
+
 public:
+
 
     PhysicsController(float scale=50) : PHYSICS_SCALE(scale) {};
     
@@ -29,15 +48,28 @@ public:
 
     void createWorldBounds(const Rect& bounds);
 
-    cugl::Rect getWorldSize() const;
+    Rect getWorldSize() const;
     
-    void addObstacle(shared_ptr<cugl::physics2::PolygonObstacle> obs);
+    void addObstacle(shared_ptr<physics2::PolygonObstacle> obs);
 
-    void handleCollision(b2Contact* contact);
+    // Analyzes object types and then delegates collision resolution to another method
+    void detectCollision(b2Contact* contact);
 
+    // Run first if either object is a projectile
+    CollisionReport projectileCollision(Projectile* proj, physics2::Obstacle* other);
+
+    // Run if either object is a field (no projectiles)
+    CollisionReport fieldCollision(Field* field, physics2::Obstacle* other);
+
+    // Run if either object is an enemy (no projectiles or fields)
+    CollisionReport enemyCollision(Enemy* enemy, physics2::Obstacle* other);
+
+    // Run if either object is an obstacle (no projectiles, fields, or enemies)
+    CollisionReport obstacleCollision(Obstacle* obs, physics2::Obstacle* other);
+    
     bool testForCollision(b2Fixture* a, b2Fixture* b);
 
-    void update(float dt);
+    vector<CollisionReport> update(float dt);
 };
 
 #endif

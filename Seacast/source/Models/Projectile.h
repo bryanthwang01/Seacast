@@ -3,27 +3,41 @@
 
 #include <cugl/cugl.h>
 
-class Projectile {
+using namespace cugl;
+
+class Projectile : public physics2::PolygonObstacle {
+public:
+    enum Type {
+        CANNONBALL
+    };
+
 private:
-    std::shared_ptr<cugl::scene2::SceneNode> _node;
-    std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
+    float PHYSICS_SCALE;
+    std::shared_ptr<scene2::SpriteNode> _node;
+    std::shared_ptr<graphics::Texture> _texture;
+    Type _type;
+    int _lifetime; // -1 means lives forever
+    bool _isDestroyed;
 
 public:
     Projectile();
 
-    bool init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
-              const std::shared_ptr<cugl::physics2::PolygonObstacle>& body);
+    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
 
-    std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
-    std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
+    std::shared_ptr<cugl::scene2::SpriteNode> getNode() const;
 
-    cugl::Vec2 getPosition() const;
-    void setPosition(const cugl::Vec2& pos);
+    Type getType() const;
 
-    cugl::Vec2 getVelocity() const;
-    void setVelocity(const cugl::Vec2& vel);
+    bool isDestroyed() const { return _isDestroyed; }
+
+    void spawn(const Vec2& pos, const Vec2& velocity, int lifetime = -1, float angle = M_PI_2);
+
+    void applyForce(Vec2 direction, float amplitude);
 
     void update(float dt);
+
+    //temp
+    void draw(const std::shared_ptr<graphics::SpriteBatch>& batch, Size screenSize);
 };
 
 #endif

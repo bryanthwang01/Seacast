@@ -5,29 +5,31 @@
 
 using namespace cugl;
 
-class PlayerShip {
+class PlayerShip : public physics2::PolygonObstacle {
 private:
-    std::shared_ptr<cugl::scene2::SceneNode> _node;
-    std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
-    std::shared_ptr<cugl::graphics::Texture> _texture;
+    float PHYSICS_SCALE;
+    std::shared_ptr<scene2::SpriteNode> _node;
+    //std::shared_ptr<physics2::PolygonObstacle> _body;
+    std::shared_ptr<graphics::Texture> _texture;
 
 public:
     PlayerShip();
 
-    bool init(Size _screenSize, Vec2 pos, float PHYSICS_SCALE, std::shared_ptr<cugl::graphics::Texture> texture);
+    bool init(Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
 
-    std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
-    std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
+    //std::shared_ptr<scene2::SceneNode> getNode() const;
+    std::shared_ptr<scene2::SpriteNode> getNode() const;
+    //std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
 
-    void spawn(const cugl::Vec2& pos, const cugl::Vec2& velocity, float angle = M_PI_2);
+    void spawn(const Vec2& pos, const Vec2& velocity, float angle = M_PI_2);
 
     void applyForwardForce(float force);
 
-    void applyRotationalForce(cugl::Vec2 direction, float force);
+    void applyRotationalForce(Vec2 direction, float force);
 
-    cugl::Vec2 getPosition() const;
-    cugl::Vec2 getVelocity() const;
-    float getAngle() const;
+    //cugl::Vec2 getPosition() const;
+    //cugl::Vec2 getVelocity() const;
+    //float getAngle() const;
 
     void update(float dt);
     
