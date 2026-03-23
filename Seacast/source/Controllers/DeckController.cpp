@@ -173,14 +173,14 @@ vector<int> DeckController::getSpellNums(){
         if (w->getPosition().x > 0 && w->getPosition().x < _bounds.width){
             if (w->getPosition().y > _screenSize.height - _bounds.height && w->getPosition().y < _screenSize.height){ //speed (top left)
                 nums[0]++;
-            }else if (0 > _screenSize.height - _bounds.height && w->getPosition().y < _bounds.height){ // wind (top right)
-                nums[1]++;
+            }else if (w->getPosition().y >= 0 && w->getPosition().y < _bounds.height){ // time (bottom left)
+                nums[3]++;
             }
         }else if (w->getPosition().x > _screenSize.width - _bounds.width && w->getPosition().x < _screenSize.width){
-            if (w->getPosition().y > _screenSize.height - _bounds.height && w->getPosition().y < _screenSize.height){ //ice (bottom right)
+            if (w->getPosition().y > _screenSize.height - _bounds.height && w->getPosition().y < _screenSize.height){ // wind (top right)
+                nums[1]++;
+            }else if (w->getPosition().y >= 0 && w->getPosition().y < _bounds.height){ // ice (bottom right)
                 nums[2]++;
-            }else if (0 > _screenSize.height - _bounds.height && w->getPosition().y < _bounds.height){ // time (bottom left)
-                nums[3]++;
             }
         }
     }

@@ -45,6 +45,13 @@ void PhysicsController::addObstacle(shared_ptr<physics2::PolygonObstacle> obs) {
 	_world->addObstacle(obs);
 }
 
+void PhysicsController::removeObstacle(shared_ptr<physics2::PolygonObstacle> obs) {
+	if (_world == nullptr || obs == nullptr) {
+		return;
+	}
+	_world->removeObstacle(std::static_pointer_cast<physics2::Obstacle>(obs));
+}
+
 bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 	return true;
 }

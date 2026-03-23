@@ -10,7 +10,16 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     PHYSICS_SCALE = physics_scale;
     _type = type;
     _texture = texture;
+    if (texture == nullptr) {
+        CULog("Field::init failed: texture is null");
+        return false;
+    }
+
     _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    if (_node == nullptr) {
+        CULog("Field::init failed: node alloc failed");
+        return false;
+    }
     _node->setAnchor(Vec2::ANCHOR_CENTER);
 
     // Define a simple rectangle for the field physics
@@ -21,28 +30,40 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
 
     // Scale node to match physics units
     float w_pix = w * PHYSICS_SCALE;
-    float scale = (w_pix * 2.0f) / texture->getSize().width;
+    float texW = static_cast<float>(texture->getSize().width);
+    if (texW <= 0.0f) {
+        CULog("Field::init failed: texture width invalid (%f)", texW);
+        return false;
+    }
+    float scale = (w_pix * 2.0f) / texW;
     _node->setScale(scale);
 
-    if (physics2::PolygonObstacle::init(rectPoly)) {
-        switch (_type) {
-        default:
-            _type = Type::WIND;
-            setBodyType(b2_dynamicBody);
-            setDensity(10.0f);
-            setLinearDamping(0.0f);
-            setFixedRotation(true);
-            setRestitution(0);
-            setFriction(0.0f);
-
-            // Set unique bit value for projectile (see physics controller for key)
-            b2Filter filter;
-            filter.categoryBits = 0x0004;
-            setFilterData(filter);
-        }
+    bool ok = physics2::PolygonObstacle::init(rectPoly);
+    if (!ok) {
+        CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
+        return false;
     }
 
-    return _body != nullptr;
+    switch (_type) {
+    default:
+        // Currently only WIND behavior exists; WAVE maps to WIND.
+        _type = Type::WIND;
+        setBodyType(b2_dynamicBody);
+        setDensity(10.0f);
+        setLinearDamping(0.0f);
+        setFixedRotation(true);
+        setRestitution(0);
+        setFriction(0.0f);
+
+        // Set unique bit value for field (see physics controller for key)
+        b2Filter filter;
+        filter.categoryBits = 0x0004;
+        setFilterData(filter);
+        break;
+    }
+
+    _isDestroyed = false;
+    return true;
 }
 
 std::shared_ptr<cugl::scene2::SpriteNode> Field::getNode() const {

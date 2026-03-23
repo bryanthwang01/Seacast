@@ -40,22 +40,97 @@ void GameplayController::update(float dt)
     /* Update the PlayerShip */
     // Apply a force directly proportional to number of wizards on speed spell
     // TODO: change scale
-    float num = _deckController->getSpellNums()[0] * 20;
+    std::vector<int> spells = _deckController->getSpellNums();
+    float num = static_cast<float>(spells[0]) * 20.0f;
+    int numWind = spells[1];
 
     _playerShip->applyForwardForce(num);
 
-    
     if (!_deckIsOpen)
     {
         // Apply a rotational force based on joystick direction
         Vec2 dir = _inputController->getLeftStick().getNormalization();
-//        CULog("dir : %f %f", dir.x, dir.y);
+        // CULog("dir : %f %f", dir.x, dir.y);
         _playerShip->applyRotationalForce(dir, num);
+
+        /* Wind spell: swipe on ocean spawns a moving wind field
+         *
+         * Important: joystick drags also end with a release, which can look like
+         * a swipe. Ignore swipes that start inside the left-joystick region.
+         */
+        if (numWind > 0 && _inputController->didSwipe())
+        {
+            Vec2 swipe = _inputController->getSwipeDelta();
+            Vec2 tap = _inputController->getTapPos();
+            // Mirror the joystick classification logic inside InputController::update()
+            if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
+            {
+                // Treat this as joystick drag end, not an ocean swipe.
+                CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",
+                      tap.x, tap.y, swipe.x, swipe.y);
+                // Don't spawn a wind field on joystick release.
+            }
+            else
+            {
+                CULog("Wind swipe detected: numWind=%d swipe=(%f,%f) swipeLen2=%f",
+                      numWind, swipe.x, swipe.y, swipe.lengthSquared());
+                if (swipe.lengthSquared() > 1.0f)
+                {
+                    swipe.normalize();
+                    // Convert screen Y-down swipe to physics Y-up direction
+                    swipe.y = -swipe.y;
+
+                    auto field = std::make_shared<Field>();
+                    if (field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture))
+                    {
+                        Vec2 origin = _playerShip->getPosition();
+                        float speed = 15.0f + 8.0f * static_cast<float>(numWind - 1);
+                        float lifetime = 90.0f;
+                        float magnitude = static_cast<float>(numWind);
+
+                        Vec2 pos = origin + swipe * 1.5f;
+                        Vec2 vel = swipe * speed;
+                        field->spawn(pos, vel, magnitude, lifetime);
+
+                        _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
+                        _fields.push_back(field);
+
+                        if (_topLayer && field->getNode())
+                        {
+                            _topLayer->addChild(field->getNode());
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // Physics world now automatically handles all object updates and collisions,
     // given forces applied above
     _physicsController->update(dt);
+
+    /* Update wind fields & remove when expired */
+    for (auto it = _fields.begin(); it != _fields.end();)
+    {
+        auto& field = *it;
+        field->update(dt);
+        if (field->isDestroyed())
+        {
+            if (_physicsController)
+            {
+                _physicsController->removeObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
+            }
+            if (field->getNode())
+            {
+                field->getNode()->removeFromParent();
+            }
+            it = _fields.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
 }
 
 void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)
@@ -205,6 +280,8 @@ void GameplayController::reset()
     {
         _topLayer->removeAllChildren();
     }
+
+    _fields.clear();
     
     
     // Create the models and controllers

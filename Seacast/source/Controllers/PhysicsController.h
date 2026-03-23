@@ -52,6 +52,9 @@ public:
     
     void addObstacle(shared_ptr<physics2::PolygonObstacle> obs);
 
+    // Immediately removes an obstacle from the physics world.
+    void removeObstacle(shared_ptr<physics2::PolygonObstacle> obs);
+
     // Analyzes object types and then delegates collision resolution to another method
     void detectCollision(b2Contact* contact);
 
