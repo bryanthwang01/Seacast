@@ -20,6 +20,12 @@
         },
         "deck": {
             "file": "textures/deck.png"
+        },
+        "projectile": {
+            "file": "textures/projectile.png"
+        },
+        "obstacle": {
+            "file": "textures/obstacle.png"
         }
     },
     "widgets": {

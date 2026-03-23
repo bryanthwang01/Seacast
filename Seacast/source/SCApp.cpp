@@ -89,6 +89,9 @@ void SeacastApp::onStartup() {
     _assets->attach<scene2::SceneNode>(Scene2Loader::alloc()->getHook());
     _assets->loadDirectory("json/loading.json");
 
+    // Level loading
+    _level = JsonReader::alloc("json/level.json")->readJson();
+
     // Create a "loading" screen
     _scene = State::LOADING;
     _loaded = false;
@@ -171,7 +174,7 @@ void SeacastApp::update(float dt) {
         _loading.update(dt);
     } else if (!_loaded) {
         _loading.dispose(); // Disables the input listeners in this mode
-        _game.init(_assets);
+        _game.init(_assets, _level);
         _game.setSpriteBatch(_batch);
         _loaded = true;
         

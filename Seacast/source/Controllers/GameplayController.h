@@ -20,6 +20,8 @@ public:
     GameplayController();
 
     void loadAssets(const std::shared_ptr<cugl::AssetManager> &assets);
+    
+    void loadLevel(const std::shared_ptr<cugl::JsonValue> &level);
 
     void init(cugl::Size screenSize);
 
@@ -78,8 +80,10 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckTexture;
+    std::shared_ptr<cugl::graphics::Texture> _obstacleTexture;
+    std::shared_ptr<cugl::graphics::Texture> _projectileTexture;
 
-
+    std::vector<cugl::Vec2> _obstaclePositions;
     // Joystick textures
     std::shared_ptr<cugl::graphics::Texture> _joystickInside;
     std::shared_ptr<cugl::graphics::Texture> _joystickOutside;

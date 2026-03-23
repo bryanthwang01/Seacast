@@ -3,16 +3,18 @@
 
 #include <cugl/cugl.h>
 
+using namespace cugl;
+
 class Projectile {
 private:
     std::shared_ptr<cugl::scene2::SceneNode> _node;
     std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
+    std::shared_ptr<cugl::graphics::Texture> _texture;
 
 public:
     Projectile();
 
-    bool init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
-              const std::shared_ptr<cugl::physics2::PolygonObstacle>& body);
+    bool init(Size screenSize, Vec2 pos, float PHYSICS_SCALE, std::shared_ptr<cugl::graphics::Texture> texture);
 
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
     std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
@@ -24,6 +26,8 @@ public:
     void setVelocity(const cugl::Vec2& vel);
 
     void update(float dt);
+    
+    void draw(const std::shared_ptr<graphics::SpriteBatch> &batch, Size screenSize);
 };
 
 #endif

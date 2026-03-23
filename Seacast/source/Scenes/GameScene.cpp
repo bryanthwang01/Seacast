@@ -7,7 +7,7 @@ using namespace std;
 #pragma mark -
 #pragma mark Constructors
 
-bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets)
+bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const std::shared_ptr<cugl::JsonValue> &level)
 {
     if (assets == nullptr)
     {
@@ -29,6 +29,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets)
     // Initialize gameplay controller
     _gameplayController = GameplayController();
     _gameplayController.loadAssets(assets);
+    _gameplayController.loadLevel(level);
     _gameplayController.init(getSize());
 
     // Build any scene-owned geometry if needed

@@ -12,11 +12,23 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _shipTexture = assets->get<cugl::graphics::Texture>("ship");
     _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
     _deckTexture = assets->get<cugl::graphics::Texture>("deck");
+    _obstacleTexture = assets->get<cugl::graphics::Texture>("obstacle");
+    _projectileTexture = assets->get<cugl::graphics::Texture>("projectiles");
 
     
 
     _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
+}
+
+void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level)
+{
+    _obstaclePositions.clear();
+    auto obstacles = level->get("obstacles");
+    for(int i = 0; i < obstacles->size(); i++)
+    {
+        _obstaclePositions.emplace_back(cugl::Vec2(obstacles->get(i)->getFloat("x"), obstacles->get(i)->getFloat("y")));
+    }
 }
 
 void GameplayController::init(Size screenSize)
@@ -127,7 +139,15 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
 
         // TODO: Draw enemies
         // TODO: Draw obstacles
+        for (auto it = _obstacles.begin(); it != _obstacles.end(); it++)
+        {
+            (*it)->draw(batch, _screenSize);
+        }
         // TODO: Draw projectiles
+        for (auto it = _projectiles.begin(); it != _projectiles.end(); it++)
+        {
+            (*it)->draw(batch, _screenSize);
+        }
         // TODO: Draw fields
 
         drawJoystick(batch);
@@ -145,6 +165,15 @@ void GameplayController::reset()
     
     //TODO: Dispose
 
+    // Set the obstacles
+    _obstacles.clear();
+    for(int i = 0; i < _obstaclePositions.size(); i++)
+    {
+        _obstacles.emplace_back(make_shared<Obstacle>());
+        _obstacles[i]->init(_screenSize, _obstaclePositions[i], PHYSICS_SCALE, _obstacleTexture);
+    }
+
+    
 //    _playerShip->dispose();
     if (_inputController){
         _inputController->dispose();
@@ -168,6 +197,10 @@ void GameplayController::reset()
     _playerShip->init(_screenSize, pos, PHYSICS_SCALE, _shipTexture);
     
     _physicsController->addObstacle(_playerShip->getBody());
+    for (auto it = _obstacles.begin(); it != _obstacles.end(); it++)
+    {
+        _physicsController->addObstacle((*it)->getBody());
+    }
 
     _inputController = std::make_shared<InputController>();
     _inputController->init(_screenSize, _joystickOuterSize/2);
