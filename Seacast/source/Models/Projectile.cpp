@@ -8,15 +8,14 @@ bool Projectile::init(Size screenSize, Vec2 pos, float PHYSICS_SCALE, std::share
     _texture = texture;
     
     // Define a simple rectangle for the ship for now
-    float w = screenSize.height * 0.1f / (2*PHYSICS_SCALE);
-    float h = w/2;
-    Rect r = Rect(0,0,w,h);
+    float w = screenSize.height * 0.05f / (2*PHYSICS_SCALE);
+    Rect r = Rect(0,0,w,w);
 
     // Initialize physics body
     auto body = cugl::physics2::PolygonObstacle::alloc(r);
     body->setAngle(M_PI_2);
     body->setBodyType(b2_dynamicBody);
-    body->setDensity(10.0f);
+    body->setDensity(1.0f);
     body->setPosition(pos);
 
     // Initialize node
@@ -63,6 +62,23 @@ void Projectile::setPosition(const Vec2& pos) {
     }
 }
 
+float Projectile::getAngle() const {
+    if (_body != nullptr) {
+        return _body->getAngle();
+    }
+    return 0;
+}
+
+void Projectile::setAngle(const float& ang)
+{
+    if (_body != nullptr) {
+        _body->setAngle(ang);
+    }
+    if (_node != nullptr) {
+        _node->setAngle(ang);
+    }
+}
+
 Vec2 Projectile::getVelocity() const {
     if (_body != nullptr) {
         return _body->getLinearVelocity();
@@ -83,15 +99,14 @@ void Projectile::update(float dt) {
 }
 
 void Projectile::draw(const std::shared_ptr<graphics::SpriteBatch> &batch, Size screenSize) {
-    float w = screenSize.height * 0.1f/2;
-    float h = w/2;
-    Rect r = Rect(0,0,w,h);
+    float w = screenSize.height * 0.05f/2;
+    Rect r = Rect(0,0,w,w);
     
     Affine2 trans = Affine2();
     trans.scale(w/_texture->getSize().width);
     trans.translate((getPosition() * 50) + Vec2(5,-5));
 
-    Vec2 origin = Vec2(w/2,h/2);
+    Vec2 origin = Vec2(w/2,w/2);
     batch->draw(_texture,Color4(0, 0, 0,100), origin, trans);
     
     trans.translate(Vec2(-5,5));

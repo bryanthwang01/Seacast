@@ -22,6 +22,9 @@ public:
     cugl::Vec2 getPosition() const;
     void setPosition(const cugl::Vec2& pos);
 
+    float getAngle() const;
+    void setAngle(const float& ang);
+
     cugl::Vec2 getVelocity() const;
     void setVelocity(const cugl::Vec2& vel);
 
