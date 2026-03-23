@@ -43,6 +43,15 @@ void GameplayController::update(float dt)
     std::vector<int> spells = _deckController->getSpellNums();
     float num = static_cast<float>(spells[0]) * 20.0f;
     int numWind = spells[1];
+    int numTime = spells[3];
+
+    // Time spell: globally slow down the physics simulation.
+    float timeScale = 1.0f;
+    if (numTime > 0)
+    {
+        timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
+    }
+    float simDt = dt * timeScale;
 
     _playerShip->applyForwardForce(num);
 
@@ -62,13 +71,10 @@ void GameplayController::update(float dt)
         {
             Vec2 swipe = _inputController->getSwipeDelta();
             Vec2 tap = _inputController->getTapPos();
-            // Mirror the joystick classification logic inside InputController::update()
             if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
             {
-                // Treat this as joystick drag end, not an ocean swipe.
                 CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",
                       tap.x, tap.y, swipe.x, swipe.y);
-                // Don't spawn a wind field on joystick release.
             }
             else
             {
@@ -107,13 +113,13 @@ void GameplayController::update(float dt)
 
     // Physics world now automatically handles all object updates and collisions,
     // given forces applied above
-    _physicsController->update(dt);
+    _physicsController->update(simDt);
 
     /* Update wind fields & remove when expired */
     for (auto it = _fields.begin(); it != _fields.end();)
     {
         auto& field = *it;
-        field->update(dt);
+        field->update(simDt);
         if (field->isDestroyed())
         {
             if (_physicsController)
