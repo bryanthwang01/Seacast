@@ -32,6 +32,12 @@ public:
      */
     void draw(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
+    /**
+     * Draws UI not yet in the scene graph: deck wizards when deck is open,
+     * and the on-screen joystick on the ocean view. Call between batch begin/end.
+     */
+    void drawInteractiveOverlays(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
+
     void setWorldNode(const std::shared_ptr<scene2::SceneNode>& node);
 
     void setHUDNode(const std::shared_ptr<scene2::SceneNode>& node);

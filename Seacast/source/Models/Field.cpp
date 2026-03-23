@@ -53,7 +53,7 @@ Field::Type Field::getType() const {
     return _type;
 }
 
-void Field::spawn(const Vec2& pos, const Vec2& velocity, float magnitude, float lifetime = -1, float angle = M_PI_2) {
+void Field::spawn(const Vec2& pos, const Vec2& velocity, float magnitude, float lifetime, float angle) {
     setPosition(pos);
     setLinearVelocity(velocity);
     setAngle(angle);

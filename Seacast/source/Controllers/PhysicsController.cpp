@@ -49,6 +49,38 @@ bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 	return true;
 }
 
+PhysicsController::CollisionReport PhysicsController::projectileCollision(
+	Projectile* proj, physics2::Obstacle* other) {
+	(void)proj;
+	(void)other;
+	CollisionReport report;
+	return report;
+}
+
+PhysicsController::CollisionReport PhysicsController::fieldCollision(
+	Field* field, physics2::Obstacle* other) {
+	(void)field;
+	(void)other;
+	CollisionReport report;
+	return report;
+}
+
+PhysicsController::CollisionReport PhysicsController::enemyCollision(
+	Enemy* enemy, physics2::Obstacle* other) {
+	(void)enemy;
+	(void)other;
+	CollisionReport report;
+	return report;
+}
+
+PhysicsController::CollisionReport PhysicsController::obstacleCollision(
+	Obstacle* obs, physics2::Obstacle* other) {
+	(void)obs;
+	(void)other;
+	CollisionReport report;
+	return report;
+}
+
 void PhysicsController::detectCollision(b2Contact* contact) {
 	physics2::Obstacle* obs1 = reinterpret_cast<physics2::Obstacle*>(
 		contact->GetFixtureA()->GetBody()->GetUserData().pointer);

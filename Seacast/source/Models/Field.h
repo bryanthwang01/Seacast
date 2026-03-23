@@ -26,7 +26,7 @@ private:
     int max_lifetime;
 
 public:
-    Field() {};
+    Field();
 
     bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
 

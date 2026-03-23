@@ -133,6 +133,22 @@ void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
     }
 }
 
+void GameplayController::drawInteractiveOverlays(const shared_ptr<graphics::SpriteBatch> &batch)
+{
+    if (batch == nullptr)
+    {
+        return;
+    }
+    if (_deckIsOpen && _deckController)
+    {
+        _deckController->draw(batch);
+    }
+    else
+    {
+        drawJoystick(batch);
+    }
+}
+
 void GameplayController::setWorldNode(const std::shared_ptr<cugl::scene2::SceneNode>& node) {
     _world = node;
     _backgroundLayer = cugl::scene2::SceneNode::alloc();
@@ -151,7 +167,10 @@ void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNod
 
 void GameplayController::postUpdate(float dt)
 {
-    _playerShip->update(dt);
+    if (_playerShip)
+    {
+        _playerShip->update(dt);
+    }
 }
 
 void GameplayController::reset()
@@ -168,7 +187,24 @@ void GameplayController::reset()
     if (_deckController){
         _deckController->dispose();
     }
-    
+
+    // Clear layered world content so reset can rebuild (pause / restart)
+    if (_backgroundLayer)
+    {
+        _backgroundLayer->removeAllChildren();
+    }
+    if (_inWaterLayer)
+    {
+        _inWaterLayer->removeAllChildren();
+    }
+    if (_aboveWaterLayer)
+    {
+        _aboveWaterLayer->removeAllChildren();
+    }
+    if (_topLayer)
+    {
+        _topLayer->removeAllChildren();
+    }
     
     
     // Create the models and controllers
@@ -183,6 +219,28 @@ void GameplayController::reset()
     _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
     
     _physicsController->addObstacle(_playerShip);
+    _playerShip->setPosition(pos);
+    _playerShip->setAngle(M_PI_2);
+
+    // Scene graph: ocean background + ship sprite (physics sync in postUpdate)
+    if (_backgroundLayer && _oceanTexture)
+    {
+        auto oceanNode = scene2::SpriteNode::allocWithSheet(_oceanTexture, 1, 1);
+        oceanNode->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
+        float sx = _screenSize.width / (float)_oceanTexture->getWidth();
+        float sy = _screenSize.height / (float)_oceanTexture->getHeight();
+        oceanNode->setScale(sx, sy);
+        oceanNode->setPosition(Vec2::ZERO);
+        _backgroundLayer->addChild(oceanNode);
+    }
+    if (_inWaterLayer && _playerShip->getNode())
+    {
+        _inWaterLayer->addChild(_playerShip->getNode());
+    }
+    if (_playerShip)
+    {
+        _playerShip->update(0.0f);
+    }
 
     _inputController = std::make_shared<InputController>();
     _inputController->init(_screenSize);

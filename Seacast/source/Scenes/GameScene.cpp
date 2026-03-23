@@ -30,6 +30,8 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets)
     // Initialize gameplay controller
     _gameplayController = GameplayController();
     _gameplayController.loadAssets(assets);
+    _gameplayController.setWorldNode(_world);
+    _gameplayController.setHUDNode(_hud);
     _gameplayController.init(getSize());
 
     // Build any scene-owned geometry if needed
@@ -122,6 +124,8 @@ void GameScene::fixedUpdate(Uint64 step)
 void GameScene::postUpdate(float remain)
 {
     // Reserved for interpolation / visual sync later if needed
+    _gameplayController.postUpdate(remain);
+
 }
 
 //void GameScene::render()
@@ -137,8 +141,27 @@ void GameScene::postUpdate(float remain)
 //}
 
 void GameScene::render() {
-    _world->render(_batch);
-    _hud->render(_batch);
+    // Draw all scene children 
+    Scene2::render();
+    // Deck wizards + joystick still use SpriteBatch until moved into the graph
+    if (_batch != nullptr) {
+        if (_batch->isDrawing()) {
+            _batch->end();
+        }
+        _batch->setPerspective(getCamera()->getCombined());
+        _batch->begin();
+        _gameplayController.drawInteractiveOverlays(_batch);
+        // Draw ocean and pause buttons on top of the deck controller.
+        if (_deckIsOpen && _oceanButton)
+        {
+            _oceanButton->render(_batch);
+        }
+        if (_pauseButton)
+        {
+            _pauseButton->render(_batch);
+        }
+        _batch->end();
+    }
 }
 
 void GameScene::buildGeometry()
