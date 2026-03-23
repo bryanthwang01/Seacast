@@ -2,37 +2,51 @@
 
 using namespace cugl;
 
-Projectile::Projectile() : _node(nullptr), _body(nullptr) {}
+Projectile::Projectile() : _node(nullptr), _body(nullptr), _texture(nullptr) {}
 
 bool Projectile::init(Size screenSize, Vec2 pos, float PHYSICS_SCALE, std::shared_ptr<cugl::graphics::Texture> texture) {
-    _texture = texture;
-    
-    // Define a simple rectangle for the ship for now
-    float w = screenSize.height * 0.05f / (2*PHYSICS_SCALE);
-    Rect r = Rect(0,0,w,w);
+    if (texture == nullptr) {
+        return false;
+    }
 
-    // Initialize physics body
+    _texture = texture;
+
+    float w = screenSize.height * 0.05f / (2 * PHYSICS_SCALE);
+    Rect r = Rect(0, 0, w, w);
+
     auto body = cugl::physics2::PolygonObstacle::alloc(r);
-    body->setAngle(M_PI_2);
+    if (body == nullptr) {
+        return false;
+    }
+
+    body->setAngle(0.0f);
     body->setBodyType(b2_dynamicBody);
     body->setDensity(1.0f);
     body->setPosition(pos);
 
-    // Initialize node
-    Poly2 _visualPoly(r);
-    _visualPoly *= PHYSICS_SCALE; // Scale up for the screen
-    auto node = cugl::scene2::PolygonNode::allocWithPoly(_visualPoly);
-    node->setColor(Color4::BLACK);
-    
+    Poly2 visualPoly(r);
+    visualPoly *= PHYSICS_SCALE;
+    auto node = cugl::scene2::PolygonNode::allocWithPoly(visualPoly);
+    if (node == nullptr) {
+        return false;
+    }
+
+    node->setColor(Color4::WHITE);
+
     _node = node;
     _body = body;
-    
+
     if (_body != nullptr) {
-        _body->setLinearDamping(1.0f);
-        _body->setAngularDamping(2.0f);
-        _body->setRestitution(0);
+        _body->setLinearDamping(0.0f);
+        _body->setAngularDamping(0.0f);
+        _body->setRestitution(0.0f);
         _body->setFriction(0.1f);
         _body->setName("projectile");
+
+        if (_body->getBody() != nullptr) {
+            _body->getBody()->SetFixedRotation(true);
+            _body->getBody()->SetBullet(true);
+        }
     }
 
     return _node != nullptr && _body != nullptr;
@@ -66,7 +80,7 @@ float Projectile::getAngle() const {
     if (_body != nullptr) {
         return _body->getAngle();
     }
-    return 0;
+    return 0.0f;
 }
 
 void Projectile::setAngle(const float& ang)
@@ -95,21 +109,22 @@ void Projectile::setVelocity(const Vec2& vel) {
 void Projectile::update(float dt) {
     if (_body != nullptr && _node != nullptr) {
         _node->setPosition(_body->getPosition());
+        _node->setAngle(_body->getAngle());
     }
 }
 
 void Projectile::draw(const std::shared_ptr<graphics::SpriteBatch> &batch, Size screenSize) {
-    float w = screenSize.height * 0.05f/2;
-    Rect r = Rect(0,0,w,w);
-    
-    Affine2 trans = Affine2();
-    trans.scale(w/_texture->getSize().width);
-    trans.translate((getPosition() * 50) + Vec2(5,-5));
+    if (_texture == nullptr) {
+        return;
+    }
 
-    Vec2 origin = Vec2(w/2,w/2);
-    batch->draw(_texture,Color4(0, 0, 0,100), origin, trans);
-    
-    trans.translate(Vec2(-5,5));
-    batch->setColor(Color4::WHITE);
-    batch->draw(_texture, origin, trans);
+    float w = screenSize.height * 0.08f / 2.0f;
+
+    Affine2 trans = Affine2();
+    trans.scale(w / _texture->getSize().width);
+    trans.rotate(getAngle());
+    trans.translate((getPosition() * 50) + Vec2(5, -5));
+
+    Vec2 origin = Vec2(w / 2, w / 2);
+    batch->draw(_texture, Color4::WHITE, origin, trans);
 }

@@ -22,11 +22,6 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     _deckIsOpen = false;
 
     // Initialize gameplay controller
-
-    // Use deterministic update loop if desired by the engine setup
-    // setDeterministic(true);
-
-    // Initialize gameplay controller
     _gameplayController = GameplayController();
     _gameplayController.loadAssets(assets);
     _gameplayController.loadLevel(level);
@@ -38,44 +33,44 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     Size dimen = getSize();
     std::shared_ptr<scene2::SceneNode> oceanScene = _assets->get<scene2::SceneNode>("ocean");
     oceanScene->setContentSize(dimen);
-    oceanScene->doLayout(); // Repositions the HUD
+    oceanScene->doLayout();
 
-    // Set up buttons
     _deckButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("ocean.deck button"));
-    _deckButton->addListener([=, this](const std::string &name, bool down)
-                             {
-           if (down) {
-               _deckIsOpen = true;
-               _gameplayController.setDeck(true);
-           } });
+    _deckButton->addListener([this](const std::string &name, bool down)
+    {
+        if (down) {
+            _deckIsOpen = true;
+            _gameplayController.setDeck(true);
+        }
+    });
     addChild(oceanScene);
 
     std::shared_ptr<scene2::SceneNode> deckScene = _assets->get<scene2::SceneNode>("deck");
     deckScene->setContentSize(dimen);
-    deckScene->doLayout(); // Repositions the HUD
+    deckScene->doLayout();
 
     _oceanButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("deck.ocean button"));
-    _oceanButton->addListener([=, this](const std::string &name, bool down)
-                              {
-               if (down) {
-                   _deckIsOpen = false;
-                   _gameplayController.setDeck(false);
-               } });
-
+    _oceanButton->addListener([this](const std::string &name, bool down)
+    {
+        if (down) {
+            _deckIsOpen = false;
+            _gameplayController.setDeck(false);
+        }
+    });
     addChild(deckScene);
-    
+
     std::shared_ptr<scene2::SceneNode> pauseScene = _assets->get<scene2::SceneNode>("pause");
     pauseScene->setContentSize(dimen);
-    pauseScene->doLayout(); // Repositions the HUD
+    pauseScene->doLayout();
 
     _pauseButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("pause.pause button"));
-    _pauseButton->addListener([=, this](const std::string &name, bool down)
-                              {
-               if (down) {
-                   _deckIsOpen = false;
-                   _gameplayController.reset();
-               } });
-
+    _pauseButton->addListener([this](const std::string &name, bool down)
+    {
+        if (down) {
+            _deckIsOpen = false;
+            _gameplayController.reset();
+        }
+    });
     addChild(pauseScene);
 
     return true;
@@ -105,11 +100,11 @@ void GameScene::preUpdate(float dt)
         _oceanButton->deactivate();
         _oceanButton->setDown(false);
     }
+
     _deckButton->setVisible(!_deckIsOpen);
     _oceanButton->setVisible(_deckIsOpen);
     _pauseButton->setDown(false);
 
-    // Forward high-level update to the gameplay controller
     _gameplayController.update(dt);
 }
 
@@ -121,12 +116,11 @@ void GameScene::fixedUpdate(Uint64 step)
 
 void GameScene::postUpdate(float remain)
 {
-    // Reserved for interpolation / visual sync later if needed
+    _gameplayController.postUpdate(remain);
 }
 
 void GameScene::render()
 {
-    //  TODO: DO NOT DO THIS IN YOUR FINAL GAME
     _batch->setPerspective(getCamera()->getCombined());
     _batch->begin();
 
