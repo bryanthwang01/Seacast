@@ -43,6 +43,7 @@ void GameplayController::update(float dt)
     std::vector<int> spells = _deckController->getSpellNums();
     float num = static_cast<float>(spells[0]) * 20.0f;
     int numWind = spells[1];
+    int numIce = spells[2];
     int numTime = spells[3];
 
     // Time spell: globally slow down the physics simulation.
@@ -108,6 +109,61 @@ void GameplayController::update(float dt)
                     }
                 }
             }
+        }
+
+        // Iceberg spell: tap on ocean to place an iceberg obstacle.
+        if (numIce > 0 && _inputController->didTap())
+        {
+            Vec2 tap = _inputController->getTapPos();  
+            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+                               tap.y >= _screenSize.height * 0.5f);
+            if (!ignoreTap)
+            {
+                tap.y = _screenSize.height - tap.y;
+                Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
+
+                // Delay placing multiple icebergs based on the number of ice wizards.
+                float delayBetween = 0.15f; // seconds
+                for (int i = 0; i < numIce; i++)
+                {
+                    PendingIceberg p;
+                    p.position = tapWorld;
+                    p.timer = static_cast<float>(i) * delayBetween;
+                    _pendingIcebergs.push_back(p);
+                }
+            }
+        }
+    }
+
+    // Spawn pending icebergs whose timers have elapsed.
+    for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
+    {
+        it->timer -= simDt;
+        if (it->timer <= 0.0f)
+        {
+            auto iceberg = std::make_shared<Field>();
+            if (iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _shipTexture))
+            {
+                // Field lifetime is decremented once per update tick, so we convert
+                // 15 seconds into an approximate number of frames using current dt.
+                float tickDt = (dt > 0.0f) ? dt : (1.0f / 60.0f);
+                float lifetime = 15.0f / tickDt; 
+                float magnitude = 1.0f; 
+                iceberg->spawn(it->position, Vec2::ZERO, magnitude, lifetime);
+
+                _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(iceberg));
+                _fields.push_back(iceberg);
+
+                if (_inWaterLayer && iceberg->getNode())
+                {
+                    _inWaterLayer->addChild(iceberg->getNode());
+                }
+            }
+            it = _pendingIcebergs.erase(it);
+        }
+        else
+        {
+            ++it;
         }
     }
 
@@ -288,6 +344,7 @@ void GameplayController::reset()
     }
 
     _fields.clear();
+    _pendingIcebergs.clear();
     
     
     // Create the models and controllers

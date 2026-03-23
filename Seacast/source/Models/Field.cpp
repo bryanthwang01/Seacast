@@ -45,9 +45,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     }
 
     switch (_type) {
-    default:
-        // Currently only WIND behavior exists; WAVE maps to WIND.
-        _type = Type::WIND;
+    case Type::WIND: {
         setBodyType(b2_dynamicBody);
         setDensity(10.0f);
         setLinearDamping(0.0f);
@@ -55,11 +53,30 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         setRestitution(0);
         setFriction(0.0f);
 
-        // Set unique bit value for field (see physics controller for key)
-        b2Filter filter;
-        filter.categoryBits = 0x0004;
-        setFilterData(filter);
+        b2Filter filterWind;
+        filterWind.categoryBits = 0x0004;
+        filterWind.maskBits = 0xFFFF;
+        filterWind.groupIndex = 0;
+        setFilterData(filterWind);
         break;
+    }
+
+    case Type::WAVE: {
+        // Iceberg: keep as FIELD category so PhysicsController casts to Field*
+        setBodyType(b2_staticBody);
+        setDensity(10.0f);
+        setLinearDamping(0.0f);
+        setFixedRotation(true);
+        setRestitution(0);
+        setFriction(0.1f);
+
+        b2Filter filterIce;
+        filterIce.categoryBits = 0x0004;
+        filterIce.maskBits = 0xFFFF;
+        filterIce.groupIndex = 0;
+        setFilterData(filterIce);
+        break;
+    }
     }
 
     _isDestroyed = false;

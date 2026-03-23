@@ -33,6 +33,8 @@ void PhysicsController::createWorldBounds(const Rect& bounds) {
 		_world->addObstacle(wall);
 		b2Filter filter;
 		filter.categoryBits = PhysicsController::CollisionCategory::WALL;
+		filter.maskBits = 0xFFFF;
+		filter.groupIndex = 0;
 		wall->setFilterData(filter); 
 	}
 }

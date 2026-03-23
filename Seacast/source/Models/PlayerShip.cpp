@@ -43,6 +43,8 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
         // Set unique bit value for player ship (see physics controller for key)
         b2Filter filter;
         filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
         setFilterData(filter);
     }
 
