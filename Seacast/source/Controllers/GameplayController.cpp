@@ -10,6 +10,8 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
 {
     _oceanTexture = assets->get<cugl::graphics::Texture>("ocean background");
     _shipTexture = assets->get<cugl::graphics::Texture>("ship");
+    _windFieldTexture = assets->get<cugl::graphics::Texture>("wind field temp");
+    _iceFieldTexture = assets->get<cugl::graphics::Texture>("ice field temp");
     _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
     _deckTexture = assets->get<cugl::graphics::Texture>("deck");
 
@@ -88,7 +90,20 @@ void GameplayController::update(float dt)
                     swipe.y = -swipe.y;
 
                     auto field = std::make_shared<Field>();
-                    if (field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture))
+                    int windFrame = numWind - 1;
+                    if (windFrame < 0) {
+                        windFrame = 0;
+                    }
+                    if (windFrame > 3) {
+                        windFrame = 3;
+                    }
+                    bool windOk = false;
+                    if (_windFieldTexture != nullptr) {
+                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 2, 2, windFrame);
+                    } else {
+                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture);
+                    }
+                    if (windOk)
                     {
                         Vec2 origin = _playerShip->getPosition();
                         float speed = 15.0f + 8.0f * static_cast<float>(numWind - 1);
@@ -142,10 +157,15 @@ void GameplayController::update(float dt)
         if (it->timer <= 0.0f)
         {
             auto iceberg = std::make_shared<Field>();
-            if (iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _shipTexture))
+            bool iceOk = false;
+            if (_iceFieldTexture != nullptr) {
+                // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
+                iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _iceFieldTexture, 2, 2, 0);
+            } else {
+                iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _shipTexture);
+            }
+            if (iceOk)
             {
-                // Field lifetime is decremented once per update tick, so we convert
-                // 15 seconds into an approximate number of frames using current dt.
                 float tickDt = (dt > 0.0f) ? dt : (1.0f / 60.0f);
                 float lifetime = 15.0f / tickDt; 
                 float magnitude = 1.0f; 

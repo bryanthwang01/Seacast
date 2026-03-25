@@ -20,6 +20,15 @@
         },
         "deck": {
             "file": "textures/deck.png"
+        },
+        "wind field temp": {
+            "file": "textures/wind_temp.png"
+        },
+        "ice field temp": {
+            "file": "textures/ice_temp.png"
+        },
+        "cannonball temp": {
+            "file": "textures/cannonball_temp.png"
         }
     },
     "widgets": {

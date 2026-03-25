@@ -19,10 +19,10 @@ LOCAL_C_INCLUDES += $(SDL3_PATH)/include
 LOCAL_C_INCLUDES += $(CUGL_PATH)/external/libdatachannel/include
 LOCAL_C_INCLUDES += $(CUGL_PATH)/external/box2d/include
 LOCAL_C_INCLUDES += $(CUGL_PATH)/external/poly2tri
-LOCAL_C_INCLUDES += $(PROJ_PATH)/source/Models
-LOCAL_C_INCLUDES += $(PROJ_PATH)/source/Scenes
-LOCAL_C_INCLUDES += $(PROJ_PATH)/source
 LOCAL_C_INCLUDES += $(PROJ_PATH)/source/Controllers
+LOCAL_C_INCLUDES += $(PROJ_PATH)/source
+LOCAL_C_INCLUDES += $(PROJ_PATH)/source/Scenes
+LOCAL_C_INCLUDES += $(PROJ_PATH)/source/Models
 
 
 # Add your application source files here.

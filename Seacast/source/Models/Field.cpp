@@ -2,11 +2,14 @@
 
 #include "Field.h"
 
+#include <algorithm>
+
 using namespace cugl;
 
 Field::Field() : physics2::PolygonObstacle(), _node(nullptr) {}
 
-bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
+bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture,
+                 int sheetRows, int sheetCols, int frameIndex) {
     PHYSICS_SCALE = physics_scale;
     _type = type;
     _texture = texture;
@@ -15,12 +18,22 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         return false;
     }
 
-    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    int rows = std::max(1, sheetRows);
+    int cols = std::max(1, sheetCols);
+    _node = scene2::SpriteNode::allocWithSheet(texture, rows, cols);
     if (_node == nullptr) {
         CULog("Field::init failed: node alloc failed");
         return false;
     }
     _node->setAnchor(Vec2::ANCHOR_CENTER);
+    int maxFrame = rows * cols - 1;
+    if (frameIndex < 0) {
+        frameIndex = 0;
+    }
+    if (frameIndex > maxFrame) {
+        frameIndex = maxFrame;
+    }
+    _node->setFrame(frameIndex);
 
     // Define a simple rectangle for the field physics
     PolyFactory factory;
@@ -28,14 +41,15 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     float h = screenSize.height * 0.05f / (2 * PHYSICS_SCALE);
     Poly2 rectPoly = factory.makeRect(-w/2.0f, -h/2.0f, w/2.0f, h/2.0f);
 
-    // Scale node to match physics units
+    // Scale node to match physics units (one cell of the sprite sheet)
     float w_pix = w * PHYSICS_SCALE;
     float texW = static_cast<float>(texture->getSize().width);
     if (texW <= 0.0f) {
         CULog("Field::init failed: texture width invalid (%f)", texW);
         return false;
     }
-    float scale = (w_pix * 2.0f) / texW;
+    float cellW = texW / static_cast<float>(cols);
+    float scale = (w_pix * 2.0f) / cellW;
     _node->setScale(scale);
 
     bool ok = physics2::PolygonObstacle::init(rectPoly);

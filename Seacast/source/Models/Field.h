@@ -28,7 +28,12 @@ private:
 public:
     Field();
 
-    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
+    /**
+     * @param sheetRows/cols  Sprite sheet grid (e.g. 2x2). Use 1,1 for a single-frame texture.
+     * @param frameIndex      Initial frame in the sheet (0 = top-left, row-major).
+     */
+    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture,
+              int sheetRows = 1, int sheetCols = 1, int frameIndex = 0);
 
     std::shared_ptr<cugl::scene2::SpriteNode> getNode() const;
 
