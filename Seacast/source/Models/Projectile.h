@@ -2,6 +2,7 @@
 #define __PROJECTILE_H__
 
 #include <cugl/cugl.h>
+#include "../BodyData.h"
 
 using namespace cugl;
 

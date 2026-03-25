@@ -12,6 +12,7 @@
 #include "AIController.h"
 #include "PhysicsController.h"
 #include "DeckController.h"
+#include "../BodyData.h"
 
 class GameplayController
 {

@@ -79,6 +79,37 @@ void GameplayController::update(float dt)
     }
 
     _physicsController->update(dt);
+    set<BodyData*> toDestroy = _physicsController->getToDestroy();
+    for(auto it = toDestroy.begin(); it != toDestroy.end(); it++)
+    {
+        if ((*it)->type == ObjectType::OBSTACLE)
+        {
+            shared_ptr<Obstacle> o = std::static_pointer_cast<Obstacle>((*it)->obj);
+            _physicsController->getWorld()->removeObstacle(o->getBody());
+            if (o->getBody()->getBody() && o->getBody()->getBody()->GetUserData().pointer != 0)
+            {
+                delete reinterpret_cast<BodyData*>(o->getBody()->getBody()->GetUserData().pointer);
+                o->getBody()->getBody()->GetUserData().pointer = 0;
+            }
+            _obstacles.erase(std::remove(_obstacles.begin(), _obstacles.end(), o), _obstacles.end());
+        }
+        else if ((*it)->type == ObjectType::PROJECTILE)
+        {
+            shared_ptr<Projectile> p = std::static_pointer_cast<Projectile>((*it)->obj);
+            _physicsController->getWorld()->removeObstacle(p->getBody());
+            if (p->getBody()->getBody() && p->getBody()->getBody()->GetUserData().pointer != 0)
+            {
+                delete reinterpret_cast<BodyData*>(p->getBody()->getBody()->GetUserData().pointer);
+                p->getBody()->getBody()->GetUserData().pointer = 0;
+            }
+            _projectiles.erase(std::remove(_projectiles.begin(), _projectiles.end(), p), _projectiles.end());
+        }
+        else if ((*it)->type == ObjectType::PLAYER)
+        {
+            _deckController->removeWizard(1);
+        }
+    }
+    
 }
 
 void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)
@@ -253,6 +284,11 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy>& enem
 
     _physicsController->addObstacle(projectile->getBody());
     _projectiles.push_back(projectile);
+    if(projectile->getBody()->getBody())
+    {
+        BodyData* data = new BodyData(ObjectType::PROJECTILE, std::static_pointer_cast<void>(projectile));
+        projectile->getBody()->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
+    }
 }
 
 void GameplayController::reset()
@@ -292,10 +328,20 @@ void GameplayController::reset()
     _playerShip->init(_screenSize, pos, PHYSICS_SCALE, _shipTexture);
 
     _physicsController->addObstacle(_playerShip->getBody());
+    if (_playerShip->getBody()->getBody())
+    {
+        BodyData* data = new BodyData(ObjectType::PLAYER, std::static_pointer_cast<void>(_playerShip));
+        _playerShip->getBody()->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
+    }
 
     for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
     {
         _physicsController->addObstacle((*it)->getBody());
+        if ((*it)->getBody()->getBody())
+        {
+            BodyData* data = new BodyData(ObjectType::OBSTACLE, std::static_pointer_cast<void>(*it));
+            (*it)->getBody()->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
+        }
     }
 
     {
@@ -329,6 +375,11 @@ void GameplayController::reset()
 
         _physicsController->addObstacle(enemy->getBody());
         _enemies.push_back(enemy);
+        if(enemy->getBody()->getBody())
+        {
+            BodyData* data = new BodyData(ObjectType::ENEMY, std::static_pointer_cast<void>(enemy));
+            enemy->getBody()->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
+        }
     }
 
     _inputController = std::make_shared<InputController>();

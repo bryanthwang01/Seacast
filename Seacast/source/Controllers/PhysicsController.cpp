@@ -11,6 +11,8 @@ bool PhysicsController::init(const Size& display) {
 	_world->activateFilterCallbacks(true);
 	_world->onBeginContact = [this](b2Contact* contact) { this->handleCollision(contact); };
 	_world->shouldCollide = [this](b2Fixture* a, b2Fixture* b) { return this->testForCollision(a, b); };
+    
+    _toDestroy.clear();
 
 	return true;
 }
@@ -49,26 +51,29 @@ bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 
 void PhysicsController::handleCollision(b2Contact* contact) {
 	CULog("OW");
-	physics2::Obstacle* obs1 = reinterpret_cast<physics2::Obstacle*>(
+	BodyData* obs1 = reinterpret_cast<BodyData*>(
 		contact->GetFixtureA()->GetBody()->GetUserData().pointer);
-	physics2::Obstacle* obs2 = reinterpret_cast<physics2::Obstacle*>(
+	BodyData* obs2 = reinterpret_cast<BodyData*>(
 		contact->GetFixtureB()->GetBody()->GetUserData().pointer);
 
 	if (obs1 == nullptr || obs2 == nullptr) return;
-	if (obs1->getName() > obs2->getName()) std::swap(obs1, obs2); 
-	// Remove redundancies in comparisons
-	// obs1 should now always be whichever name is first alphabetically
-	
+    
 
-	//if (obs2->getName() == "wall") {
-	//	// NOTE: this is bad code and assumes that no entities will be named lower alphabetically than "wall"
-	//	// This should be changed in the future
+    if ((obs1->type == ObjectType::PLAYER && obs2->type == ObjectType::OBSTACLE) || (obs2->type == ObjectType::PLAYER && obs1->type == ObjectType::OBSTACLE))
+    {
 
-	//	obs1->
-	//}
-
+        _toDestroy.insert(obs1);
+        _toDestroy.insert(obs2);
+    }
+    if ((obs1->type == ObjectType::PLAYER && obs2->type == ObjectType::PROJECTILE) || (obs2->type == ObjectType::PLAYER && obs1->type == ObjectType::PROJECTILE))
+    {
+        _toDestroy.insert(obs1);
+        _toDestroy.insert(obs2);
+    }
 }
 
 void PhysicsController::update(float dt) {
+    if(_toDestroy.size() > 0)
+        _toDestroy.clear();
 	_world->update(dt);
 }

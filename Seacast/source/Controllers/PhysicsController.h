@@ -10,6 +10,7 @@
 #include "../Models/Field.h"
 #include "../Models/Enemy.h"
 #include "../Models/PlayerShip.h"
+#include "../BodyData.h"
 
 using namespace std;
 
@@ -20,6 +21,8 @@ private:
 
     shared_ptr<cugl::physics2::ObstacleWorld> _world;
     vector<shared_ptr<physics2::BoxObstacle>> walls;
+    
+    set<BodyData*> _toDestroy;
 
 public:
 
@@ -36,6 +39,10 @@ public:
     void handleCollision(b2Contact* contact);
 
     bool testForCollision(b2Fixture* a, b2Fixture* b);
+    
+    set<BodyData*> getToDestroy() {return _toDestroy;}
+    
+    shared_ptr<cugl::physics2::ObstacleWorld> getWorld() {return _world;}
 
     void update(float dt);
 };
