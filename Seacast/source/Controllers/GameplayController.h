@@ -20,11 +20,21 @@ public:
 #pragma mark Constructors
     GameplayController();
 
-    void loadAssets(const std::shared_ptr<cugl::AssetManager> &assets);
+    // Initialize the controller
+    void init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode>& worldNode,
+        const std::shared_ptr<cugl::scene2::SceneNode>& HUDNode);
 
-    void loadLevel(const std::shared_ptr<cugl::JsonValue> &level);
+    // Get all relevant assets
+    void loadAssets(const std::shared_ptr<cugl::AssetManager>& assets);
 
-    void init(cugl::Size screenSize);
+    // Get all relevant level details
+    void loadLevel(const std::shared_ptr<cugl::JsonValue>& level);
+
+    // Delete all game state info
+    void reset();
+
+    // Spawn in gameplay elements
+    void startGameplay();
 
     void update(float dt);
 
@@ -41,17 +51,11 @@ public:
      */
     void drawInteractiveOverlays(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
-    void setWorldNode(const std::shared_ptr<scene2::SceneNode>& node);
-
-    void setHUDNode(const std::shared_ptr<scene2::SceneNode>& node);
-
     void setDeck(bool isOpen) { _deckIsOpen = isOpen; }
 
     void postUpdate(float dt);
 
     cugl::Vec2 getPlayerPos();
-
-    void reset();
 
 private:
 
@@ -68,6 +72,10 @@ private:
     cugl::Size _screenSize;
     float _joystickOuterSize;
     float _joystickInnerSize;
+
+    void setWorldNode(const std::shared_ptr<scene2::SceneNode>& node);
+
+    void setHUDNode(const std::shared_ptr<scene2::SceneNode>& node);
 
     /**
      * Draws the left-half-screen joystick.

@@ -19,18 +19,17 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
 
-    // Define a simple circle for the cannonball physics
-    PolyFactory factory;
-    float rad = screenSize.height * 0.05f / (2 * PHYSICS_SCALE);
-    Poly2 circlePoly = factory.makeCircle(0, 0, rad);
+    // Define a simple rectangle for the enemy
+    float w = screenSize.height * 0.15f / (2 * PHYSICS_SCALE);
+    float h = w / 2.0f;
+    cugl::Rect r = cugl::Rect(0, 0, w, h);
 
     // Scale node to match physics units
-    float rad_pix = rad * PHYSICS_SCALE;
-    float scale = (rad_pix * 2.0f) / texture->getSize().width;
+    float scale = w * 2 * PHYSICS_SCALE / texture->getWidth();
     _node->setScale(scale);
 
     // Initialize physics parameters
-    if (physics2::PolygonObstacle::init(circlePoly)) {
+    if (physics2::PolygonObstacle::init(r)) {
         setBodyType(b2_dynamicBody);
         setDensity(10.0f);
         setLinearDamping(0.0f);

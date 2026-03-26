@@ -46,6 +46,8 @@ public:
 
 
     PhysicsController(float scale=50) : PHYSICS_SCALE(scale) {};
+
+    ~PhysicsController() { dispose(); }
     
     bool init(const Size& display);
 
@@ -80,6 +82,8 @@ public:
     shared_ptr<cugl::physics2::ObstacleWorld> getWorld() {return _world;}
 
     vector<CollisionReport> update(float dt);
+
+    void dispose();
 };
 
 #endif

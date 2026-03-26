@@ -37,39 +37,31 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
     }
 }
 
-void GameplayController::init(cugl::Size screenSize)
+void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode>& worldNode, 
+                                                    const std::shared_ptr<cugl::scene2::SceneNode>& HUDNode)
 {
     _screenSize = screenSize;
     _joystickOuterSize = _screenSize.height * 0.3f;
     _joystickInnerSize = _joystickOuterSize / 3.0f;
-
-    reset();
+    setWorldNode(worldNode);
+    setHUDNode(HUDNode);
 }
 
 void GameplayController::reset()
 {
     _deckIsOpen = false;
 
+    // Clear all storage
     _obstacles.clear();
-    for (int i = 0; i < _obstaclePositions.size(); i++)
-    {
-        _obstacles.emplace_back(std::make_shared<Obstacle>());
-        _obstacles[i]->init(_screenSize, _obstaclePositions[i], PHYSICS_SCALE, _obstacleTexture);
-    }
-
     _enemies.clear();
     _projectiles.clear();
     _fields.clear();
+    _pendingIcebergs.clear();
 
-    if (_inputController)
-    {
-        _inputController->dispose();
-    }
-
-    if (_deckController)
-    {
-        _deckController->dispose();
-    }
+    // Clear all controllers
+    if (_inputController) _inputController->dispose();
+    if (_deckController) _deckController->dispose();
+    if (_physicsController) _physicsController->dispose();
 
     // Clear layered world content so reset can rebuild (pause / restart)
     if (_backgroundLayer)
@@ -89,26 +81,19 @@ void GameplayController::reset()
         _topLayer->removeAllChildren();
     }
 
-    _fields.clear();
-    _pendingIcebergs.clear();
-
-
-    // Create the models and controllers
+    // Create new controllers
 
     _physicsController = std::make_shared<PhysicsController>();
     _physicsController->init(_screenSize);
 
     _aiController = std::make_shared<AIController>();
 
-    cugl::Rect bounds = _physicsController->getWorldSize();
-    cugl::Vec2 pos = cugl::Vec2(bounds.getMidX(), bounds.getMidY());
+    _inputController = std::make_shared<InputController>();
+    _inputController->init(_screenSize, _joystickOuterSize / 2);
 
-    _playerShip = std::make_shared<PlayerShip>();
-    _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
-
-    _physicsController->addObstacle(_playerShip);
-    _playerShip->setPosition(pos);
-    _playerShip->setAngle(M_PI_2);
+    _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
+    _deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);
+    _deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
 
     // Scene graph: ocean background + ship sprite (physics sync in postUpdate)
     if (_backgroundLayer && _oceanTexture)
@@ -121,77 +106,52 @@ void GameplayController::reset()
         oceanNode->setPosition(Vec2::ZERO);
         _backgroundLayer->addChild(oceanNode);
     }
+}
+
+void GameplayController::startGameplay() {
+
+    // Initialize player ship
+    cugl::Rect bounds = _physicsController->getWorldSize();
+    cugl::Vec2 pos = cugl::Vec2(bounds.getMidX(), bounds.getMidY());
+
+    _playerShip = std::make_shared<PlayerShip>();
+    _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
+
+    _physicsController->addObstacle(_playerShip);
+    _playerShip->spawn(pos, Vec2::ZERO);
+
     if (_inWaterLayer && _playerShip->getNode())
     {
         _inWaterLayer->addChild(_playerShip->getNode());
     }
-    if (_playerShip)
+    //if (_playerShip->getBody())
+    //{
+    //    BodyData* data = new BodyData(ObjectType::PLAYER, std::static_pointer_cast<void>(_playerShip));
+    //    _playerShip->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
+    //}
+
+    // Initialize a single enemy - TEMPORARY
+    std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+    enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
+    enemy->spawn(Vec2(bounds.getMaxX() - 6.0f, bounds.getMaxY() - 4.0f), Vec2::ZERO);
+    enemy->setMoveSpeed(3.0f);
+    enemy->setShootCooldown(1.2f);
+    _enemies.push_back(enemy);
+    _physicsController->addObstacle(enemy);
+    //BodyData* data = new BodyData(ObjectType::ENEMY, std::static_pointer_cast<void>(enemy));
+    //enemy->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
+
+    // Initialize all obstacles
+    for (int i = 0; i < _obstaclePositions.size(); i++)
     {
-        _playerShip->update(0.0f);
+        std::shared_ptr<Obstacle> obstacle = std::make_shared<Obstacle>();
+        obstacle->init(Obstacle::ROCK, _screenSize, PHYSICS_SCALE, _obstacleTexture);
+        obstacle->spawn(_obstaclePositions[i]);
+        _obstacles.emplace_back(obstacle);
+        _physicsController->addObstacle(obstacle);
+        //BodyData* data = new BodyData(ObjectType::OBSTACLE, std::static_pointer_cast<void>(obstacle));
+        //obstacle->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
     }
-    _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
-
-    _physicsController->addObstacle(_playerShip);
-    if (_playerShip->getBody())
-    {
-        BodyData* data = new BodyData(ObjectType::PLAYER, std::static_pointer_cast<void>(_playerShip));
-        _playerShip->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
-    }
-
-    for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
-    {
-        _physicsController->addObstacle((*it)->getBody());
-        if ((*it)->getBody()->getBody())
-        {
-            BodyData* data = new BodyData(ObjectType::OBSTACLE, std::static_pointer_cast<void>(*it));
-            (*it)->getBody()->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
-        }
-    }
-
-    {
-        float w = _screenSize.height * 0.15f / (2 * PHYSICS_SCALE);
-        float h = w / 2.0f;
-        cugl::Rect r = cugl::Rect(0, 0, w, h);
-
-        auto body = cugl::physics2::PolygonObstacle::alloc(r);
-        body->setAngle(M_PI_2);
-        body->setBodyType(b2_dynamicBody);
-        body->setDensity(10.0f);
-        body->setLinearDamping(1.0f);
-        body->setAngularDamping(2.0f);
-        body->setRestitution(0.0f);
-        body->setFriction(0.1f);
-        body->setName("enemy ship");
-
-        cugl::Vec2 enemyPos = cugl::Vec2(bounds.getMaxX() - 6.0f, bounds.getMaxY() - 4.0f);
-        body->setPosition(enemyPos);
-
-        cugl::Poly2 visualPoly(r);
-        visualPoly *= PHYSICS_SCALE;
-
-        auto node = cugl::scene2::PolygonNode::allocWithPoly(visualPoly);
-        node->setColor(cugl::Color4::WHITE);
-
-        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
-        enemy->init(node, body, _shipTexture);
-        enemy->setMoveSpeed(3.0f);
-        enemy->setShootCooldown(1.2f);
-
-        _physicsController->addObstacle(enemy->getBody());
-        _enemies.push_back(enemy);
-        if (enemy->getBody()->getBody())
-        {
-            BodyData* data = new BodyData(ObjectType::ENEMY, std::static_pointer_cast<void>(enemy));
-            enemy->getBody()->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
-        }
-    }
-
-    _inputController = std::make_shared<InputController>();
-    _inputController->init(_screenSize, _joystickOuterSize / 2);
-
-    _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);
-    _deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
 }
 
 void GameplayController::update(float dt)
