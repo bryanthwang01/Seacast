@@ -25,7 +25,7 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
     if (physics2::PolygonObstacle::init(circlePoly)) {
         setBodyType(b2_dynamicBody);
         setDensity(10.0f);
-        setLinearDamping(1.0f);
+        setLinearDamping(0.0f);
         setAngularDamping(2.0f);
         setRestitution(0);
         setFriction(0.1f);

@@ -2,82 +2,57 @@
 
 using namespace cugl;
 
-Obstacle::Obstacle() : _node(nullptr), _body(nullptr) {}
+Obstacle::Obstacle() : physics2::PolygonObstacle(), _node(nullptr) {}
 
-bool Obstacle::init(Size screenSize, Vec2 pos, float PHYSICS_SCALE, std::shared_ptr<cugl::graphics::Texture> texture) {
+bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
+    PHYSICS_SCALE = physics_scale;
+    _type = Type::ROCK;
     _texture = texture;
-    
-    // Define a simple rectangle for the rectangle for now
-    float w = screenSize.height * 0.25f / (2*PHYSICS_SCALE);
-    float h = w/2;
-    Rect r = Rect(0,0,w,h);
+    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
 
-    // Initialize physics body
-    auto body = cugl::physics2::PolygonObstacle::alloc(r);
-    body->setBodyType(b2_staticBody);
-    body->setDensity(10.0f);
-    body->setPosition(pos);
+    // Define a simple rectangle for now
+    float w = screenSize.height * 0.25f / (2 * PHYSICS_SCALE);
+    float h = w / 2;
+    Rect r = Rect(0, 0, w, h);
 
-    // Initialize node
-    Poly2 _visualPoly(r);
-    _visualPoly *= PHYSICS_SCALE; // Scale up for the screen
-    auto node = cugl::scene2::PolygonNode::allocWithPoly(_visualPoly);
-    node->setColor(Color4::BLACK);
-    
-    _node = node;
-    _body = body;
-    
-    if (_body != nullptr) {
-        _body->setLinearDamping(1.0f);
-        _body->setAngularDamping(2.0f);
-        _body->setRestitution(0);
-        _body->setFriction(0.1f);
-        _body->setName("obstacle");
+    // Scale node to match physics units
+    float scale = w * 2 * PHYSICS_SCALE / texture->getWidth();
+    _node->setScale(scale);
+
+    // Initialize physics parameters
+    if (physics2::PolygonObstacle::init(r)) {
+        setBodyType(b2_dynamicBody);
+        setDensity(10.0f);
+        setLinearDamping(1.0f);
+        setFixedRotation(true);
+        setRestitution(0);
+        setFriction(0.1f);
+
+        // Set unique bit value for projectile (see physics controller for key)
+        b2Filter filter;
+        filter.categoryBits = 0x0010;
+        setFilterData(filter);
     }
 
-    return _node != nullptr && _body != nullptr;
+    return _node != nullptr;
 }
 
 std::shared_ptr<scene2::SceneNode> Obstacle::getNode() const {
     return _node;
 }
 
-std::shared_ptr<physics2::PolygonObstacle> Obstacle::getBody() const {
-    return _body;
-}
-
-Vec2 Obstacle::getPosition() const {
-    if (_body != nullptr) {
-        return _body->getPosition();
-    }
-    return Vec2::ZERO;
-}
-
-void Obstacle::setPosition(const Vec2& pos) {
-    if (_body != nullptr) {
-        _body->setPosition(pos);
-    }
-    if (_node != nullptr) {
-        _node->setPosition(pos);
-    }
-}
-
-Vec2 Obstacle::getVelocity() const {
-    if (_body != nullptr) {
-        return _body->getLinearVelocity();
-    }
-    return Vec2::ZERO;
-}
-
-void Obstacle::setVelocity(const Vec2& vel) {
-    if (_body != nullptr) {
-        _body->setLinearVelocity(vel);
-    }
+void Obstacle::applyForce(Vec2 direction, float amplitude) {
+    if (_body == nullptr) return;
+    direction.normalize().scale(amplitude);
+    b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
+    getBody()->ApplyForceToCenter(forceVec, true);
 }
 
 void Obstacle::update(float dt) {
     if (_body != nullptr && _node != nullptr) {
-        _node->setPosition(_body->getPosition());
+        _node->setPosition(getPosition() * PHYSICS_SCALE);
+        _node->setAngle(getAngle());
     }
 }
 

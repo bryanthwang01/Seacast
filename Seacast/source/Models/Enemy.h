@@ -3,13 +3,21 @@
 
 #include <cugl/cugl.h>
 
-class Enemy {
+class Enemy : public physics2::PolygonObstacle {
+public:
+    enum Type {
+        BASIC,
+        ROWBOAT,
+        SHARK,
+        EAGLE
+    };
+
 private:
     /** Visual node */
     std::shared_ptr<cugl::scene2::SceneNode> _node;
 
     /** Physics body */
-    std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
+    //std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
 
     /** Texture used to draw the enemy */
     std::shared_ptr<cugl::graphics::Texture> _texture;
@@ -23,6 +31,9 @@ private:
     /** Current remaining cooldown time */
     float _shootTimer;
 
+    // Enemy type
+    Type _type;
+
 public:
     Enemy();
 
@@ -35,9 +46,14 @@ public:
      *
      * @return true if initialization succeeds
      */
-    bool init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
-              const std::shared_ptr<cugl::physics2::PolygonObstacle>& body,
-              const std::shared_ptr<cugl::graphics::Texture>& texture);
+    //bool init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
+    //          const std::shared_ptr<cugl::physics2::PolygonObstacle>& body,
+    //          const std::shared_ptr<cugl::graphics::Texture>& texture);
+
+    /**
+    * Initialize the enemy
+    */
+    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
 
     /**
      * Returns the visual node.
@@ -51,14 +67,8 @@ public:
      *
      * @return the physics body
      */
-    std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
+    //std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
 
-    /**
-     * Returns the enemy position in world coordinates.
-     *
-     * @return the current position
-     */
-    cugl::Vec2 getPosition() const;
 
     /**
      * Sets the enemy position.
