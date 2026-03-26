@@ -12,6 +12,7 @@
 #include "AIController.h"
 #include "PhysicsController.h"
 #include "DeckController.h"
+#include "../BodyData.h"
 
 class GameplayController
 {
@@ -20,6 +21,8 @@ public:
     GameplayController();
 
     void loadAssets(const std::shared_ptr<cugl::AssetManager> &assets);
+
+    void loadLevel(const std::shared_ptr<cugl::JsonValue> &level);
 
     void init(cugl::Size screenSize);
 
@@ -46,8 +49,8 @@ public:
 
     void postUpdate(float dt);
 
-    Vec2 getPlayerPos();
-    
+    cugl::Vec2 getPlayerPos();
+
     void reset();
 
 private:
@@ -62,7 +65,9 @@ private:
     std::shared_ptr<scene2::SceneNode> _aboveWaterLayer; // Projectiles
     std::shared_ptr<scene2::SceneNode> _topLayer; // Wind effects
 
-    Size _screenSize;
+    cugl::Size _screenSize;
+    float _joystickOuterSize;
+    float _joystickInnerSize;
 
     /**
      * Draws the left-half-screen joystick.
@@ -70,6 +75,15 @@ private:
      * @param batch     The sprite batch to draw to
      */
     void drawJoystick(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
+
+    /**
+     * Spawns a projectile fired by an enemy toward the player.
+     *
+     * @param enemy     The firing enemy
+     * @param player    The target player
+     */
+    void spawnEnemyProjectile(const std::shared_ptr<Enemy>& enemy,
+                              const std::shared_ptr<PlayerShip>& player);
 
     /** The state of the deck */
     bool _deckIsOpen;
@@ -100,7 +114,10 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckTexture;
+    std::shared_ptr<cugl::graphics::Texture> _obstacleTexture;
+    std::shared_ptr<cugl::graphics::Texture> _projectileTexture;
 
+    std::vector<cugl::Vec2> _obstaclePositions;
 
     // Joystick textures
     std::shared_ptr<cugl::graphics::Texture> _joystickInside;

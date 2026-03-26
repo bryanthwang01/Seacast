@@ -153,7 +153,8 @@ void DeckController::postUpdate(float remain){
 * Adds one wizard to the deck, at the nearest point to the center where there is no other wizard.
 */
 void DeckController::addWizard(){
-    
+    shared_ptr<Wizard> newwizard = make_shared<Wizard>(Vec2(0, 0), Vec2(0,0), _wizardRadius);
+    _wizards.emplace_back(newwizard);
 }
     
 /**
@@ -162,7 +163,13 @@ void DeckController::addWizard(){
 * @param num    The number of wizards to remove.
 */
 void DeckController::removeWizard(int num){
-    
+    CULog("Remove 1 wizard");
+    for(int i = 0; i < num; i++)
+    {
+        if (_wizards.size() == 0)
+            throw std::runtime_error("Remove too many wizards!");
+        _wizards.pop_back();
+    }
 }
 
 #pragma mark Attributes

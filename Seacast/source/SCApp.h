@@ -52,6 +52,8 @@ protected:
     std::shared_ptr<cugl::graphics::SpriteBatch> _batch;
     /** The global asset manager */
     std::shared_ptr<cugl::AssetManager> _assets;
+    /** The level file */
+    std::shared_ptr<cugl::JsonValue> _level;
 
     // Player modes
     /** The scene for the game world */

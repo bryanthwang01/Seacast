@@ -11,6 +11,8 @@ bool PhysicsController::init(const Size& display) {
 	_world->activateFilterCallbacks(true);
 	_world->onBeginContact = [this](b2Contact* contact) { this->detectCollision(contact); };
 	_world->shouldCollide = [this](b2Fixture* a, b2Fixture* b) { return this->testForCollision(a, b); };
+    
+    _toDestroy.clear();
 
 	return true;
 }
@@ -93,7 +95,7 @@ PhysicsController::CollisionReport PhysicsController::obstacleCollision(
 void PhysicsController::detectCollision(b2Contact* contact) {
 	physics2::Obstacle* obs1 = reinterpret_cast<physics2::Obstacle*>(
 		contact->GetFixtureA()->GetBody()->GetUserData().pointer);
-	physics2::Obstacle* obs2 = reinterpret_cast<physics2::Obstacle*>(
+	BodyData* obs2 = reinterpret_cast<BodyData*>(
 		contact->GetFixtureB()->GetBody()->GetUserData().pointer);
 
 	if (obs1 == nullptr || obs2 == nullptr) return;

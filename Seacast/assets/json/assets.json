@@ -29,6 +29,12 @@
         },
         "cannonball temp": {
             "file": "textures/cannonball_temp.png"
+        },
+        "projectile": {
+            "file": "textures/projectile.png"
+        },
+        "obstacle": {
+            "file": "textures/obstacle.png"
         }
     },
     "widgets": {
