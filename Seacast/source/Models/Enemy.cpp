@@ -4,82 +4,58 @@
 using namespace cugl;
 
 Enemy::Enemy()
-: _node(nullptr),
-  _body(nullptr),
-  _texture(nullptr),
-  _moveSpeed(3.0f),
-  _shootCooldown(1.5f),
-  _shootTimer(0.0f) {
+:   physics2::PolygonObstacle(),
+    _node(nullptr),
+    _texture(nullptr),
+    _moveSpeed(3.0f),
+    _shootCooldown(1.5f),
+    _shootTimer(0.0f) {
 }
 
-bool Enemy::init(const std::shared_ptr<scene2::SceneNode>& node,
-                 const std::shared_ptr<physics2::PolygonObstacle>& body,
-                 const std::shared_ptr<graphics::Texture>& texture) {
-    if (node == nullptr || body == nullptr || texture == nullptr) {
-        return false;
+bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
+    PHYSICS_SCALE = physics_scale;
+    _type = Type::BASIC;
+    _texture = texture;
+    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
+
+    // Define a simple circle for the cannonball physics
+    PolyFactory factory;
+    float rad = screenSize.height * 0.05f / (2 * PHYSICS_SCALE);
+    Poly2 circlePoly = factory.makeCircle(0, 0, rad);
+
+    // Scale node to match physics units
+    float rad_pix = rad * PHYSICS_SCALE;
+    float scale = (rad_pix * 2.0f) / texture->getSize().width;
+    _node->setScale(scale);
+
+    // Initialize physics parameters
+    if (physics2::PolygonObstacle::init(circlePoly)) {
+        setBodyType(b2_dynamicBody);
+        setDensity(10.0f);
+        setLinearDamping(0.0f);
+        setAngularDamping(2.0f);
+        setRestitution(0);
+        setFriction(0.1f);
+
+        // Set unique bit value for enemy (see physics controller for key)
+        b2Filter filter;
+        filter.categoryBits = 0x0008;
+        setFilterData(filter);
     }
 
-    _node = node;
-    _body = body;
-    _texture = texture;
-
-    _node->setPosition(_body->getPosition());
-    _node->setAngle(_body->getAngle());
-
-    return true;
+    return _node != nullptr;
 }
 
 std::shared_ptr<scene2::SceneNode> Enemy::getNode() const {
     return _node;
 }
 
-std::shared_ptr<physics2::PolygonObstacle> Enemy::getBody() const {
-    return _body;
-}
-
-Vec2 Enemy::getPosition() const {
-    if (_body != nullptr) {
-        return _body->getPosition();
-    }
-    return Vec2::ZERO;
-}
-
-void Enemy::setPosition(const Vec2& pos) {
-    if (_body != nullptr) {
-        _body->setPosition(pos);
-    }
-    if (_node != nullptr) {
-        _node->setPosition(pos);
-    }
-}
-
-Vec2 Enemy::getVelocity() const {
-    if (_body != nullptr) {
-        return _body->getLinearVelocity();
-    }
-    return Vec2::ZERO;
-}
-
-void Enemy::setVelocity(const Vec2& vel) {
-    if (_body != nullptr) {
-        _body->setLinearVelocity(vel);
-    }
-}
-
-float Enemy::getAngle() const {
-    if (_body != nullptr) {
-        return _body->getAngle();
-    }
-    return 0.0f;
-}
-
-void Enemy::setAngle(float angle) {
-    if (_body != nullptr) {
-        _body->setAngle(angle);
-    }
-    if (_node != nullptr) {
-        _node->setAngle(angle);
-    }
+void Enemy::spawn(const Vec2& pos, const Vec2& velocity, float angle = M_PI_2) {
+    setPosition(pos);
+    setLinearVelocity(velocity);
+    setAngle(angle);
+    _isDestroyed = false;
 }
 
 float Enemy::getMoveSpeed() const {
@@ -114,6 +90,13 @@ void Enemy::resetShootTimer() {
     _shootTimer = _shootCooldown;
 }
 
+void Enemy::setPhysicsVelocity(const Vec2& vel) {
+    b2Vec2 currVel = getBody()->GetLinearVelocity();
+    b2Vec2 velocityChange = b2Vec2(vel.x, vel.y) - currVel;
+    b2Vec2 impulse = getBody()->GetMass() * velocityChange;
+    getBody()->ApplyLinearImpulse(impulse, getBody()->GetWorldCenter(), true);
+}
+
 void Enemy::moveTowards(const Vec2& target, float speed) {
     Vec2 dir = target - getPosition();
 
@@ -123,7 +106,7 @@ void Enemy::moveTowards(const Vec2& target, float speed) {
     }
 
     dir.normalize();
-    setVelocity(dir * speed);
+    setPhysicsVelocity(dir * speed);
 }
 
 void Enemy::moveInDirection(const Vec2& dir, float speed) {
@@ -135,11 +118,11 @@ void Enemy::moveInDirection(const Vec2& dir, float speed) {
     }
 
     move.normalize();
-    setVelocity(move * speed);
+    setPhysicsVelocity(move * speed);
 }
 
 void Enemy::stop() {
-    setVelocity(Vec2::ZERO);
+    setPhysicsVelocity(Vec2::ZERO);
 }
 
 void Enemy::faceTowards(const Vec2& target) {
@@ -159,8 +142,8 @@ void Enemy::update(float dt) {
     }
 
     if (_body != nullptr && _node != nullptr) {
-        _node->setPosition(_body->getPosition());
-        _node->setAngle(_body->getAngle());
+        _node->setPosition(getPosition() * PHYSICS_SCALE);
+        _node->setAngle(getAngle());
     }
 }
 

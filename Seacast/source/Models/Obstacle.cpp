@@ -29,7 +29,7 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
         setRestitution(0);
         setFriction(0.1f);
 
-        // Set unique bit value for projectile (see physics controller for key)
+        // Set unique bit value for obstacle (see physics controller for key)
         b2Filter filter;
         filter.categoryBits = 0x0010;
         setFilterData(filter);
@@ -40,6 +40,18 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
 
 std::shared_ptr<scene2::SceneNode> Obstacle::getNode() const {
     return _node;
+}
+
+Obstacle::Type Obstacle::getType() const {
+    return _type;
+}
+
+void Obstacle::spawn(const Vec2& pos, const Vec2& velocity, int lifetime = -1, float angle = M_PI_2) {
+    setPosition(pos);
+    setLinearVelocity(velocity);
+    setAngle(angle);
+    _lifetime = lifetime;
+    _isDestroyed = false;
 }
 
 void Obstacle::applyForce(Vec2 direction, float amplitude) {

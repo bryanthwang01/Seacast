@@ -13,6 +13,9 @@ public:
     };
 
 private:
+    // Physics scale
+    float PHYSICS_SCALE;
+
     /** Visual node */
     std::shared_ptr<cugl::scene2::SceneNode> _node;
 
@@ -33,6 +36,9 @@ private:
 
     // Enemy type
     Type _type;
+
+    // Is destroyed tracker
+    bool _isDestroyed;
 
 public:
     Enemy();
@@ -62,48 +68,11 @@ public:
      */
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
 
-    /**
-     * Returns the physics body.
-     *
-     * @return the physics body
-     */
-    //std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
+    void spawn(const Vec2& pos, const Vec2& velocity, float angle = M_PI_2);
 
-
-    /**
-     * Sets the enemy position.
-     *
-     * @param pos   The new position
-     */
-    void setPosition(const cugl::Vec2& pos);
-
-    /**
-     * Returns the enemy linear velocity.
-     *
-     * @return the current velocity
-     */
-    cugl::Vec2 getVelocity() const;
-
-    /**
-     * Sets the enemy linear velocity.
-     *
-     * @param vel   The new velocity
-     */
-    void setVelocity(const cugl::Vec2& vel);
-
-    /**
-     * Returns the enemy angle in radians.
-     *
-     * @return the current angle
-     */
-    float getAngle() const;
-
-    /**
-     * Sets the enemy angle in radians.
-     *
-     * @param angle The new angle
-     */
-    void setAngle(float angle);
+    // Temporary way to turn velocity setting into the physics environment
+    // Applies a restoring impulse to set the current velocity to inputted one
+    void setPhysicsVelocity(const Vec2& vel);
 
     /**
      * Returns the default movement speed.
