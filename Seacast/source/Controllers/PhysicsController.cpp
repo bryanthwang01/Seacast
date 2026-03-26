@@ -62,32 +62,34 @@ bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 
 PhysicsController::CollisionReport PhysicsController::projectileCollision(
 	Projectile* proj, physics2::Obstacle* other) {
-	(void)proj;
-	(void)other;
+	//(void)proj;
+	//(void)other;
+
+	// TODO: based on what the other is, create a report for all things that need to be added/destroyed
 	CollisionReport report;
 	return report;
 }
 
 PhysicsController::CollisionReport PhysicsController::fieldCollision(
 	Field* field, physics2::Obstacle* other) {
-	(void)field;
-	(void)other;
+	//(void)field;
+	//(void)other;
 	CollisionReport report;
 	return report;
 }
 
 PhysicsController::CollisionReport PhysicsController::enemyCollision(
 	Enemy* enemy, physics2::Obstacle* other) {
-	(void)enemy;
-	(void)other;
+	//(void)enemy;
+	//(void)other;
 	CollisionReport report;
 	return report;
 }
 
 PhysicsController::CollisionReport PhysicsController::obstacleCollision(
 	Obstacle* obs, physics2::Obstacle* other) {
-	(void)obs;
-	(void)other;
+	//(void)obs;
+	//(void)other;
 	CollisionReport report;
 	return report;
 }
@@ -106,12 +108,13 @@ void PhysicsController::detectCollision(b2Contact* contact) {
 	// obs1 should now always be whichever category is first (lower int)
 
 	// See .h file for descriptions of each of these methods
-	if (cat1 == 0x0002) reports.push_back(projectileCollision(reinterpret_cast<Projectile*>(obs1), obs2));
-	if (cat1 == 0x0004) reports.push_back(fieldCollision(reinterpret_cast<Field*>(obs1), obs2));
-	if (cat1 == 0x0008) reports.push_back(enemyCollision(reinterpret_cast<Enemy*>(obs1), obs2));
-	if (cat1 == 0x0010) reports.push_back(obstacleCollision(reinterpret_cast<Obstacle*>(obs1), obs2));
+	if (cat1 == CollisionCategory::PROJECTILE) reports.push_back(projectileCollision(reinterpret_cast<Projectile*>(obs1), obs2));
+	if (cat1 == CollisionCategory::FIELD) reports.push_back(fieldCollision(reinterpret_cast<Field*>(obs1), obs2));
+	if (cat1 == CollisionCategory::ENEMY) reports.push_back(enemyCollision(reinterpret_cast<Enemy*>(obs1), obs2));
+	if (cat1 == CollisionCategory::OBSTACLE) reports.push_back(obstacleCollision(reinterpret_cast<Obstacle*>(obs1), obs2));
 }
 
+// Returns a report of all collisions: what objects to delete/add after physics world update
 vector<PhysicsController::CollisionReport> PhysicsController::update(float dt) {
 	_world->update(dt);
 	auto output = reports;

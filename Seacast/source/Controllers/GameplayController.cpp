@@ -578,6 +578,8 @@ cugl::Vec2 GameplayController::getPlayerPos()
     return cugl::Vec2::ZERO;
 }
 
+
+// TODO: actual object creation happens in physics controller, here we should just add it to the game logic
 void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy>& enemy,
                                               const std::shared_ptr<PlayerShip>& player)
 {
@@ -612,6 +614,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy>& enem
     }
     aimDir.normalize();
 
+    // TODO: use projectile init and then spawn methods for this
     bool ok = projectile->init(Projectile::CANNONBALL, _screenSize, spawnPos, PHYSICS_SCALE, _projectileTexture);
     if (!ok || projectile->getBody() == nullptr)
     {
