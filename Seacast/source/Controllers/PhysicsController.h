@@ -38,7 +38,7 @@ private:
     shared_ptr<physics2::ObstacleWorld> _world;
     vector<shared_ptr<physics2::BoxObstacle>> walls;
     
-    set<BodyData*> _toDestroy;
+    //set<BodyData*> _toDestroy;
 
     vector<CollisionReport> reports;
 
@@ -75,7 +75,7 @@ public:
     
     bool testForCollision(b2Fixture* a, b2Fixture* b);
     
-    set<BodyData*> getToDestroy() {return _toDestroy;}
+    //set<BodyData*> getToDestroy() {return _toDestroy;}
     
     shared_ptr<cugl::physics2::ObstacleWorld> getWorld() {return _world;}
 
