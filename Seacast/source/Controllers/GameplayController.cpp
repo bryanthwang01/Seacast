@@ -47,7 +47,7 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
     float scaleFactor = 1.0f; // Used to turn grid coords into physics coords
     _worldSize = Size(scaleFactor * mapWidth, scaleFactor * mapHeight);
     //level->get("tilesets")->get("tiles")->get("0")->getString("type");
-    std::vector<int> map = level->get("layers")->get("data")->asIntArray();
+    map = level->get("layers")->get("data")->asIntArray();
     // 0: Rock
     // 1: Player_Spawn
     // 2: Enemy_Spawn
@@ -161,7 +161,7 @@ void GameplayController::startGameplay() {
     _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
 
     _physicsController->addObstacle(_playerShip);
-    _playerShip->spawn(_playerSpawnPosition, Vec2::ZERO);
+    _playerShip->spawn(Vec2(_screenSize.width/(2*PHYSICS_SCALE), _screenSize.height/(2*PHYSICS_SCALE)), Vec2::ZERO);
 
     if (_inWaterLayer && _playerShip->getNode())
     {
@@ -800,37 +800,37 @@ void GameplayController::postUpdate(float dt)
 //        _playerShip->update(dt);
 //    }
 
-    for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
-    {
-        if (*it)
-        {
-            (*it)->update(dt);
-        }
-    }
-
-    for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
-    {
-        if (*it && (*it)->getBody() != nullptr)
-        {
-            (*it)->update(dt);
-        }
-    }
-
-    for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
-    {
-        if (*it && (*it)->getBody() != nullptr)
-        {
-            (*it)->update(dt);
-        }
-    }
-
-    for (auto it = _fields.begin(); it != _fields.end(); ++it)
-    {
-        if (*it && (*it)->getBody() != nullptr)
-        {
-            (*it)->update(dt);
-        }
-    }
+//    for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
+//    {
+//        if (*it)
+//        {
+//            (*it)->update(dt);
+//        }
+//    }
+//
+//    for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
+//    {
+//        if (*it && (*it)->getBody() != nullptr)
+//        {
+//            (*it)->update(dt);
+//        }
+//    }
+//
+//    for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
+//    {
+//        if (*it && (*it)->getBody() != nullptr)
+//        {
+//            (*it)->update(dt);
+//        }
+//    }
+//
+//    for (auto it = _fields.begin(); it != _fields.end(); ++it)
+//    {
+//        if (*it && (*it)->getBody() != nullptr)
+//        {
+//            (*it)->update(dt);
+//        }
+//    }
 }
 
 cugl::Vec2 GameplayController::getPlayerPos()

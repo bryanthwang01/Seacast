@@ -91,8 +91,8 @@ void PhysicsController::projectileCollision(
 		return; // Do not delete projectile
 	}
 	case CollisionCategory::ENEMY: {
-		Enemy* enemy = reinterpret_cast<Enemy*>(other);
-		enemy->setDestroyed(true);
+//		Enemy* enemy = reinterpret_cast<Enemy*>(other);
+//		enemy->setDestroyed(true);
 		break;
 	}
 	case CollisionCategory::PLAYER_SHIP: {
@@ -109,7 +109,9 @@ void PhysicsController::projectileCollision(
 	default:
 		break;
 	}
-	proj->setDestroyed(true);
+    if (cat2 != CollisionCategory::ENEMY){
+        proj->setDestroyed(true);
+    }
 }
 
 void PhysicsController::fieldCollision(
@@ -205,12 +207,15 @@ void PhysicsController::detectCollision(b2Contact* contact) {
 	uint16 cat2 = obs2->getFilterData().categoryBits;
     
 	// Remove redundancies in comparisons
-	if (cat1 > cat2) std::swap(obs1, obs2);
+    if (cat1 > cat2){
+        std::swap(cat1, cat2);
+        swap(obs1,obs2);
+    }
     
     if (cat1 == CollisionCategory::PLAYER_SHIP) {
             swap(cat1, cat2);
             swap(obs1,obs2);
-        }
+    }
     
 	// obs1 should now always be whichever category is first (lower int)
 

@@ -8,7 +8,7 @@ Enemy::Enemy()
     _node(nullptr),
     _texture(nullptr),
     _moveSpeed(3.0f),
-    _shootCooldown(1.5f),
+    _shootCooldown(3.0f),
     _shootTimer(0.0f) {
 }
 
