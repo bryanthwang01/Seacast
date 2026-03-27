@@ -61,7 +61,7 @@ bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 }
 
 void PhysicsController::projectileCollision(
-	Projectile* proj, physics2::PolygonObstacle* other) {
+	Projectile* proj, physics2::Obstacle* other) {
 	//(void)proj;
 	//(void)other;
 
@@ -99,7 +99,7 @@ void PhysicsController::projectileCollision(
 }
 
 void PhysicsController::fieldCollision(
-	Field* field, physics2::PolygonObstacle* other) {
+	Field* field, physics2::Obstacle* other) {
 	//(void)field;
 	//(void)other;
 
@@ -128,7 +128,7 @@ void PhysicsController::fieldCollision(
 }
 
 void PhysicsController::enemyCollision(
-	Enemy* enemy, physics2::PolygonObstacle* other) {
+	Enemy* enemy, physics2::Obstacle* other) {
 	//(void)enemy;
 	//(void)other;
 
@@ -156,7 +156,7 @@ void PhysicsController::enemyCollision(
 }
 
 void PhysicsController::obstacleCollision(
-	Obstacle* obs, physics2::PolygonObstacle* other) {
+	Obstacle* obs, physics2::Obstacle* other) {
 	//(void)obs;
 	//(void)other;
 
@@ -179,9 +179,9 @@ void PhysicsController::obstacleCollision(
 }
 
 void PhysicsController::detectCollision(b2Contact* contact) {
-	physics2::PolygonObstacle* obs1 = reinterpret_cast<physics2::PolygonObstacle*>(
+	physics2::Obstacle* obs1 = reinterpret_cast<physics2::Obstacle*>(
 		contact->GetFixtureA()->GetBody()->GetUserData().pointer);
-	physics2::PolygonObstacle* obs2 = reinterpret_cast<physics2::PolygonObstacle*>(
+	physics2::Obstacle* obs2 = reinterpret_cast<physics2::Obstacle*>(
 		contact->GetFixtureB()->GetBody()->GetUserData().pointer);
 
 	if (obs1 == nullptr || obs2 == nullptr) return;
@@ -190,6 +190,8 @@ void PhysicsController::detectCollision(b2Contact* contact) {
 	// Remove redundancies in comparisons
 	if (cat1 > cat2) std::swap(obs1, obs2); 
 	// obs1 should now always be whichever category is first (lower int)
+
+	// NOTE: this relies on WALL being the highest filter value!!!!!
 
 	// See .h file for descriptions of each of these methods
 	switch (cat1) {

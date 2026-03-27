@@ -23,17 +23,57 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
 
 void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level)
 {
+    //_obstaclePositions.clear();
+    //auto obstacles = level->get("obstacles");
+    //for (int i = 0; i < obstacles->size(); i++)
+    //{
+    //    _obstaclePositions.emplace_back(
+    //        cugl::Vec2(obstacles->get(i)->getFloat("x"),
+    //                   obstacles->get(i)->getFloat("y")));
+    //}
+    //auto spawnPoints = level->get("spawn_points");
+    //for (int i = 0; i < spawnPoints->size(); i++) {
+    //    // TODO: add spawn point support
+    //}
+
     _obstaclePositions.clear();
-    auto obstacles = level->get("obstacles");
-    for (int i = 0; i < obstacles->size(); i++)
-    {
-        _obstaclePositions.emplace_back(
-            cugl::Vec2(obstacles->get(i)->getFloat("x"),
-                       obstacles->get(i)->getFloat("y")));
-    }
-    auto spawnPoints = level->get("spawn_points");
-    for (int i = 0; i < spawnPoints->size(); i++) {
-        // TODO: add spawn point support
+    _enemySpawnPositions.clear();
+    _borderPositions.clear();
+
+    // 2. Get Map Meta-Data for coordinate conversion
+    // Tiled stores these in pixels (width * tilewidth)
+    int mapHeight = level->get("layers")->getInt("height");
+    int mapWidth = level->get("layers")->getInt("width");
+    float scaleFactor = 1.0f; // Used to turn grid coords into physics coords
+    //level->get("tilesets")->get("tiles")->get("0")->getString("type");
+    std::vector<int> map = level->get("layers")->get("data")->asIntArray();
+    // 0: Rock
+    // 1: Player_Spawn
+    // 2: Enemy_Spawn
+    // 3: World_Border
+    // 4: Blank
+
+    for (int i = 0; i < mapHeight; i++) {
+        for (int j = 0; j < mapWidth; j++) {
+            cugl::Vec2 position = cugl::Vec2(j, mapHeight - i);
+            position.scale(scaleFactor);
+            switch (map[i * mapWidth + j]) {
+            case 0:    // 0: Rock
+                _obstaclePositions.emplace_back(position);
+                break;
+            case 1:    // 1: Player_Spawn
+                _playerSpawnPosition = position;
+                break;
+            case 2:    // 2: Enemy_Spawn
+                _enemySpawnPositions.emplace_back(position);
+                break;
+            case 3:    // 3: World_Border
+                _borderPositions.emplace_back(position);
+                break;
+            default:
+                break;
+            }
+        }
     }
 }
 
@@ -139,6 +179,10 @@ void GameplayController::startGameplay() {
     enemy->setShootCooldown(1.2f);
     _enemies.push_back(enemy);
     _physicsController->addObstacle(enemy);
+    if (_inWaterLayer && enemy->getNode())
+    {
+        _inWaterLayer->addChild(enemy->getNode());
+    }
     //BodyData* data = new BodyData(ObjectType::ENEMY, std::static_pointer_cast<void>(enemy));
     //enemy->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
 
@@ -267,7 +311,6 @@ void GameplayController::update(float dt) {
 
     // Do collision resolutions (add things)
     for (auto it = toAdd.begin(); it != toAdd.end();) {
-        if ((*it)->getFilterData().categoryBits == PhysicsController::CollisionCategory::ENEMY);
         switch ((*it)->getFilterData().categoryBits) {
         case PhysicsController::CollisionCategory::ENEMY:
             break;
@@ -836,6 +879,9 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy>& enem
 
     _physicsController->addObstacle(projectile);
     _projectiles.push_back(projectile);
+    if (_aboveWaterLayer && projectile->getNode()) {
+        _aboveWaterLayer->addChild(projectile->getNode());
+    }
     //BodyData* data = new BodyData(ObjectType::PROJECTILE, std::static_pointer_cast<void>(projectile));
     //projectile->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
 }

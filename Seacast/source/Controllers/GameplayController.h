@@ -129,6 +129,9 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _projectileTexture;
 
     std::vector<cugl::Vec2> _obstaclePositions;
+    std::vector<cugl::Vec2> _enemySpawnPositions;
+    std::vector<cugl::Vec2> _borderPositions;
+    cugl::Vec2 _playerSpawnPosition;
 
     // Joystick textures
     std::shared_ptr<cugl::graphics::Texture> _joystickInside;

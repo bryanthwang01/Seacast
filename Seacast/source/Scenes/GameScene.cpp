@@ -75,6 +75,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
         if (down) {
             _deckIsOpen = false;
             _gameplayController.reset();
+            _gameplayController.startGameplay();
         }
     });
     addChild(pauseScene);

@@ -59,16 +59,16 @@ public:
     void detectCollision(b2Contact* contact);
 
     // Run first if either object is a projectile
-    void projectileCollision(Projectile* proj, physics2::PolygonObstacle* other);
+    void projectileCollision(Projectile* proj, physics2::Obstacle* other);
 
     // Run if either object is a field (no projectiles)
-    void fieldCollision(Field* field, physics2::PolygonObstacle* other);
+    void fieldCollision(Field* field, physics2::Obstacle* other);
 
     // Run if either object is an enemy (no projectiles or fields)
-    void enemyCollision(Enemy* enemy, physics2::PolygonObstacle* other);
+    void enemyCollision(Enemy* enemy, physics2::Obstacle* other);
 
     // Run if either object is an obstacle (no projectiles, fields, or enemies)
-    void obstacleCollision(Obstacle* obs, physics2::PolygonObstacle* other);
+    void obstacleCollision(Obstacle* obs, physics2::Obstacle* other);
     
     bool testForCollision(b2Fixture* a, b2Fixture* b);
     
