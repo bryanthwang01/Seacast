@@ -53,6 +53,7 @@ public:
 
     void setDeck(bool isOpen) { _deckIsOpen = isOpen; }
 
+    // Updates all game entity nodes to match physics body
     void postUpdate(float dt);
 
     cugl::Vec2 getPlayerPos();
@@ -92,6 +93,8 @@ private:
      */
     void spawnEnemyProjectile(const std::shared_ptr<Enemy>& enemy,
                               const std::shared_ptr<PlayerShip>& player);
+
+    void spawnIceberg(const Vec2& position);
 
     /** The state of the deck */
     bool _deckIsOpen;

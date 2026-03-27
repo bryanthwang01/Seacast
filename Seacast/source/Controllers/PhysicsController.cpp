@@ -60,44 +60,36 @@ bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 	return true;
 }
 
-PhysicsController::CollisionReport PhysicsController::projectileCollision(
-	Projectile* proj, physics2::Obstacle* other) {
+void PhysicsController::projectileCollision(
+	Projectile* proj, physics2::PolygonObstacle* other) {
 	//(void)proj;
 	//(void)other;
 
-	// TODO: based on what the other is, create a report for all things that need to be added/destroyed
-	CollisionReport report;
-	return report;
+	// TODO: based on what the other is, create any entities to be added
 }
 
-PhysicsController::CollisionReport PhysicsController::fieldCollision(
-	Field* field, physics2::Obstacle* other) {
+void PhysicsController::fieldCollision(
+	Field* field, physics2::PolygonObstacle* other) {
 	//(void)field;
 	//(void)other;
-	CollisionReport report;
-	return report;
 }
 
-PhysicsController::CollisionReport PhysicsController::enemyCollision(
-	Enemy* enemy, physics2::Obstacle* other) {
+void PhysicsController::enemyCollision(
+	Enemy* enemy, physics2::PolygonObstacle* other) {
 	//(void)enemy;
 	//(void)other;
-	CollisionReport report;
-	return report;
 }
 
-PhysicsController::CollisionReport PhysicsController::obstacleCollision(
-	Obstacle* obs, physics2::Obstacle* other) {
+void PhysicsController::obstacleCollision(
+	Obstacle* obs, physics2::PolygonObstacle* other) {
 	//(void)obs;
 	//(void)other;
-	CollisionReport report;
-	return report;
 }
 
 void PhysicsController::detectCollision(b2Contact* contact) {
-	physics2::Obstacle* obs1 = reinterpret_cast<physics2::Obstacle*>(
+	physics2::PolygonObstacle* obs1 = reinterpret_cast<physics2::PolygonObstacle*>(
 		contact->GetFixtureA()->GetBody()->GetUserData().pointer);
-	physics2::Obstacle* obs2 = reinterpret_cast<physics2::Obstacle*>(
+	physics2::PolygonObstacle* obs2 = reinterpret_cast<physics2::PolygonObstacle*>(
 		contact->GetFixtureB()->GetBody()->GetUserData().pointer);
 
 	if (obs1 == nullptr || obs2 == nullptr) return;
@@ -108,16 +100,16 @@ void PhysicsController::detectCollision(b2Contact* contact) {
 	// obs1 should now always be whichever category is first (lower int)
 
 	// See .h file for descriptions of each of these methods
-	if (cat1 == CollisionCategory::PROJECTILE) reports.push_back(projectileCollision(reinterpret_cast<Projectile*>(obs1), obs2));
-	if (cat1 == CollisionCategory::FIELD) reports.push_back(fieldCollision(reinterpret_cast<Field*>(obs1), obs2));
-	if (cat1 == CollisionCategory::ENEMY) reports.push_back(enemyCollision(reinterpret_cast<Enemy*>(obs1), obs2));
-	if (cat1 == CollisionCategory::OBSTACLE) reports.push_back(obstacleCollision(reinterpret_cast<Obstacle*>(obs1), obs2));
+	if (cat1 == CollisionCategory::PROJECTILE) projectileCollision(reinterpret_cast<Projectile*>(obs1), obs2);
+	if (cat1 == CollisionCategory::FIELD) fieldCollision(reinterpret_cast<Field*>(obs1), obs2);
+	if (cat1 == CollisionCategory::ENEMY) enemyCollision(reinterpret_cast<Enemy*>(obs1), obs2);
+	if (cat1 == CollisionCategory::OBSTACLE) obstacleCollision(reinterpret_cast<Obstacle*>(obs1), obs2);
 }
 
 // Returns a report of all collisions: what objects to delete/add after physics world update
-vector<PhysicsController::CollisionReport> PhysicsController::update(float dt) {
+vector<shared_ptr<physics2::PolygonObstacle>> PhysicsController::update(float dt) {
 	_world->update(dt);
-	auto output = reports;
-	reports.clear();
+	auto output = toAdd;
+	toAdd.clear();
 	return output;
 }

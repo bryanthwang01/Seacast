@@ -43,8 +43,7 @@ public:
      * @return true if the enemy should shoot
      */
     bool shouldShoot(const std::shared_ptr<Enemy>& enemy,
-                     const std::shared_ptr<PlayerShip>& player,
-                     float dt);
+                     const std::shared_ptr<PlayerShip>& player);
 
     /**
      * Sets the preferred stopping distance.

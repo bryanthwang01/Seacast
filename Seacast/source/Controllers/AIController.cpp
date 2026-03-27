@@ -40,8 +40,7 @@ void AIController::updateEnemy(const std::shared_ptr<Enemy>& enemy,
 }
 
 bool AIController::shouldShoot(const std::shared_ptr<Enemy>& enemy,
-                               const std::shared_ptr<PlayerShip>& player,
-                               float dt) {
+                               const std::shared_ptr<PlayerShip>& player) {
     if (enemy == nullptr || player == nullptr) {
         return false;
     }

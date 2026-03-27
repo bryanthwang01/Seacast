@@ -26,11 +26,6 @@ public:
         WALL = 0x0011
     };
 
-    struct CollisionReport {
-        vector<Obstacle*> toBeDestroyed;
-        vector<Obstacle*> toBeAdded;
-    };
-
 private:
 
     const float PHYSICS_SCALE;
@@ -40,7 +35,7 @@ private:
     
     //set<BodyData*> _toDestroy;
 
-    vector<CollisionReport> reports;
+    vector<shared_ptr<physics2::PolygonObstacle>> toAdd;
 
 public:
 
@@ -64,16 +59,16 @@ public:
     void detectCollision(b2Contact* contact);
 
     // Run first if either object is a projectile
-    CollisionReport projectileCollision(Projectile* proj, physics2::Obstacle* other);
+    void projectileCollision(Projectile* proj, physics2::PolygonObstacle* other);
 
     // Run if either object is a field (no projectiles)
-    CollisionReport fieldCollision(Field* field, physics2::Obstacle* other);
+    void fieldCollision(Field* field, physics2::PolygonObstacle* other);
 
     // Run if either object is an enemy (no projectiles or fields)
-    CollisionReport enemyCollision(Enemy* enemy, physics2::Obstacle* other);
+    void enemyCollision(Enemy* enemy, physics2::PolygonObstacle* other);
 
     // Run if either object is an obstacle (no projectiles, fields, or enemies)
-    CollisionReport obstacleCollision(Obstacle* obs, physics2::Obstacle* other);
+    void obstacleCollision(Obstacle* obs, physics2::PolygonObstacle* other);
     
     bool testForCollision(b2Fixture* a, b2Fixture* b);
     
@@ -81,7 +76,7 @@ public:
     
     shared_ptr<cugl::physics2::ObstacleWorld> getWorld() {return _world;}
 
-    vector<CollisionReport> update(float dt);
+    vector<shared_ptr<physics2::PolygonObstacle>> update(float dt);
 
     void dispose();
 };
