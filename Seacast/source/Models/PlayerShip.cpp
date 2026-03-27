@@ -7,6 +7,8 @@ PlayerShip::PlayerShip() : physics2::PolygonObstacle(), _node(nullptr) {}
 
 bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl::graphics::Texture> texture) {
     PHYSICS_SCALE = physics_scale;
+    _hitCooldownMax = 30;
+    _hitCooldown = 0;
     _texture = texture;
     _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
@@ -119,12 +121,23 @@ void PlayerShip::applyRotationalForce(Vec2 direction, float force) {
 //    return 0.0f;
 //}
 
+bool PlayerShip::setHit(const bool wasHit) {
+    if (_hitCooldown == 0) {
+        _wasHit = wasHit;
+        _hitCooldown = _hitCooldownMax;
+    }
+}
+
 void PlayerShip::update(float dt) {
     if (_body != nullptr && _node != nullptr) {
         //_node->setPosition(_body->getPosition());
         //_node->setAngle(_body->getAngle());
         _node->setPosition(getPosition() * PHYSICS_SCALE);
         _node->setAngle(getAngle());
+
+        // Only let wasHit be true for one tick
+        if (_hitCooldown != _hitCooldownMax) _wasHit = false;
+        if (_hitCooldown < 0) _hitCooldown--;
     }
 }
 

@@ -45,6 +45,7 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
     _joystickInnerSize = _joystickOuterSize / 3.0f;
     setWorldNode(worldNode);
     setHUDNode(HUDNode);
+    reset();
 }
 
 void GameplayController::reset()
@@ -188,6 +189,7 @@ void GameplayController::update(float dt) {
 
     // Update player ship
     _playerShip->applyForwardForce(num);
+    if (_playerShip->wasHit()) _deckController->removeWizard(1);
 
     // Update projectiles
     for (auto it = _projectiles.begin(); it != _projectiles.end();) {
@@ -259,10 +261,15 @@ void GameplayController::update(float dt) {
         if ((*it)->getFilterData().categoryBits == PhysicsController::CollisionCategory::ENEMY);
         switch ((*it)->getFilterData().categoryBits) {
         case PhysicsController::CollisionCategory::ENEMY:
+            break;
         case PhysicsController::CollisionCategory::FIELD:
+            break;
         case PhysicsController::CollisionCategory::OBSTACLE:
+            break;
         case PhysicsController::CollisionCategory::PROJECTILE:
+            break;
         default:
+            break;
         }
     }
      

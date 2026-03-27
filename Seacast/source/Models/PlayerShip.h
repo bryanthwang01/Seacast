@@ -12,6 +12,9 @@ private:
     std::shared_ptr<scene2::SpriteNode> _node;
     //std::shared_ptr<physics2::PolygonObstacle> _body;
     std::shared_ptr<graphics::Texture> _texture;
+    bool _wasHit;
+    int _hitCooldownMax;
+    int _hitCooldown;
 
 public:
     PlayerShip();
@@ -31,6 +34,10 @@ public:
     //cugl::Vec2 getPosition() const;
     //cugl::Vec2 getVelocity() const;
     //float getAngle() const;
+
+    bool wasHit() const { return _wasHit; }
+
+    bool setHit(const bool wasHit = true);
 
     void update(float dt);
     

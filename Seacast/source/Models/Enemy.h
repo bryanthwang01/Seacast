@@ -156,6 +156,10 @@ public:
      */
     void faceTowards(const cugl::Vec2& target);
 
+    bool isDestroyed() const { return _isDestroyed; }
+
+    void setDestroyed(bool isDestroyed) { _isDestroyed = isDestroyed; }
+
     /**
      * Updates the enemy state each frame.
      *

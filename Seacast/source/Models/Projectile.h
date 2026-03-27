@@ -31,6 +31,8 @@ public:
 
     bool isDestroyed() const { return _isDestroyed; }
 
+    void setDestroyed(bool isDestroyed) { _isDestroyed = isDestroyed; }
+
     void spawn(const Vec2& pos, const Vec2& velocity, int lifetime = -1, float angle = M_PI_2);
 
     void applyForce(Vec2 direction, float amplitude);
