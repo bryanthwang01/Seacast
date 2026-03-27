@@ -91,7 +91,12 @@ void Enemy::resetShootTimer() {
 
 void Enemy::setPhysicsVelocity(const Vec2& vel) {
     b2Vec2 currVel = getBody()->GetLinearVelocity();
-    b2Vec2 velocityChange = b2Vec2(vel.x, vel.y) - currVel;
+    Vec2 targetVel = vel;
+    if (targetVel.lengthSquared() > _moveSpeed * _moveSpeed) {
+        targetVel.normalize();
+        targetVel *= _moveSpeed;
+    }
+    b2Vec2 velocityChange = b2Vec2(targetVel.x, targetVel.y) - currVel;
     b2Vec2 impulse = getBody()->GetMass() * velocityChange;
     getBody()->ApplyLinearImpulse(impulse, getBody()->GetWorldCenter(), true);
 }

@@ -196,8 +196,8 @@ void GameplayController::startGameplay()
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
         enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
         enemy->spawn(_enemySpawnPositions[i], Vec2::ZERO);
-        enemy->setMoveSpeed(3.0f);
-        enemy->setShootCooldown(4.0f);
+        enemy->setMoveSpeed(1.0f);
+        enemy->setShootCooldown(5.0f);
         _enemies.push_back(enemy);
         _physicsController->addObstacle(enemy);
         if (_inWaterLayer && enemy->getNode())
@@ -231,7 +231,7 @@ void GameplayController::update(float dt)
 
     // Get player spell info
     std::vector<int> spells = _deckController->getSpellNums();
-    float num = static_cast<float>(spells[0]) * 20.0f;
+    float num = static_cast<float>(spells[0]) * 12.0f;
     int numWind = spells[1];
     int numIce = spells[2];
     int numTime = spells[3];
@@ -421,7 +421,7 @@ void GameplayController::update(float dt)
         // All ocean player inputs here
         // Apply a rotational force based on joystick direction
         Vec2 dir = _inputController->getLeftStick().getNormalization();
-        _playerShip->applyRotationalForce(dir, num);
+        _playerShip->applyRotationalForce(dir, num/4);
 
         /* Wind spell: swipe on ocean spawns a moving wind field
          *
@@ -689,7 +689,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
     // Spawn the projectile from the front of the enemy ship
     float muzzleOffset = 1.5f;
     cugl::Vec2 spawnPos = enemyPos + forward * muzzleOffset;
-    float projectileSpeed = 4.0f;
+    float projectileSpeed = 2.0f;
 
     // Aim from the muzzle position to the player position for better accuracy
     cugl::Vec2 aimDir = playerPos - spawnPos;
@@ -703,7 +703,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
     // TODO: use projectile init and then spawn methods for this
     std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>();
     projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _projectileTexture);
-    projectile->spawn(spawnPos, aimDir * projectileSpeed, angle);
+    projectile->spawn(spawnPos, aimDir * projectileSpeed, -1, angle);
 
     _physicsController->addObstacle(projectile);
     _projectiles.push_back(projectile);
