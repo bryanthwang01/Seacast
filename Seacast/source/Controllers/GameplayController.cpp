@@ -44,10 +44,15 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
     int mapWidth = layer->getInt("width");
     std::vector<int> map = layer->get("data")->asIntArray();
 
-    float scaleFactor = 1.0f; // Used to turn grid coords into physics coords
-    _worldSize = Size(scaleFactor * mapWidth, scaleFactor * mapHeight);
+    float physicsWidth = _screenSize.width / PHYSICS_SCALE;
+    float physicsHeight = _screenSize.height / PHYSICS_SCALE;
+    float scaleX = physicsWidth / (float)mapWidth;
+    float scaleY = physicsHeight / (float)mapHeight;
+
+    //Vec2 scaleFactor = 1.0f; // Used to turn grid coords into physics coords
+    _worldSize = Size(physicsWidth, physicsHeight);
     //level->get("tilesets")->get("tiles")->get("0")->getString("type");
-    std::vector<int> map = level->get("layers")->get("data")->asIntArray();
+
     // 0: Rock
     // 1: Player_Spawn
     // 2: Enemy_Spawn
@@ -57,7 +62,7 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
     for (int i = 0; i < mapHeight; i++) {
         for (int j = 0; j < mapWidth; j++) {
             cugl::Vec2 position = cugl::Vec2(j, mapHeight - i);
-            position.scale(scaleFactor);
+            position.scale(scaleX, scaleY);
             switch (map[i * mapWidth + j] - 1) {
             case 0:    // 0: Rock
                 _obstaclePositions.emplace_back(position);

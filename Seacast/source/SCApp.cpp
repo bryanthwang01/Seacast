@@ -90,7 +90,7 @@ void SeacastApp::onStartup() {
     _assets->loadDirectory("json/loading.json");
 
     // Level loading
-    _level = JsonReader::alloc("json/level.json")->readJson();
+    _level = JsonReader::alloc("json/Ocean Map 2.json")->readJson();
 
     // Create a "loading" screen
     _scene = State::LOADING;
