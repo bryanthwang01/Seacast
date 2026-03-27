@@ -50,7 +50,7 @@ std::shared_ptr<scene2::SceneNode> Enemy::getNode() const {
     return _node;
 }
 
-void Enemy::spawn(const Vec2& pos, const Vec2& velocity, float angle = M_PI_2) {
+void Enemy::spawn(const Vec2& pos, const Vec2& velocity, float angle) {
     setPosition(pos);
     setLinearVelocity(velocity);
     setAngle(angle);

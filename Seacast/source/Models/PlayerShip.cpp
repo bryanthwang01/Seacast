@@ -121,7 +121,7 @@ void PlayerShip::applyRotationalForce(Vec2 direction, float force) {
 //    return 0.0f;
 //}
 
-bool PlayerShip::setHit(const bool wasHit) {
+void PlayerShip::setHit(const bool wasHit) {
     if (_hitCooldown == 0) {
         _wasHit = wasHit;
         _hitCooldown = _hitCooldownMax;

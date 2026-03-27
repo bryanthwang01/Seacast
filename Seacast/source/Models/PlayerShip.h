@@ -37,7 +37,7 @@ public:
 
     bool wasHit() const { return _wasHit; }
 
-    bool setHit(const bool wasHit = true);
+    void setHit(const bool wasHit = true);
 
     void update(float dt);
     

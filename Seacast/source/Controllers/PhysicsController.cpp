@@ -67,26 +67,31 @@ void PhysicsController::projectileCollision(
 
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
-	case CollisionCategory::PROJECTILE:
+	case CollisionCategory::PROJECTILE: {
 		Projectile* projectile = reinterpret_cast<Projectile*>(other);
 		projectile->setDestroyed(true);
 		break;
-	case CollisionCategory::FIELD:
+	}
+	case CollisionCategory::FIELD: {
 		Field* field = reinterpret_cast<Field*>(other);
 		// TODO: apply force to projectile
 		return; // Do not delete projectile
-	case CollisionCategory::ENEMY:
+	}
+	case CollisionCategory::ENEMY: {
 		Enemy* enemy = reinterpret_cast<Enemy*>(other);
 		enemy->setDestroyed(true);
 		break;
-	case CollisionCategory::PLAYER_SHIP:
+	}
+	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
 		playerShip->setHit(true);
 		break;
-	case CollisionCategory::OBSTACLE:
+	}
+	case CollisionCategory::OBSTACLE: {
 		Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
 		obstacle->setDestroyed(true);
 		break;
+	}
 	default:
 		break;
 	}
@@ -102,18 +107,21 @@ void PhysicsController::fieldCollision(
 
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
-	case CollisionCategory::ENEMY:
+	case CollisionCategory::ENEMY: {
 		Enemy* enemy = reinterpret_cast<Enemy*>(other);
-		
+
 		break;
-	case CollisionCategory::PLAYER_SHIP:
+	}
+	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
-		
+
 		break;
-	case CollisionCategory::OBSTACLE:
+	}
+	case CollisionCategory::OBSTACLE: {
 		Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
-		
+
 		break;
+	}
 	default:
 		break;
 	}
@@ -126,18 +134,21 @@ void PhysicsController::enemyCollision(
 
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
-	case CollisionCategory::ENEMY:
+	case CollisionCategory::ENEMY: {
 		Enemy* enemy = reinterpret_cast<Enemy*>(other);
 		enemy->setDestroyed(true);
 		break;
-	case CollisionCategory::PLAYER_SHIP:
+	}
+	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
 		playerShip->setHit(true);
 		break;
-	case CollisionCategory::OBSTACLE:
+	}
+	case CollisionCategory::OBSTACLE: {
 		Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
 		obstacle->setDestroyed(true);
 		break;
+	}
 	default:
 		break;
 	}
@@ -151,14 +162,16 @@ void PhysicsController::obstacleCollision(
 
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
-	case CollisionCategory::PLAYER_SHIP:
+	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
 		playerShip->setHit(true);
 		break;
-	case CollisionCategory::OBSTACLE:
+	}
+	case CollisionCategory::OBSTACLE: {
 		Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
 		obstacle->setDestroyed(true);
 		break;
+	}
 	default:
 		break;
 	}
@@ -180,18 +193,22 @@ void PhysicsController::detectCollision(b2Contact* contact) {
 
 	// See .h file for descriptions of each of these methods
 	switch (cat1) {
-	case CollisionCategory::PROJECTILE:
+	case CollisionCategory::PROJECTILE: {
 		projectileCollision(reinterpret_cast<Projectile*>(obs1), obs2);
 		break;
-	case CollisionCategory::FIELD:
+	}
+	case CollisionCategory::FIELD: {
 		fieldCollision(reinterpret_cast<Field*>(obs1), obs2);
 		break;
-	case CollisionCategory::ENEMY:
+	}
+	case CollisionCategory::ENEMY: {
 		enemyCollision(reinterpret_cast<Enemy*>(obs1), obs2);
 		break;
-	case CollisionCategory::OBSTACLE:
+	}
+	case CollisionCategory::OBSTACLE: {
 		obstacleCollision(reinterpret_cast<Obstacle*>(obs1), obs2);
 		break;
+	}
 	default:
 		break;
 	}
@@ -203,4 +220,10 @@ vector<shared_ptr<physics2::PolygonObstacle>> PhysicsController::update(float dt
 	auto output = toAdd;
 	toAdd.clear();
 	return output;
+}
+
+void PhysicsController::dispose() {
+	_world->dispose();
+	walls.clear();
+	toAdd.clear();
 }

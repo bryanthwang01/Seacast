@@ -46,7 +46,7 @@ Obstacle::Type Obstacle::getType() const {
     return _type;
 }
 
-void Obstacle::spawn(const Vec2& pos, int lifetime = -1, float angle = M_PI_2) {
+void Obstacle::spawn(const Vec2& pos, int lifetime, float angle) {
     setPosition(pos);
     setLinearVelocity(Vec2::ZERO);
     setAngle(angle);

@@ -3,7 +3,7 @@
 
 #include <cugl/cugl.h>
 
-class Enemy : public physics2::PolygonObstacle {
+class Enemy : public cugl::physics2::PolygonObstacle {
 public:
     enum Type {
         BASIC,
@@ -59,7 +59,7 @@ public:
     /**
     * Initialize the enemy
     */
-    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
+    bool init(Type type, cugl::Size screenSize, float physics_scale, std::shared_ptr<cugl::graphics::Texture> texture);
 
     /**
      * Returns the visual node.
@@ -68,11 +68,11 @@ public:
      */
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
 
-    void spawn(const Vec2& pos, const Vec2& velocity, float angle = M_PI_2);
+    void spawn(const cugl::Vec2& pos, const cugl::Vec2& velocity, float angle = M_PI_2);
 
     // Temporary way to turn velocity setting into the physics environment
     // Applies a restoring impulse to set the current velocity to inputted one
-    void setPhysicsVelocity(const Vec2& vel);
+    void setPhysicsVelocity(const cugl::Vec2& vel);
 
     /**
      * Returns the default movement speed.
