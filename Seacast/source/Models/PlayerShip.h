@@ -27,6 +27,8 @@ public:
 
     void spawn(const Vec2& pos, const Vec2& velocity, float angle = M_PI_2);
 
+    void applyForce(Vec2 const direction, float mag);
+
     void applyForwardForce(float force);
 
     void applyRotationalForce(Vec2 direction, float force);

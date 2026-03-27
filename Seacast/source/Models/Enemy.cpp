@@ -96,6 +96,13 @@ void Enemy::setPhysicsVelocity(const Vec2& vel) {
     getBody()->ApplyLinearImpulse(impulse, getBody()->GetWorldCenter(), true);
 }
 
+void Enemy::applyForce(Vec2 direction, float amplitude) {
+    if (_body == nullptr) return;
+    direction.normalize().scale(amplitude);
+    b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
+    getBody()->ApplyForceToCenter(forceVec, true);
+}
+
 void Enemy::moveTowards(const Vec2& target, float speed) {
     Vec2 dir = target - getPosition();
 

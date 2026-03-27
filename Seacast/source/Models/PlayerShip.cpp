@@ -107,6 +107,13 @@ void PlayerShip::applyRotationalForce(Vec2 direction, float force) {
     getBody()->ApplyTorque(torque, true);
 }
 
+void PlayerShip::applyForce(Vec2 direction, float amplitude) {
+    if (_body == nullptr) return;
+    direction.normalize().scale(amplitude);
+    b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
+    getBody()->ApplyForceToCenter(forceVec, true);
+}
+
 //Vec2 PlayerShip::getPosition() const {
 //    if (_body != nullptr) {
 //        return _body->getPosition();
