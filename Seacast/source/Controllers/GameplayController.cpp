@@ -179,30 +179,44 @@ void GameplayController::startGameplay() {
     //}
 
     // Initialize a single enemy - TEMPORARY
-    std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
-    enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
-    enemy->spawn(Vec2(bounds.getMaxX() - 6.0f, bounds.getMaxY() - 4.0f), Vec2::ZERO);
-    enemy->setMoveSpeed(3.0f);
-    enemy->setShootCooldown(1.2f);
-    _enemies.push_back(enemy);
-    _physicsController->addObstacle(enemy);
-    if (_inWaterLayer && enemy->getNode())
-    {
-        _inWaterLayer->addChild(enemy->getNode());
+    //std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+    //enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
+    //enemy->spawn(Vec2(bounds.getMaxX() - 6.0f, bounds.getMaxY() - 4.0f), Vec2::ZERO);
+    //enemy->setMoveSpeed(3.0f);
+    //enemy->setShootCooldown(1.2f);
+    //_enemies.push_back(enemy);
+    //_physicsController->addObstacle(enemy);
+    //if (_inWaterLayer && enemy->getNode())
+    //{
+    //    _inWaterLayer->addChild(enemy->getNode());
+    //}
+    for (int i = 0; i < _enemySpawnPositions.size(); i++) {
+        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+        enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
+        enemy->spawn(_enemySpawnPositions[i], Vec2::ZERO);
+        enemy->setMoveSpeed(3.0f);
+        enemy->setShootCooldown(1.2f);
+        _enemies.push_back(enemy);
+        _physicsController->addObstacle(enemy);
+        if (_inWaterLayer && enemy->getNode())
+        {
+            _inWaterLayer->addChild(enemy->getNode());
+        }
     }
-    //BodyData* data = new BodyData(ObjectType::ENEMY, std::static_pointer_cast<void>(enemy));
-    //enemy->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
 
     // Initialize all obstacles
     for (int i = 0; i < _obstaclePositions.size(); i++)
     {
+        std::printf("Obstacle");
         std::shared_ptr<Obstacle> obstacle = std::make_shared<Obstacle>();
         obstacle->init(Obstacle::ROCK, _screenSize, PHYSICS_SCALE, _obstacleTexture);
         obstacle->spawn(_obstaclePositions[i]);
         _obstacles.emplace_back(obstacle);
         _physicsController->addObstacle(obstacle);
-        //BodyData* data = new BodyData(ObjectType::OBSTACLE, std::static_pointer_cast<void>(obstacle));
-        //obstacle->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
+        if (_inWaterLayer && obstacle->getNode())
+        {
+            _inWaterLayer->addChild(obstacle->getNode());
+        }
     }
 }
 
