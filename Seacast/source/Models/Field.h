@@ -39,6 +39,8 @@ public:
 
     Type getType() const;
 
+    float getMagnitude() const { return _magnitude; }
+
     bool isDestroyed() const { return _isDestroyed; }
 
     void setDestroyed(bool isDestroyed) { _isDestroyed = isDestroyed; }

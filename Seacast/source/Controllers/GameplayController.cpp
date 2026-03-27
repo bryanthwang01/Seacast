@@ -178,11 +178,6 @@ void GameplayController::startGameplay()
     {
         _inWaterLayer->addChild(_playerShip->getNode());
     }
-    // if (_playerShip->getBody())
-    //{
-    //     BodyData* data = new BodyData(ObjectType::PLAYER, std::static_pointer_cast<void>(_playerShip));
-    //     _playerShip->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
-    // }
 
     // Initialize a single enemy - TEMPORARY
     // std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
@@ -202,7 +197,7 @@ void GameplayController::startGameplay()
         enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
         enemy->spawn(_enemySpawnPositions[i], Vec2::ZERO);
         enemy->setMoveSpeed(3.0f);
-        enemy->setShootCooldown(1.2f);
+        enemy->setShootCooldown(4.0f);
         _enemies.push_back(enemy);
         _physicsController->addObstacle(enemy);
         if (_inWaterLayer && enemy->getNode())
@@ -519,260 +514,6 @@ void GameplayController::update(float dt)
     }
 }
 
-// Old update loop for reference
-// void GameplayController::update(float dt)
-//{
-//    if (_inputController == nullptr || _deckController == nullptr || _playerShip == nullptr || _physicsController == nullptr) {
-//        return;
-//    }
-//
-//    _inputController->update();
-//
-//    if (_deckIsOpen && _deckController)
-//    {
-//        _deckController->preUpdate(dt);
-//    }
-//
-//    /* Update the PlayerShip */
-//    // Apply a force directly proportional to number of wizards on speed spell
-//    // TODO: change scale
-//    std::vector<int> spells = _deckController->getSpellNums();
-//    float num = static_cast<float>(spells[0]) * 20.0f;
-//    int numWind = spells[1];
-//    int numIce = spells[2];
-//    int numTime = spells[3];
-//
-//    // Time spell: globally slow down the physics simulation.
-//    float timeScale = 1.0f;
-//    if (numTime > 0)
-//    {
-//        timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
-//    }
-//    float simDt = dt * timeScale;
-//
-//    _playerShip->applyForwardForce(num);
-//
-//    if (!_deckIsOpen)
-//    {
-//        // Apply a rotational force based on joystick direction
-//        Vec2 dir = _inputController->getLeftStick().getNormalization();
-//        // CULog("dir : %f %f", dir.x, dir.y);
-//        _playerShip->applyRotationalForce(dir, num);
-//
-//        /* Wind spell: swipe on ocean spawns a moving wind field
-//         *
-//         * Important: joystick drags also end with a release, which can look like
-//         * a swipe. Ignore swipes that start inside the left-joystick region.
-//         */
-//        if (numWind > 0 && _inputController->didSwipe())
-//        {
-//            Vec2 swipe = _inputController->getSwipeDelta();
-//            Vec2 tap = _inputController->getTapPos();
-//            if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
-//            {
-//                CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",
-//                    tap.x, tap.y, swipe.x, swipe.y);
-//            }
-//            else
-//            {
-//                CULog("Wind swipe detected: numWind=%d swipe=(%f,%f) swipeLen2=%f",
-//                    numWind, swipe.x, swipe.y, swipe.lengthSquared());
-//                if (swipe.lengthSquared() > 1.0f)
-//                {
-//                    swipe.normalize();
-//                    // Convert screen Y-down swipe to physics Y-up direction
-//                    swipe.y = -swipe.y;
-//
-//                    auto field = std::make_shared<Field>();
-//                    int windFrame = numWind - 1;
-//                    if (windFrame < 0) {
-//                        windFrame = 0;
-//                    }
-//                    if (windFrame > 3) {
-//                        windFrame = 3;
-//                    }
-//                    bool windOk = false;
-//                    if (_windFieldTexture != nullptr) {
-//                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 2, 2, windFrame);
-//                    }
-//                    else {
-//                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture);
-//                    }
-//                    if (windOk)
-//                    {
-//                        Vec2 origin = _playerShip->getPosition();
-//                        float speed = 15.0f + 8.0f * static_cast<float>(numWind - 1);
-//                        float lifetime = 90.0f;
-//                        float magnitude = static_cast<float>(numWind);
-//
-//                        Vec2 pos = origin + swipe * 1.5f;
-//                        Vec2 vel = swipe * speed;
-//                        field->spawn(pos, vel, magnitude, lifetime);
-//
-//                        _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
-//                        _fields.push_back(field);
-//
-//                        if (_topLayer && field->getNode())
-//                        {
-//                            _topLayer->addChild(field->getNode());
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//
-//        // Iceberg spell: tap on ocean to place an iceberg obstacle.
-//        if (numIce > 0 && _inputController->didTap())
-//        {
-//            Vec2 tap = _inputController->getTapPos();
-//            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-//                tap.y >= _screenSize.height * 0.5f);
-//            if (!ignoreTap)
-//            {
-//                tap.y = _screenSize.height - tap.y;
-//                Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
-//
-//                // Delay placing multiple icebergs based on the number of ice wizards.
-//                float delayBetween = 0.15f; // seconds
-//                for (int i = 0; i < numIce; i++)
-//                {
-//                    PendingIceberg p;
-//                    p.position = tapWorld;
-//                    p.timer = static_cast<float>(i) * delayBetween;
-//                    _pendingIcebergs.push_back(p);
-//                }
-//            }
-//        }
-//    }
-//
-//    // Spawn pending icebergs whose timers have elapsed.
-//    for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
-//    {
-//        it->timer -= simDt;
-//        if (it->timer <= 0.0f)
-//        {
-//            auto iceberg = std::make_shared<Field>();
-//            bool iceOk = false;
-//            if (_iceFieldTexture != nullptr) {
-//                // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
-//                iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _iceFieldTexture, 2, 2, 0);
-//            }
-//            else {
-//                iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _shipTexture);
-//            }
-//            if (iceOk)
-//            {
-//                float tickDt = (dt > 0.0f) ? dt : (1.0f / 60.0f);
-//                float lifetime = 15.0f / tickDt;
-//                float magnitude = 1.0f;
-//                iceberg->spawn(it->position, Vec2::ZERO, magnitude, lifetime);
-//
-//                _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(iceberg));
-//                _fields.push_back(iceberg);
-//
-//                if (_inWaterLayer && iceberg->getNode())
-//                {
-//                    _inWaterLayer->addChild(iceberg->getNode());
-//                }
-//            }
-//            it = _pendingIcebergs.erase(it);
-//        }
-//        else
-//        {
-//            ++it;
-//        }
-//    }
-//
-//    // Physics world now automatically handles all object updates and collisions,
-//    // given forces applied above
-//    vector<PhysicsController::CollisionReport> reports = _physicsController->update(simDt);
-//
-//    // TODO: align below with new code
-//
-//    /* Update wind fields & remove when expired */
-//    for (auto it = _fields.begin(); it != _fields.end();)
-//    {
-//        auto& field = *it;
-//        field->update(simDt);
-//        if (field->isDestroyed())
-//        {
-//            if (_physicsController)
-//            {
-//                _physicsController->removeObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
-//            }
-//            if (field->getNode())
-//            {
-//                field->getNode()->removeFromParent();
-//            }
-//            it = _fields.erase(it);
-//        }
-//        else
-//        {
-//            ++it;
-//        }
-//    }
-//
-//    if (_aiController && _playerShip)
-//    {
-//        for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
-//        {
-//            if (*it)
-//            {
-//                // TODO: this should be handled by physics controller for movement, ai controller and/or enemy for
-//                // behavior based on player position
-//                _aiController->updateEnemy(*it, _playerShip, dt);
-//
-//                if (_aiController->shouldShoot(*it, _playerShip, dt))
-//                {
-//                    spawnEnemyProjectile(*it, _playerShip);
-//                }
-//            }
-//        }
-//    }
-//
-//    // TODO: use collision reports here to remove/spawn things appropriately
-//    set<BodyData*> toDestroy = _physicsController->getToDestroy();
-//    for(auto it = toDestroy.begin(); it != toDestroy.end(); it++)
-//    {
-//        if ((*it)->type == ObjectType::OBSTACLE)
-//        {
-//            shared_ptr<Obstacle> o = std::static_pointer_cast<Obstacle>((*it)->obj);
-//            _physicsController->getWorld()->removeObstacle(o->getBody());
-//            if (o->getBody()->getBody() && o->getBody()->getBody()->GetUserData().pointer != 0)
-//            {
-//                delete reinterpret_cast<BodyData*>(o->getBody()->getBody()->GetUserData().pointer);
-//                o->getBody()->getBody()->GetUserData().pointer = 0;
-//            }
-//            _obstacles.erase(std::remove(_obstacles.begin(), _obstacles.end(), o), _obstacles.end());
-//        }
-//        else if ((*it)->type == ObjectType::PROJECTILE)
-//        {
-//            shared_ptr<Projectile> p = std::static_pointer_cast<Projectile>((*it)->obj);
-//            _physicsController->getWorld()->removeObstacle(p->getBody());
-//            if (p->getBody()->getBody() && p->getBody()->getBody()->GetUserData().pointer != 0)
-//            {
-//                delete reinterpret_cast<BodyData*>(p->getBody()->getBody()->GetUserData().pointer);
-//                p->getBody()->getBody()->GetUserData().pointer = 0;
-//            }
-//            _projectiles.erase(std::remove(_projectiles.begin(), _projectiles.end(), p), _projectiles.end());
-//        }
-//        else if ((*it)->type == ObjectType::PLAYER)
-//        {
-//            _deckController->removeWizard(1);
-//        }
-//    }
-//
-//    for (auto report : reports) {
-//        for (auto destroy : report.toBeDestroyed) {
-//            // TODO: remove these objects from gameplaycontroller vector and physics world
-//        }
-//
-//        for (auto add : report.toBeAdded) {
-//            // TODO: add these objects to gameplaycontroller vector and physics world
-//        }
-//    }
-//}
-
 void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)
 {
     if (_inputController->getLeftStickFinger() == -1)
@@ -948,7 +689,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
     // Spawn the projectile from the front of the enemy ship
     float muzzleOffset = 1.5f;
     cugl::Vec2 spawnPos = enemyPos + forward * muzzleOffset;
-    float projectileSpeed = 12.0f;
+    float projectileSpeed = 4.0f;
 
     // Aim from the muzzle position to the player position for better accuracy
     cugl::Vec2 aimDir = playerPos - spawnPos;

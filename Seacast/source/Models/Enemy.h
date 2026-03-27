@@ -74,6 +74,8 @@ public:
     // Applies a restoring impulse to set the current velocity to inputted one
     void setPhysicsVelocity(const cugl::Vec2& vel);
 
+    void applyForce(cugl::Vec2 const direction, float mag);
+
     /**
      * Returns the default movement speed.
      *

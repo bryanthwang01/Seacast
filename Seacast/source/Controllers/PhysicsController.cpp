@@ -88,6 +88,7 @@ void PhysicsController::projectileCollision(
 	case CollisionCategory::FIELD: {
 		Field* field = reinterpret_cast<Field*>(other);
 		// TODO: apply force to projectile
+		proj->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		return; // Do not delete projectile
 	}
 	case CollisionCategory::ENEMY: {
@@ -125,17 +126,17 @@ void PhysicsController::fieldCollision(
 	switch (cat2) {
 	case CollisionCategory::ENEMY: {
 		Enemy* enemy = reinterpret_cast<Enemy*>(other);
-
+		enemy->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
 	}
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
-
+		playerShip->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
 		Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
-
+		obstacle->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
 	}
 	default:
