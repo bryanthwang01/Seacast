@@ -9,7 +9,7 @@ using namespace cugl;
 Field::Field() : physics2::PolygonObstacle(), _node(nullptr) {}
 
 bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture,
-                 int sheetRows, int sheetCols, int frameIndex) {
+                 int sheetRows, int sheetCols, int frameIndex, float angle) {
     PHYSICS_SCALE = physics_scale;
     _type = type;
     _texture = texture;
@@ -37,8 +37,24 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
 
     // Define a simple rectangle for the field physics
     PolyFactory factory;
-    float w = screenSize.width * 0.05f / (2 * PHYSICS_SCALE);
-    float h = screenSize.height * 0.05f / (2 * PHYSICS_SCALE);
+    
+    float w;
+    float h;
+    switch (_type) {
+        case Type::WIND: {
+            w = screenSize.height * 0.1f / (2 * PHYSICS_SCALE);
+            h = screenSize.width * 0.1f / (2 * PHYSICS_SCALE);
+            break;
+        }
+        case Type::WAVE: {
+            w = screenSize.width * 0.05f / (2 * PHYSICS_SCALE);
+            h = w;
+            break;
+        }
+        default:
+            break;
+    }
+
     Poly2 rectPoly = factory.makeRect(-w/2.0f, -h/2.0f, w/2.0f, h/2.0f);
 
     // Scale node to match physics units (one cell of the sprite sheet)
@@ -51,6 +67,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     float cellW = texW / static_cast<float>(cols);
     float scale = (w_pix * 2.0f) / cellW;
     _node->setScale(scale);
+    _node->setAngle(angle);
 
     bool ok = physics2::PolygonObstacle::init(rectPoly);
     if (!ok) {
@@ -60,9 +77,10 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
 
     switch (_type) {
     case Type::WIND: {
-        setBodyType(b2_dynamicBody);
-        setDensity(10.0f);
+        setBodyType(b2_kinematicBody);
+        setDensity(1.0f);
         setLinearDamping(0.0f);
+        setAngle(angle);
         setFixedRotation(true);
         setRestitution(0);
         setFriction(0.0f);
@@ -100,6 +118,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
 std::shared_ptr<cugl::scene2::SpriteNode> Field::getNode() const {
     return _node;
 }
+
 
 Field::Type Field::getType() const {
     return _type;

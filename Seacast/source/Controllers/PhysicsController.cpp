@@ -126,7 +126,7 @@ void PhysicsController::fieldCollision(
 	switch (cat2) {
 	case CollisionCategory::ENEMY: {
 		Enemy* enemy = reinterpret_cast<Enemy*>(other);
-		enemy->applyForce(field->getLinearVelocity(), field->getMagnitude());
+		//enemy->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
 	}
 	case CollisionCategory::PLAYER_SHIP: {
@@ -135,6 +135,7 @@ void PhysicsController::fieldCollision(
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
+        field->setDestroyed(true);
 		//Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
 		//obstacle->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;

@@ -375,9 +375,9 @@ void GameplayController::update(float dt)
     }
 
     // Update physics world, get collision reports
-    CULog("start");
+//    CULog("start");
     vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
-    CULog("end");
+//    CULog("end");
     if (_playerShip->wasHit())
     {
         _deckController->removeWizard(1);
@@ -470,12 +470,13 @@ void GameplayController::update(float dt)
                     {
                         Vec2 origin = _playerShip->getPosition();
                         float speed = 15.0f + 8.0f * static_cast<float>(numWind - 1);
-                        float lifetime = 90.0f;
-                        float magnitude = static_cast<float>(numWind);
+                        float lifetime = 40.0f;
+                        float magnitude = 5.0f * static_cast<float>(numWind);
 
                         Vec2 pos = origin + swipe * 1.5f;
                         Vec2 vel = swipe * speed;
-                        field->spawn(pos, vel, magnitude, lifetime);
+                        float angle = atan2(vel.y, vel.x);
+                        field->spawn(pos, vel, magnitude, lifetime, angle);
 
                         _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
                         _fields.push_back(field);

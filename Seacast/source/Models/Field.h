@@ -33,7 +33,7 @@ public:
      * @param frameIndex      Initial frame in the sheet (0 = top-left, row-major).
      */
     bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture,
-              int sheetRows = 1, int sheetCols = 1, int frameIndex = 0);
+              int sheetRows = 1, int sheetCols = 1, int frameIndex = 0, float angle = 0.0f);
 
     std::shared_ptr<cugl::scene2::SpriteNode> getNode() const;
 

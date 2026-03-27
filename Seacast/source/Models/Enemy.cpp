@@ -98,8 +98,10 @@ void Enemy::setPhysicsVelocity(const Vec2& vel) {
 
 void Enemy::applyForce(Vec2 direction, float amplitude) {
     if (_body == nullptr) return;
+    CULog("amplitude: %f", amplitude);
     direction.normalize().scale(amplitude);
     b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
+    CULog("force: %f, %f", forceVec.x, forceVec.y);
     getBody()->ApplyForceToCenter(forceVec, true);
 }
 
