@@ -178,7 +178,7 @@ void GameplayController::update(float dt) {
         // Spawning projectiles
     for (auto it = _enemies.begin(); it != _enemies.end();) {
         auto& enemy = *it;
-        enemy->update(simDt);
+        //enemy->update(simDt);
         if (enemy->isDestroyed()) {
             _physicsController->removeObstacle(enemy);
             if (enemy->getNode()) {
@@ -204,7 +204,7 @@ void GameplayController::update(float dt) {
     // Update projectiles
     for (auto it = _projectiles.begin(); it != _projectiles.end();) {
         auto& proj = *it;
-        proj->update(simDt);
+        //proj->update(simDt);
         if (proj->isDestroyed()) {
             _physicsController->removeObstacle(proj);
             if (proj->getNode()) {
@@ -220,7 +220,7 @@ void GameplayController::update(float dt) {
     // Update fields
     for (auto it = _fields.begin(); it != _fields.end();) {
         auto& field = *it;
-        field->update(simDt);
+        //field->update(simDt);
         if (field->isDestroyed()) {
             _physicsController->removeObstacle(field);
             if (field->getNode()){
@@ -236,7 +236,7 @@ void GameplayController::update(float dt) {
     // Update obstacles
     for (auto it = _obstacles.begin(); it != _obstacles.end();) {
         auto& obs = *it;
-        obs->update(simDt);
+        //obs->update(simDt);
         if (obs->isDestroyed()) {
             _physicsController->removeObstacle(obs);
             if (obs->getNode()) {
@@ -280,6 +280,7 @@ void GameplayController::update(float dt) {
         default:
             break;
         }
+        it++;
     }
      
     // Test for game over states
