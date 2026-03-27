@@ -1,7 +1,7 @@
 {
 	"textures": {
         "background": {
-            "file":      "textures/menu/TempLogo.jpg",
+            "file":      "textures/menu/Title_Screen.png",
             "wrapS":     "clamp",
             "wrapT":     "clamp",
             "minfilter": "linear",

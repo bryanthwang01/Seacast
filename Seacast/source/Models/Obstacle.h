@@ -45,7 +45,7 @@ public:
 
     void setDestroyed(bool isDestroyed) { _isDestroyed = isDestroyed; }
 
-    void spawn(const Vec2& pos, int lifetime = -1, float angle = M_PI_2);
+    void spawn(const Vec2& pos, int lifetime = -1, float angle = 0);
 
     void applyForce(Vec2 direction, float amplitude);
 

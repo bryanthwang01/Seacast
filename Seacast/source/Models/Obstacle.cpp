@@ -9,15 +9,15 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     _type = Type::ROCK;
     _texture = texture;
     _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
-    _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _node->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
 
     // Define a simple rectangle for now
-    float w = screenSize.height * 0.25f / (2 * PHYSICS_SCALE);
-    float h = w / 2;
+    float w = screenSize.height * 0.2f /PHYSICS_SCALE;
+    float h = w;
     Rect r = Rect(0, 0, w, h);
 
     // Scale node to match physics units
-    float scale = w * 2 * PHYSICS_SCALE / texture->getWidth();
+    float scale = w * PHYSICS_SCALE / texture->getHeight();
     _node->setScale(scale);
 
     // Initialize physics parameters

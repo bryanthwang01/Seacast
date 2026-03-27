@@ -67,7 +67,11 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
             switch (map[i * mapWidth + j] - 1)
             {
             case 0: // 0: Rock
-                _obstaclePositions.emplace_back(position);
+                    if (position.y * PHYSICS_SCALE > 1000){
+                        position.y -= 100/PHYSICS_SCALE;
+                    }
+                        _obstaclePositions.emplace_back(position);
+                    
                 break;
             case 1: // 1: Player_Spawn
                 _playerSpawnPosition = position;
@@ -460,7 +464,7 @@ void GameplayController::update(float dt)
                     bool windOk = false;
                     if (_windFieldTexture != nullptr)
                     {
-                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 2, 2, windFrame);
+                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 1, 1, windFrame);
                     }
                     else
                     {
@@ -723,7 +727,7 @@ void GameplayController::spawnIceberg(const Vec2 &position)
     if (_iceFieldTexture != nullptr)
     {
         // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
-        iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _iceFieldTexture, 2, 2, 0);
+        iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _iceFieldTexture, 1, 1, 0);
     }
     else
     {

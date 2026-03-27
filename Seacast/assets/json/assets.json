@@ -22,10 +22,10 @@
             "file": "textures/deck.png"
         },
         "wind field temp": {
-            "file": "textures/cannonball_temp.png"
+            "file": "textures/wind.png"
         },
         "ice field temp": {
-            "file": "textures/cannonball_temp.png"
+            "file": "textures/iceberg.png"
         },
         "cannonball temp": {
             "file": "textures/cannonball_temp.png"
