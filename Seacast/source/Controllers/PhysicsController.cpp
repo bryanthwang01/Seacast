@@ -41,6 +41,18 @@ void PhysicsController::createWorldBounds(const Rect& bounds) {
 	}
 }
 
+void PhysicsController::addBorderBlock(const Rect& block, const Vec2& position) {
+	auto wall = physics2::BoxObstacle::alloc(position, block.size);
+	wall->setBodyType(b2_staticBody);
+	_world->addObstacle(wall);
+	b2Filter filter;
+	filter.categoryBits = PhysicsController::CollisionCategory::WALL;
+	filter.maskBits = 0xFFFF;
+	filter.groupIndex = 0;
+	wall->setFilterData(filter);
+	walls.push_back(wall);
+}
+
 Rect PhysicsController::getWorldSize() const {
 	return _world->getBounds();
 }

@@ -4,8 +4,6 @@
 #pragma mark Constructors
 GameplayController::GameplayController() {}
 
-#define PHYSICS_SCALE 50
-
 void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &assets)
 {
     _oceanTexture = assets->get<cugl::graphics::Texture>("ocean background");
@@ -40,11 +38,14 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
     _enemySpawnPositions.clear();
     _borderPositions.clear();
 
-    // 2. Get Map Meta-Data for coordinate conversion
-    // Tiled stores these in pixels (width * tilewidth)
-    int mapHeight = level->get("layers")->getInt("height");
-    int mapWidth = level->get("layers")->getInt("width");
+    auto layer = level->get("layers")->get(0);
+
+    int mapHeight = layer->getInt("height");
+    int mapWidth = layer->getInt("width");
+    std::vector<int> map = layer->get("data")->asIntArray();
+
     float scaleFactor = 1.0f; // Used to turn grid coords into physics coords
+    _worldSize = Size(scaleFactor * mapWidth, scaleFactor * mapHeight);
     //level->get("tilesets")->get("tiles")->get("0")->getString("type");
     std::vector<int> map = level->get("layers")->get("data")->asIntArray();
     // 0: Rock
@@ -57,7 +58,7 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
         for (int j = 0; j < mapWidth; j++) {
             cugl::Vec2 position = cugl::Vec2(j, mapHeight - i);
             position.scale(scaleFactor);
-            switch (map[i * mapWidth + j]) {
+            switch (map[i * mapWidth + j] - 1) {
             case 0:    // 0: Rock
                 _obstaclePositions.emplace_back(position);
                 break;
@@ -68,6 +69,7 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
                 _enemySpawnPositions.emplace_back(position);
                 break;
             case 3:    // 3: World_Border
+                // Ignored for now
                 _borderPositions.emplace_back(position);
                 break;
             default:
@@ -159,7 +161,7 @@ void GameplayController::startGameplay() {
     _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
 
     _physicsController->addObstacle(_playerShip);
-    _playerShip->spawn(pos, Vec2::ZERO);
+    _playerShip->spawn(_playerSpawnPosition, Vec2::ZERO);
 
     if (_inWaterLayer && _playerShip->getNode())
     {

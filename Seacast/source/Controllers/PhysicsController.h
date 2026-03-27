@@ -48,6 +48,8 @@ public:
 
     void createWorldBounds(const Rect& bounds);
 
+    void addBorderBlock(const Rect& block, const Vec2& position);
+
     Rect getWorldSize() const;
     
     void addObstacle(shared_ptr<physics2::PolygonObstacle> obs);
