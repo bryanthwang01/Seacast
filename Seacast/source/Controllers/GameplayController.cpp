@@ -340,6 +340,29 @@ void GameplayController::update(float dt)
             ++it;
         }
     }
+    
+    // Iceberg spell: tap on ocean to place an iceberg obstacle.
+    if (numIce > 0 && _inputController->didTap())
+    {
+        Vec2 tap = _inputController->getTapPos();
+        bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+                          tap.y >= _screenSize.height * 0.5f);
+        if (!ignoreTap)
+        {
+            tap.y = _screenSize.height - tap.y;
+            Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
+
+            // Delay placing multiple icebergs based on the number of ice wizards.
+            float delayBetween = 0.15f; // seconds
+            for (int i = 0; i < numIce; i++)
+            {
+                PendingIceberg p;
+                p.position = tapWorld;
+                p.timer = static_cast<float>(i) * delayBetween;
+                _pendingIcebergs.push_back(p);
+            }
+        }
+    }
 
     // Spawn pending icebergs whose timers have elapsed
     for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
@@ -357,7 +380,9 @@ void GameplayController::update(float dt)
     }
 
     // Update physics world, get collision reports
+    CULog("start");
     vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
+    CULog("end");
     if (_playerShip->wasHit())
     {
         _deckController->removeWizard(1);
@@ -469,28 +494,28 @@ void GameplayController::update(float dt)
             }
         }
 
-        // Iceberg spell: tap on ocean to place an iceberg obstacle.
-        if (numIce > 0 && _inputController->didTap())
-        {
-            Vec2 tap = _inputController->getTapPos();
-            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-                              tap.y >= _screenSize.height * 0.5f);
-            if (!ignoreTap)
-            {
-                tap.y = _screenSize.height - tap.y;
-                Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
-
-                // Delay placing multiple icebergs based on the number of ice wizards.
-                float delayBetween = 0.15f; // seconds
-                for (int i = 0; i < numIce; i++)
-                {
-                    PendingIceberg p;
-                    p.position = tapWorld;
-                    p.timer = static_cast<float>(i) * delayBetween;
-                    _pendingIcebergs.push_back(p);
-                }
-            }
-        }
+//        // Iceberg spell: tap on ocean to place an iceberg obstacle.
+//        if (numIce > 0 && _inputController->didTap())
+//        {
+//            Vec2 tap = _inputController->getTapPos();
+//            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+//                              tap.y >= _screenSize.height * 0.5f);
+//            if (!ignoreTap)
+//            {
+//                tap.y = _screenSize.height - tap.y;
+//                Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
+//
+//                // Delay placing multiple icebergs based on the number of ice wizards.
+//                float delayBetween = 0.15f; // seconds
+//                for (int i = 0; i < numIce; i++)
+//                {
+//                    PendingIceberg p;
+//                    p.position = tapWorld;
+//                    p.timer = static_cast<float>(i) * delayBetween;
+//                    _pendingIcebergs.push_back(p);
+//                }
+//            }
+//        }
     }
 }
 
@@ -964,7 +989,7 @@ void GameplayController::spawnIceberg(const Vec2 &position)
     }
     if (iceOk)
     {
-        float lifetime = 15.0f;
+        float lifetime = 100.0f * _deckController->getSpellNums()[2];
         float magnitude = 1.0f;
         iceberg->spawn(position, Vec2::ZERO, magnitude, lifetime);
 

@@ -203,6 +203,8 @@ void PhysicsController::detectCollision(b2Contact* contact) {
 
 	if (obs1 == nullptr || obs2 == nullptr) return;
     
+    
+    
 	uint16 cat1 = obs1->getFilterData().categoryBits;
 	uint16 cat2 = obs2->getFilterData().categoryBits;
     
@@ -247,6 +249,7 @@ void PhysicsController::detectCollision(b2Contact* contact) {
 	default:
 		break;
 	}
+    
 }
 
 // Returns a report of all collisions: what objects to delete/add after physics world update
