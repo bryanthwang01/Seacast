@@ -103,8 +103,8 @@ void PhysicsController::projectileCollision(
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-		Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
-		obstacle->setDestroyed(true);
+		//Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
+		//obstacle->setDestroyed(true);
 		break;
 	}
 	default:
@@ -135,8 +135,8 @@ void PhysicsController::fieldCollision(
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-		Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
-		obstacle->applyForce(field->getLinearVelocity(), field->getMagnitude());
+		//Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
+		//obstacle->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
 	}
 	default:
@@ -162,8 +162,8 @@ void PhysicsController::enemyCollision(
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-		Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
-		obstacle->setDestroyed(true);
+		//Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
+		//obstacle->setDestroyed(true);
 		break;
 	}
 	default:
@@ -185,14 +185,14 @@ void PhysicsController::obstacleCollision(
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-		Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
-		obstacle->setDestroyed(true);
+		//Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
+		//obstacle->setDestroyed(true);
 		break;
 	}
 	default:
 		break;
 	}
-	obs->setDestroyed(true);
+	//obs->setDestroyed(true);
 }
 
 void PhysicsController::detectCollision(b2Contact* contact) {
