@@ -179,7 +179,6 @@ void InputController::update() {
 //        if (_leftStickFinger == _touchID1){
             _leftStickFinger = -1;
 //        } else if (_rightStickFinger == _touchID1){
-            _rightStickFinger = -1;
 //        }
         Vec2 diff = _currPos - _tapPos;
         const float SWIPE_THRESHOLD = 10.0f;
@@ -205,23 +204,23 @@ void InputController::update() {
             dir.normalize();
         }
         
-        
-        if (_tapPos.y >= _screenSize.height/2) {
-            if (_tapPos.x <= _screenSize.width/3 && _tapPos.x >= _joystickRadius){
-                #ifdef CU_TOUCH_SCREEN
+        if (_tapPos.y >= 2*_screenSize.height/3) {
+            if (_tapPos.x <= _screenSize.width/3.5 && _tapPos.x >= _joystickRadius){
+#ifdef CU_TOUCH_SCREEN
                 _leftStickFinger = _touchID1;
-                #else
+#else
                 _leftStickFinger = 0;
-                #endif
+#endif
                 _leftStick = dir;
-            }else if (_tapPos.x >= _screenSize.width*2/3 && _tapPos.x <= _screenSize.width && _tapPos.x <= _screenSize.width - _joystickRadius){
-                #ifdef CU_TOUCH_SCREEN
-                _rightStickFinger = _touchID1;
-                #else
-                _rightStickFinger = 0;
-                #endif
-                _rightStick = dir;
             }
+//            else if (_tapPos.x >= _screenSize.width*2/3 && _tapPos.x <= _screenSize.width && _tapPos.x <= _screenSize.width - _joystickRadius){
+//                #ifdef CU_TOUCH_SCREEN
+//                _rightStickFinger = _touchID1;
+//                #else
+//                _rightStickFinger = 0;
+//                #endif
+//                _rightStick = dir;
+//            }
         }
     }
 }
@@ -310,5 +309,3 @@ void InputController::touchMotionCB(const TouchEvent& event, const Vec2 previous
         _touchPos2 = event.position;
     }
 }
-
-

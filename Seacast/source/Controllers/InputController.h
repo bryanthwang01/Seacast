@@ -64,8 +64,8 @@ protected:
     bool _touchDown1;
     bool _touchDown2;
     /** Currrent finger down */
-    float _touchID1;
-    float _touchID2;
+    TouchID _touchID1;
+    TouchID _touchID2;
     
     
     Size _screenSize;

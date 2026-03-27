@@ -688,8 +688,7 @@ void GameplayController::update(float dt) {
 
 void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)
 {
-    if (_inputController->getLeftStickFinger() == -1 &&
-        _inputController->getRightStickFinger() == -1)
+    if (_inputController->getLeftStickFinger() == -1)
     {
         return;
     }
@@ -702,11 +701,10 @@ void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatc
 
     cugl::Vec2 offset = curr - base;
 
-    float maxRadius = _joystickInnerSize;
-    if (offset.length() > maxRadius)
+    if (offset.length() > _joystickInnerSize)
     {
         offset.normalize();
-        offset *= maxRadius;
+        offset *= _joystickInnerSize;
     }
 
     cugl::Vec2 knob = base + offset;
