@@ -179,11 +179,21 @@ void GameplayController::update(float dt) {
     for (auto it = _enemies.begin(); it != _enemies.end();) {
         auto& enemy = *it;
         enemy->update(simDt);
-        _aiController->updateEnemy(enemy, _playerShip, simDt);
+        if (enemy->isDestroyed()) {
+            _physicsController->removeObstacle(enemy);
+            if (enemy->getNode()) {
+                enemy->getNode()->removeFromParent();
+                it = _enemies.erase(it);
+            }
+        }
+        else {
+            _aiController->updateEnemy(enemy, _playerShip, simDt);
 
-        if (_aiController->shouldShoot(enemy, _playerShip))
-        {
-            spawnEnemyProjectile(enemy, _playerShip);
+            if (_aiController->shouldShoot(enemy, _playerShip))
+            {
+                spawnEnemyProjectile(enemy, _playerShip);
+            }
+            ++it;
         }
     }
 
@@ -194,7 +204,6 @@ void GameplayController::update(float dt) {
     // Update projectiles
     for (auto it = _projectiles.begin(); it != _projectiles.end();) {
         auto& proj = *it;
-        proj->update(simDt);
         proj->update(simDt);
         if (proj->isDestroyed()) {
             _physicsController->removeObstacle(proj);
