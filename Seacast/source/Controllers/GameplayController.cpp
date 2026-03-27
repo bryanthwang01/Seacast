@@ -200,7 +200,7 @@ void GameplayController::startGameplay() {
 }
 
 void GameplayController::update(float dt) {
-    if (_inputController == nullptr || _deckController == nullptr || _playerShip == nullptr || _physicsController == nullptr) {
+    if (_inputController == nullptr || _deckController == nullptr || _playerShip == nullptr || _physicsController == nullptr || _deckController->getWizardsNum() == 0) {
         return;
     }
 
@@ -243,7 +243,9 @@ void GameplayController::update(float dt) {
 
     // Update player ship
     _playerShip->applyForwardForce(num);
-    if (_playerShip->wasHit()) _deckController->removeWizard(1);
+//    if (_playerShip->wasHit()){
+//        _deckController->removeWizard(1);
+//    }
 
     // Update projectiles
     for (auto it = _projectiles.begin(); it != _projectiles.end();) {
@@ -308,7 +310,11 @@ void GameplayController::update(float dt) {
 
     // Update physics world, get collision reports
     vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
-
+    if (_playerShip->wasHit()){
+        _deckController->removeWizard(1);
+        _playerShip->setHit(false);
+    }
+    
     // Do collision resolutions (add things)
     for (auto it = toAdd.begin(); it != toAdd.end();) {
         switch ((*it)->getFilterData().categoryBits) {
@@ -746,6 +752,7 @@ void GameplayController::draw(const std::shared_ptr<cugl::graphics::SpriteBatch>
         if (_playerShip)
         {
             _playerShip->draw(batch, _screenSize);
+            batch->setColor(cugl::Color4::WHITE);
         }
 
         drawJoystick(batch);
@@ -786,10 +793,10 @@ void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNod
 
 void GameplayController::postUpdate(float dt)
 {
-    if (_playerShip)
-    {
-        _playerShip->update(dt);
-    }
+//    if (_playerShip)
+//    {
+//        _playerShip->update(dt);
+//    }
 
     for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
     {

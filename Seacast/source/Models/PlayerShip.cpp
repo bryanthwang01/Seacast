@@ -121,10 +121,13 @@ void PlayerShip::applyRotationalForce(Vec2 direction, float force) {
 //    return 0.0f;
 //}
 
-void PlayerShip::setHit(const bool wasHit) {
-    if (_hitCooldown == 0) {
-        _wasHit = wasHit;
+void PlayerShip::setHit(bool wasHit) {
+    if (wasHit && _hitCooldown <= 0){
+        CULog("PLAYER HIT!");
+        _wasHit = true;
         _hitCooldown = _hitCooldownMax;
+    }else if(!wasHit){
+        _wasHit = false;
     }
 }
 
@@ -136,8 +139,14 @@ void PlayerShip::update(float dt) {
         _node->setAngle(getAngle());
 
         // Only let wasHit be true for one tick
-        if (_hitCooldown != _hitCooldownMax) _wasHit = false;
-        if (_hitCooldown < 0) _hitCooldown--;
+        if (_wasHit){
+            CULog("was hit");
+            //_wasHit = false;
+        }else{
+            _hitCooldown--;
+        }
+//        if (_hitCooldown != _hitCooldownMax) _wasHit = false;
+//        if (_hitCooldown > 0) _hitCooldown--;
     }
 }
 

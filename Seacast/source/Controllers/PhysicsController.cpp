@@ -62,6 +62,7 @@ bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 
 void PhysicsController::projectileCollision(
 	Projectile* proj, physics2::Obstacle* other) {
+    CULog("projectile collision");
 	//(void)proj;
 	//(void)other;
 
@@ -84,7 +85,8 @@ void PhysicsController::projectileCollision(
 	}
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
-		playerShip->setHit(true);
+        CULog("player hit");
+		playerShip->setHit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
@@ -141,7 +143,7 @@ void PhysicsController::enemyCollision(
 	}
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
-		playerShip->setHit(true);
+		playerShip->setHit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
@@ -164,7 +166,7 @@ void PhysicsController::obstacleCollision(
 	switch (cat2) {
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
-		playerShip->setHit(true);
+		playerShip->setHit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
@@ -179,35 +181,49 @@ void PhysicsController::obstacleCollision(
 }
 
 void PhysicsController::detectCollision(b2Contact* contact) {
+    
 	physics2::Obstacle* obs1 = reinterpret_cast<physics2::Obstacle*>(
 		contact->GetFixtureA()->GetBody()->GetUserData().pointer);
 	physics2::Obstacle* obs2 = reinterpret_cast<physics2::Obstacle*>(
 		contact->GetFixtureB()->GetBody()->GetUserData().pointer);
 
 	if (obs1 == nullptr || obs2 == nullptr) return;
+    
 	uint16 cat1 = obs1->getFilterData().categoryBits;
 	uint16 cat2 = obs2->getFilterData().categoryBits;
+    
 	// Remove redundancies in comparisons
-	if (cat1 > cat2) std::swap(obs1, obs2); 
+	if (cat1 > cat2) std::swap(obs1, obs2);
+    
+    if (cat1 == CollisionCategory::PLAYER_SHIP) {
+            swap(cat1, cat2);
+            swap(obs1,obs2);
+        }
+    
 	// obs1 should now always be whichever category is first (lower int)
 
 	// NOTE: this relies on WALL being the highest filter value!!!!!
 
 	// See .h file for descriptions of each of these methods
+    CULog("obj1 %x, obj2 %x", cat1, cat2);
 	switch (cat1) {
 	case CollisionCategory::PROJECTILE: {
+        CULog("projectile");
 		projectileCollision(reinterpret_cast<Projectile*>(obs1), obs2);
 		break;
 	}
 	case CollisionCategory::FIELD: {
+        CULog("field");
 		fieldCollision(reinterpret_cast<Field*>(obs1), obs2);
 		break;
 	}
 	case CollisionCategory::ENEMY: {
+        CULog("enemy");
 		enemyCollision(reinterpret_cast<Enemy*>(obs1), obs2);
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
+        CULog("obstacle");
 		obstacleCollision(reinterpret_cast<Obstacle*>(obs1), obs2);
 		break;
 	}
