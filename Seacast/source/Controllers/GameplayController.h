@@ -20,6 +20,8 @@ public:
 #pragma mark Constructors
     GameplayController();
 
+    static constexpr float PHYSICS_SCALE = 50;
+
     // Initialize the controller
     void init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode>& worldNode,
         const std::shared_ptr<cugl::scene2::SceneNode>& HUDNode);
@@ -128,6 +130,7 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _obstacleTexture;
     std::shared_ptr<cugl::graphics::Texture> _projectileTexture;
 
+    cugl::Size _worldSize; // Physics units
     std::vector<cugl::Vec2> _obstaclePositions;
     std::vector<cugl::Vec2> _enemySpawnPositions;
     std::vector<cugl::Vec2> _borderPositions;
