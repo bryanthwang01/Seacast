@@ -12,8 +12,12 @@ private:
     std::shared_ptr<scene2::SpriteNode> _node;
     //std::shared_ptr<physics2::PolygonObstacle> _body;
     std::shared_ptr<graphics::Texture> _texture;
+
+    // True if the ship was damaged on this frame
     bool _wasHit;
+    // Determines how much time the ship has immunity after damage
     int _hitCooldownMax;
+    // Current cooldown remainder
     int _hitCooldown;
 
 public:
@@ -31,16 +35,21 @@ public:
 
     void applyForwardForce(float force);
 
+    // This will be removed
     void applyRotationalForce(Vec2 direction, float force);
 
-    //cugl::Vec2 getPosition() const;
-    //cugl::Vec2 getVelocity() const;
-    //float getAngle() const;
-
+    // Was the ship hit this frame?
     bool wasHit() const { return _wasHit; }
 
-    void setHit(bool wasHit = true);
+    // Is the ship on hit cooldown?
+    bool onHitCooldown() const { return _hitCooldown < 0; }
 
+    // Try to set ship to be hit (only will return true if the ship is currently not hit and is not on cooldown)
+    // Should only be called by physics controller during collision resolution (during physics update)
+    bool hit();
+
+    // Match node to physics body, update specific logic
+    // Note: collision resolution logic should happen BEFORE this is called, but AFTER the physics world update!
     void update(float dt);
     
     //temp
