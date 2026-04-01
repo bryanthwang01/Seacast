@@ -9,7 +9,8 @@ using namespace cugl;
 class Projectile : public physics2::PolygonObstacle {
 public:
     enum Type {
-        CANNONBALL
+        CANNONBALL,
+        SWIMMING_WIZARD
     };
 
 private:

@@ -6,7 +6,8 @@
 
 using namespace cugl;
 
-Field::Field() : physics2::PolygonObstacle(), _node(nullptr) {}
+Field::Field() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::WIND), _isDestroyed(false),
+                    _magnitude(0), max_magnitude(0), _lifetime(0), max_lifetime(0) {}
 
 bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture,
                  int sheetRows, int sheetCols, int frameIndex, float angle) {
@@ -18,6 +19,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         return false;
     }
 
+    // Set up animation frames
     int rows = std::max(1, sheetRows);
     int cols = std::max(1, sheetCols);
     _node = scene2::SpriteNode::allocWithSheet(texture, rows, cols);
@@ -38,6 +40,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     // Define a simple rectangle for the field physics
     PolyFactory factory;
     
+    // Set up physics body
     float w;
     float h;
     switch (_type) {
@@ -75,6 +78,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         return false;
     }
 
+    // Set up physics parameters
     switch (_type) {
     case Type::WIND: {
         setBodyType(b2_kinematicBody);
@@ -138,12 +142,12 @@ void Field::update(float dt) {
         _node->setPosition(getPosition() * PHYSICS_SCALE);
         _node->setAngle(getAngle());
     }
-    if (_lifetime > 0) {
+    if (_lifetime == 0 || max_lifetime == 0) _isDestroyed = true;
+    else if (_lifetime > 0) {
         // This should only be the case if max_lifetime != 0
         _lifetime--;
         _magnitude -= max_magnitude / max_lifetime;
     }
-    if (_lifetime == 0) _isDestroyed = true;
 }
 
 void Field::draw(const std::shared_ptr<graphics::SpriteBatch>& batch, Size screenSize) {

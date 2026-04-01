@@ -2,7 +2,7 @@
 
 using namespace cugl;
 
-Projectile::Projectile() : physics2::PolygonObstacle(), _node(nullptr){}
+Projectile::Projectile() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::CANNONBALL), _isDestroyed(false), _lifetime(0) {}
 
 bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
     PHYSICS_SCALE = physics_scale;

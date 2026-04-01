@@ -6,10 +6,10 @@
 class Enemy : public cugl::physics2::PolygonObstacle {
 public:
     enum Type {
-        BASIC,
-        ROWBOAT,
-        SHARK,
-        EAGLE
+        BASIC,      // Will maintain some distance, launch cannons
+        ROWBOAT,    // Will go towards player, explode on impact
+        SHARK,      // Will target swimming wizards
+        EAGLE       // Will circle player, eventually swoop in to steal a wizard
     };
 
 private:
@@ -18,9 +18,6 @@ private:
 
     /** Visual node */
     std::shared_ptr<cugl::scene2::SceneNode> _node;
-
-    /** Physics body */
-    //std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
 
     /** Texture used to draw the enemy */
     std::shared_ptr<cugl::graphics::Texture> _texture;
@@ -44,19 +41,6 @@ public:
     Enemy();
 
     /**
-     * Initializes the enemy with an existing scene node, physics body, and texture.
-     *
-     * @param node      The visual scene node
-     * @param body      The physics body
-     * @param texture   The texture used for drawing
-     *
-     * @return true if initialization succeeds
-     */
-    //bool init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
-    //          const std::shared_ptr<cugl::physics2::PolygonObstacle>& body,
-    //          const std::shared_ptr<cugl::graphics::Texture>& texture);
-
-    /**
     * Initialize the enemy
     */
     bool init(Type type, cugl::Size screenSize, float physics_scale, std::shared_ptr<cugl::graphics::Texture> texture);
@@ -68,6 +52,7 @@ public:
      */
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
 
+    // Create an instance of the enemy in the game world
     void spawn(const cugl::Vec2& pos, const cugl::Vec2& velocity, float angle = M_PI_2);
 
     // Temporary way to turn velocity setting into the physics environment

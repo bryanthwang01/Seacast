@@ -21,19 +21,6 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
 
 void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level)
 {
-    //_obstaclePositions.clear();
-    // auto obstacles = level->get("obstacles");
-    // for (int i = 0; i < obstacles->size(); i++)
-    //{
-    //    _obstaclePositions.emplace_back(
-    //        cugl::Vec2(obstacles->get(i)->getFloat("x"),
-    //                   obstacles->get(i)->getFloat("y")));
-    //}
-    // auto spawnPoints = level->get("spawn_points");
-    // for (int i = 0; i < spawnPoints->size(); i++) {
-    //    // TODO: add spawn point support
-    //}
-
     _obstaclePositions.clear();
     _enemySpawnPositions.clear();
     _borderPositions.clear();
@@ -49,7 +36,6 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
     float scaleX = physicsWidth / (float)mapWidth;
     float scaleY = physicsHeight / (float)mapHeight;
 
-    // Vec2 scaleFactor = 1.0f; // Used to turn grid coords into physics coords
     _worldSize = Size(physicsWidth, physicsHeight);
     // level->get("tilesets")->get("tiles")->get("0")->getString("type");
     //  0: Rock
@@ -113,30 +99,15 @@ void GameplayController::reset()
     _pendingIcebergs.clear();
 
     // Clear all controllers
-    if (_inputController)
-        _inputController->dispose();
-    if (_deckController)
-        _deckController->dispose();
-    if (_physicsController)
-        _physicsController->dispose();
+    if (_inputController)   _inputController->dispose();
+    if (_deckController)    _deckController->dispose();
+    if (_physicsController) _physicsController->dispose();
 
     // Clear layered world content so reset can rebuild (pause / restart)
-    if (_backgroundLayer)
-    {
-        _backgroundLayer->removeAllChildren();
-    }
-    if (_inWaterLayer)
-    {
-        _inWaterLayer->removeAllChildren();
-    }
-    if (_aboveWaterLayer)
-    {
-        _aboveWaterLayer->removeAllChildren();
-    }
-    if (_topLayer)
-    {
-        _topLayer->removeAllChildren();
-    }
+    if (_backgroundLayer)   _backgroundLayer->removeAllChildren();
+    if (_inWaterLayer)      _inWaterLayer->removeAllChildren();
+    if (_aboveWaterLayer)   _aboveWaterLayer->removeAllChildren();
+    if (_topLayer)          _topLayer->removeAllChildren();
 
     // Create new controllers
 
@@ -184,17 +155,6 @@ void GameplayController::startGameplay()
     }
 
     // Initialize a single enemy - TEMPORARY
-    // std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
-    // enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
-    // enemy->spawn(Vec2(bounds.getMaxX() - 6.0f, bounds.getMaxY() - 4.0f), Vec2::ZERO);
-    // enemy->setMoveSpeed(3.0f);
-    // enemy->setShootCooldown(1.2f);
-    //_enemies.push_back(enemy);
-    //_physicsController->addObstacle(enemy);
-    // if (_inWaterLayer && enemy->getNode())
-    //{
-    //    _inWaterLayer->addChild(enemy->getNode());
-    //}
     for (int i = 0; i < _enemySpawnPositions.size(); i++)
     {
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
@@ -228,10 +188,13 @@ void GameplayController::startGameplay()
 
 void GameplayController::update(float dt)
 {
-    if (_inputController == nullptr || _deckController == nullptr || _playerShip == nullptr || _physicsController == nullptr || _deckController->getWizardsNum() == 0)
-    {
-        return;
-    }
+    //if (_inputController == nullptr || _deckController == nullptr || _playerShip == nullptr || _physicsController == nullptr || _deckController->getWizardsNum() == 0)
+    //{
+    //    return;
+    //}
+
+    // Don't just return if player has no wizards - this needs to initiate game over!
+    if (_inputController == nullptr || _deckController == nullptr || _physicsController == nullptr || _aiController == nullptr) return;
 
     // Get player spell info
     std::vector<int> spells = _deckController->getSpellNums();
@@ -249,10 +212,11 @@ void GameplayController::update(float dt)
     // Update enemy AI actions
     // Movement and attacks
     // Spawning projectiles
+
+    // Delete dead enemies, update alive ones
     for (auto it = _enemies.begin(); it != _enemies.end();)
     {
         auto &enemy = *it;
-        // enemy->update(simDt);
         if (enemy->isDestroyed())
         {
             _physicsController->removeObstacle(enemy);
@@ -274,17 +238,13 @@ void GameplayController::update(float dt)
         }
     }
 
-    // Update player ship
+    // Apply force on player ship
     _playerShip->applyForwardForce(num);
-    //    if (_playerShip->wasHit()){
-    //        _deckController->removeWizard(1);
-    //    }
 
-    // Update projectiles
+    // Delete dead projectiles
     for (auto it = _projectiles.begin(); it != _projectiles.end();)
     {
         auto &proj = *it;
-        // proj->update(simDt);
         if (proj->isDestroyed())
         {
             _physicsController->removeObstacle(proj);
@@ -300,11 +260,10 @@ void GameplayController::update(float dt)
         }
     }
 
-    // Update fields
+    // Delete dead fields
     for (auto it = _fields.begin(); it != _fields.end();)
     {
         auto &field = *it;
-        // field->update(simDt);
         if (field->isDestroyed())
         {
             _physicsController->removeObstacle(field);
@@ -320,11 +279,10 @@ void GameplayController::update(float dt)
         }
     }
 
-    // Update obstacles
+    // Delete dead obstacles
     for (auto it = _obstacles.begin(); it != _obstacles.end();)
     {
         auto &obs = *it;
-        // obs->update(simDt);
         if (obs->isDestroyed())
         {
             _physicsController->removeObstacle(obs);
@@ -340,28 +298,28 @@ void GameplayController::update(float dt)
         }
     }
     
-    // Iceberg spell: tap on ocean to place an iceberg obstacle.
-    if (numIce > 0 && _inputController->didTap())
-    {
-        Vec2 tap = _inputController->getTapPos();
-        bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-                          tap.y >= _screenSize.height * 0.5f);
-        if (!ignoreTap)
-        {
-            tap.y = _screenSize.height - tap.y;
-            Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
+    //// Iceberg spell: tap on ocean to place an iceberg obstacle.
+    //if (numIce > 0 && _inputController->didTap())
+    //{
+    //    Vec2 tap = _inputController->getTapPos();
+    //    bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+    //                      tap.y >= _screenSize.height * 0.5f);
+    //    if (!ignoreTap)
+    //    {
+    //        tap.y = _screenSize.height - tap.y;
+    //        Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
 
-            // Delay placing multiple icebergs based on the number of ice wizards.
-            float delayBetween = 0.15f; // seconds
-            for (int i = 0; i < numIce; i++)
-            {
-                PendingIceberg p;
-                p.position = tapWorld;
-                p.timer = static_cast<float>(i) * delayBetween;
-                _pendingIcebergs.push_back(p);
-            }
-        }
-    }
+    //        // Delay placing multiple icebergs based on the number of ice wizards.
+    //        float delayBetween = 0.15f; // seconds
+    //        for (int i = 0; i < numIce; i++)
+    //        {
+    //            PendingIceberg p;
+    //            p.position = tapWorld;
+    //            p.timer = static_cast<float>(i) * delayBetween;
+    //            _pendingIcebergs.push_back(p);
+    //        }
+    //    }
+    //}
 
     // Spawn pending icebergs whose timers have elapsed
     for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
@@ -379,13 +337,14 @@ void GameplayController::update(float dt)
     }
 
     // Update physics world, get collision reports
-//    CULog("start");
     vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
-//    CULog("end");
+
     if (_playerShip->wasHit())
     {
         _deckController->removeWizard(1);
-        _playerShip->setHit(false);
+
+        // Player ship should automatically become un-hit after one tick
+        //_playerShip->setHit(false);
     }
 
     // Do collision resolutions (add things)
@@ -412,7 +371,7 @@ void GameplayController::update(float dt)
     // Get player input
     _inputController->update();
 
-    // Get button presses
+    // Get button presses (if needed)
 
     // Update deck/spell cast as needed (based on player input)
     if (_deckIsOpen)
@@ -494,28 +453,28 @@ void GameplayController::update(float dt)
             }
         }
 
-//        // Iceberg spell: tap on ocean to place an iceberg obstacle.
-//        if (numIce > 0 && _inputController->didTap())
-//        {
-//            Vec2 tap = _inputController->getTapPos();
-//            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-//                              tap.y >= _screenSize.height * 0.5f);
-//            if (!ignoreTap)
-//            {
-//                tap.y = _screenSize.height - tap.y;
-//                Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
-//
-//                // Delay placing multiple icebergs based on the number of ice wizards.
-//                float delayBetween = 0.15f; // seconds
-//                for (int i = 0; i < numIce; i++)
-//                {
-//                    PendingIceberg p;
-//                    p.position = tapWorld;
-//                    p.timer = static_cast<float>(i) * delayBetween;
-//                    _pendingIcebergs.push_back(p);
-//                }
-//            }
-//        }
+        // Iceberg spell: tap on ocean to place an iceberg obstacle.
+        if (numIce > 0 && _inputController->didTap())
+        {
+            Vec2 tap = _inputController->getTapPos();
+            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+                              tap.y >= _screenSize.height * 0.5f);
+            if (!ignoreTap)
+            {
+                tap.y = _screenSize.height - tap.y;
+                Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
+
+                // Delay placing multiple icebergs based on the number of ice wizards.
+                float delayBetween = 0.15f; // seconds
+                for (int i = 0; i < numIce; i++)
+                {
+                    PendingIceberg p;
+                    p.position = tapWorld;
+                    p.timer = static_cast<float>(i) * delayBetween;
+                    _pendingIcebergs.push_back(p);
+                }
+            }
+        }
     }
 }
 
@@ -563,6 +522,7 @@ void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatc
     }
 }
 
+// This should be completely removed!
 void GameplayController::draw(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch)
 {
     if (_deckIsOpen)
@@ -623,42 +583,42 @@ void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNod
 
 void GameplayController::postUpdate(float dt)
 {
-    //    if (_playerShip)
-    //    {
-    //        _playerShip->update(dt);
-    //    }
+        if (_playerShip)
+        {
+            _playerShip->update(dt);
+        }
 
-    //    for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
-    //    {
-    //        if (*it)
-    //        {
-    //            (*it)->update(dt);
-    //        }
-    //    }
-    //
-    //    for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
-    //    {
-    //        if (*it && (*it)->getBody() != nullptr)
-    //        {
-    //            (*it)->update(dt);
-    //        }
-    //    }
-    //
-    //    for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
-    //    {
-    //        if (*it && (*it)->getBody() != nullptr)
-    //        {
-    //            (*it)->update(dt);
-    //        }
-    //    }
-    //
-    //    for (auto it = _fields.begin(); it != _fields.end(); ++it)
-    //    {
-    //        if (*it && (*it)->getBody() != nullptr)
-    //        {
-    //            (*it)->update(dt);
-    //        }
-    //    }
+        for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
+        {
+            if (*it)
+            {
+                (*it)->update(dt);
+            }
+        }
+    
+        for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
+        {
+            if (*it && (*it)->getBody() != nullptr)
+            {
+                (*it)->update(dt);
+            }
+        }
+    
+        for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
+        {
+            if (*it && (*it)->getBody() != nullptr)
+            {
+                (*it)->update(dt);
+            }
+        }
+    
+        for (auto it = _fields.begin(); it != _fields.end(); ++it)
+        {
+            if (*it && (*it)->getBody() != nullptr)
+            {
+                (*it)->update(dt);
+            }
+        }
 }
 
 cugl::Vec2 GameplayController::getPlayerPos()
@@ -716,8 +676,6 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
     {
         _aboveWaterLayer->addChild(projectile->getNode());
     }
-    // BodyData* data = new BodyData(ObjectType::PROJECTILE, std::static_pointer_cast<void>(projectile));
-    // projectile->getBody()->GetUserData().pointer = reinterpret_cast<uintptr_t>(data);
 }
 
 void GameplayController::spawnIceberg(const Vec2 &position)

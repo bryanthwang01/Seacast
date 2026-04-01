@@ -129,18 +129,6 @@ void GameScene::postUpdate(float remain)
 
 }
 
-//void GameScene::render()
-//{
-//    //  TODO: DO NOT DO THIS IN YOUR FINAL GAME
-//    _batch->setPerspective(getCamera()->getCombined());
-//    _batch->begin();
-//
-//    _gameplayController.draw(_batch);
-//
-//    _batch->end();
-//    Scene2::render();
-//}
-
 void GameScene::render() {
     // Draw all scene children 
     Scene2::render();

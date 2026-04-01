@@ -2,7 +2,7 @@
 
 using namespace cugl;
 
-Obstacle::Obstacle() : physics2::PolygonObstacle(), _node(nullptr) {}
+Obstacle::Obstacle() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::ROCK), _isDestroyed(false), _lifetime(0) {}
 
 bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
     PHYSICS_SCALE = physics_scale;
@@ -20,19 +20,45 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     float scale = w * PHYSICS_SCALE / texture->getHeight();
     _node->setScale(scale);
 
+    bool ok = physics2::PolygonObstacle::init(r);
+    if (!ok) {
+        CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
+        return false;
+    }
+
     // Initialize physics parameters
-    if (physics2::PolygonObstacle::init(r)) {
-        setBodyType(b2_dynamicBody);
-        setDensity(10.0f);
-        setLinearDamping(1.0f);
+    switch (_type) {
+    case Type::ROCK: {
+        // Rocks should never move
+        // As is, orkcs will not collide with dynamic bodies (wind)
+        setBodyType(b2_staticBody);
+        //setDensity(10.0f);
+        //setLinearDamping(1.0f);
         setFixedRotation(true);
-        setRestitution(0);
-        setFriction(0.1f);
+        //setRestitution(0);
+        //setFriction(0.1f);
 
         // Set unique bit value for obstacle (see physics controller for key)
         b2Filter filter;
         filter.categoryBits = 0x0010;
         setFilterData(filter);
+        break;
+    }
+    case Type::ICEBERG: {
+        setBodyType(b2_staticBody);
+        setDensity(10.0f);
+        setLinearDamping(0.0f);
+        setFixedRotation(true);
+        setRestitution(0);
+        setFriction(0.1f);
+
+        b2Filter filterIce;
+        filterIce.categoryBits = 0x0004;
+        filterIce.maskBits = 0xFFFF;
+        filterIce.groupIndex = 0;
+        setFilterData(filterIce);
+        break;
+    }
     }
 
     return _node != nullptr;
@@ -55,6 +81,9 @@ void Obstacle::spawn(const Vec2& pos, int lifetime, float angle) {
 }
 
 void Obstacle::applyForce(Vec2 direction, float amplitude) {
+    // If this is a rock, apply no force
+    if (_type == Type::ROCK) return;
+
     if (_body == nullptr) return;
     direction.normalize().scale(amplitude);
     b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
