@@ -13,18 +13,18 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
 
     // Define a simple circle for the cannonball physics
     PolyFactory factory;
-    float rad = screenSize.height * 0.05f / (2 * PHYSICS_SCALE);
+    float rad = 2;
     Poly2 circlePoly = factory.makeCircle(0, 0, rad);
 
     // Scale node to match physics units
     float rad_pix = rad * PHYSICS_SCALE;
-    float scale = (rad_pix * 2.0f) / texture->getSize().width;
+    float scale = rad_pix / texture->getSize().width;
     _node->setScale(scale);
 
     // Initialize physics parameters
     if (physics2::PolygonObstacle::init(circlePoly)) {
         setBodyType(b2_dynamicBody);
-        setDensity(10.0f);
+        setDensity(1.0f);
         setLinearDamping(0.0f);
         setAngularDamping(2.0f);
         setRestitution(0);

@@ -1,9 +1,9 @@
 #include "PhysicsController.h"
 using namespace cugl;
 
-bool PhysicsController::init(const Size& display) {
+bool PhysicsController::init(const Size& worldSize) {
 	_world = std::make_shared<physics2::ObstacleWorld>();
-	Rect bounds = Rect(Vec2(0, 0), Vec2(display.width / PHYSICS_SCALE, display.height / PHYSICS_SCALE));
+	Rect bounds = Rect(Vec2(0, 0), Vec2(worldSize.width, worldSize.height));
 	_world->init(bounds, Vec2(0, 0));
 	createWorldBounds(bounds);
 
@@ -11,8 +11,6 @@ bool PhysicsController::init(const Size& display) {
 	_world->activateFilterCallbacks(true);
 	_world->onBeginContact = [this](b2Contact* contact) { this->detectCollision(contact); };
 	_world->shouldCollide = [this](b2Fixture* a, b2Fixture* b) { return this->testForCollision(a, b); };
-    
-    //_toDestroy.clear();
 
 	return true;
 }

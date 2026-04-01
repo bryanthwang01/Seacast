@@ -18,6 +18,9 @@ class GameplayController
 {
 public:
 #pragma mark Constructors
+    
+    static constexpr float PHYSICS_SCALE = 50;
+    
     GameplayController();
 
     static constexpr float PHYSICS_SCALE = 50;

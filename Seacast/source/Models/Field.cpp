@@ -45,13 +45,15 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     float h;
     switch (_type) {
         case Type::WIND: {
-            w = screenSize.height * 0.1f / (2 * PHYSICS_SCALE);
-            h = screenSize.width * 0.1f / (2 * PHYSICS_SCALE);
+            //w = screenSize.height * 0.1f / (2 * PHYSICS_SCALE);
+            //h = screenSize.width * 0.1f / (2 * PHYSICS_SCALE);
+            w = h = 5;
             break;
         }
         case Type::WAVE: {
-            w = screenSize.width * 0.05f / (2 * PHYSICS_SCALE);
-            h = w;
+            //w = screenSize.width * 0.05f / (2 * PHYSICS_SCALE);
+            //h = w;
+            w = h = 2;
             break;
         }
         default:
@@ -68,7 +70,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         return false;
     }
     float cellW = texW / static_cast<float>(cols);
-    float scale = (w_pix * 2.0f) / cellW;
+    float scale = (w_pix) / cellW;
     _node->setScale(scale);
     _node->setAngle(angle);
 

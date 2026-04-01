@@ -12,12 +12,12 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     _node->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
 
     // Define a simple rectangle for now
-    float w = screenSize.height * 0.2f /PHYSICS_SCALE;
-    float h = w;
+    float w = 2;
+    float h = 2;
     Rect r = Rect(0, 0, w, h);
 
     // Scale node to match physics units
-    float scale = w * PHYSICS_SCALE / texture->getHeight();
+    float scale = w *  PHYSICS_SCALE / texture->getWidth();
     _node->setScale(scale);
 
     bool ok = physics2::PolygonObstacle::init(r);

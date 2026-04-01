@@ -32,8 +32,6 @@ private:
 
     shared_ptr<physics2::ObstacleWorld> _world;
     vector<shared_ptr<physics2::BoxObstacle>> walls;
-    
-    //set<BodyData*> _toDestroy;
 
     vector<shared_ptr<physics2::PolygonObstacle>> toAdd;
 
@@ -44,10 +42,12 @@ public:
 
     ~PhysicsController() { dispose(); }
     
-    bool init(const Size& display);
+    // World size IN PHYSICS UNITS (meters)
+    bool init(const Size& worldSize);
 
     void createWorldBounds(const Rect& bounds);
 
+    // Add a block for world border - position is bottom left corner
     void addBorderBlock(const Rect& block, const Vec2& position);
 
     Rect getWorldSize() const;

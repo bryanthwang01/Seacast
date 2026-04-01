@@ -31,33 +31,36 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
     int mapWidth = layer->getInt("width");
     std::vector<int> map = layer->get("data")->asIntArray();
 
-    float physicsWidth = _screenSize.width / PHYSICS_SCALE;
-    float physicsHeight = _screenSize.height / PHYSICS_SCALE;
-    float scaleX = physicsWidth / (float)mapWidth;
-    float scaleY = physicsHeight / (float)mapHeight;
+    //level->get("tilesets")->get("tiles")->get("0")->getString("type");
 
-    _worldSize = Size(physicsWidth, physicsHeight);
-    // level->get("tilesets")->get("tiles")->get("0")->getString("type");
-    //  0: Rock
-    //  1: Player_Spawn
-    //  2: Enemy_Spawn
-    //  3: World_Border
-    //  4: Blank
+    // Used to turn grid coords into physics coords
+    // Each tile should be 5x5 meters
+    float scaleFactor = 5.0f;
 
-    for (int i = 0; i < mapHeight; i++)
-    {
-        for (int j = 0; j < mapWidth; j++)
-        {
+    _worldSize = Size(scaleFactor * mapWidth, scaleFactor * mapHeight);
+    
+    // 0: Rock
+    // 1: Player_Spawn
+    // 2: Enemy_Spawn
+    // 3: World_Border
+    // 4: Blank
+
+    //float physicsWidth = _screenSize.width / PHYSICS_SCALE;
+    //float physicsHeight = _screenSize.height / PHYSICS_SCALE;
+    //float scaleX = physicsWidth / (float)mapWidth;
+    //float scaleY = physicsHeight / (float)mapHeight;
+
+    //_worldSize = Size(physicsWidth, physicsHeight);
+
+    for (int i = 0; i < mapHeight; i++) {
+        for (int j = 0; j < mapWidth; j++) {
+
+            // Each object will spawn in a multiple of 5 from (0, 0)
             cugl::Vec2 position = cugl::Vec2(j, mapHeight - i);
-            position.scale(scaleX, scaleY);
-            switch (map[i * mapWidth + j] - 1)
-            {
-            case 0: // 0: Rock
-                    if (position.y * PHYSICS_SCALE > 1000){
-                        position.y -= 100/PHYSICS_SCALE;
-                    }
-                        _obstaclePositions.emplace_back(position);
-                    
+            position.scale(scaleFactor);
+            switch (map[i * mapWidth + j] - 1) {
+            case 0:    // 0: Rock
+                _obstaclePositions.emplace_back(position);
                 break;
             case 1: // 1: Player_Spawn
                 _playerSpawnPosition = position;
@@ -65,8 +68,8 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
             case 2: // 2: Enemy_Spawn
                 _enemySpawnPositions.emplace_back(position);
                 break;
-            case 3: // 3: World_Border
-                // Ignored for now
+            case 3:    // 3: World_Border
+                // These are ignored for now
                 _borderPositions.emplace_back(position);
                 break;
             default:
@@ -112,7 +115,7 @@ void GameplayController::reset()
     // Create new controllers
 
     _physicsController = std::make_shared<PhysicsController>();
-    _physicsController->init(_screenSize);
+    _physicsController->init(_worldSize);
 
     _aiController = std::make_shared<AIController>();
 
@@ -126,10 +129,11 @@ void GameplayController::reset()
     // Scene graph: ocean background + ship sprite (physics sync in postUpdate)
     if (_backgroundLayer && _oceanTexture)
     {
+        // TODO: have this loop to fill the physics world
         auto oceanNode = scene2::SpriteNode::allocWithSheet(_oceanTexture, 1, 1);
         oceanNode->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
-        float sx = _screenSize.width / (float)_oceanTexture->getWidth();
-        float sy = _screenSize.height / (float)_oceanTexture->getHeight();
+        float sx = _worldSize.width * PHYSICS_SCALE / (float)_oceanTexture->getWidth();
+        float sy = _worldSize.height * PHYSICS_SCALE / (float)_oceanTexture->getHeight();
         oceanNode->setScale(sx, sy);
         oceanNode->setPosition(Vec2::ZERO);
         _backgroundLayer->addChild(oceanNode);
@@ -141,7 +145,6 @@ void GameplayController::startGameplay()
 
     // Initialize player ship
     cugl::Rect bounds = _physicsController->getWorldSize();
-    cugl::Vec2 pos = cugl::Vec2(bounds.getMidX(), bounds.getMidY());
 
     _playerShip = std::make_shared<PlayerShip>();
     _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
@@ -535,13 +538,12 @@ void GameplayController::draw(const std::shared_ptr<cugl::graphics::SpriteBatch>
     else
     {
         batch->setColor(cugl::Color4::WHITE);
-        batch->draw(_oceanTexture, cugl::Rect(0, 0, _screenSize.width, _screenSize.height));
+        //batch->draw(_oceanTexture, cugl::Rect(0, 0, _screenSize.width, _screenSize.height));
 
-        if (_playerShip)
-        {
-            _playerShip->draw(batch, _screenSize);
-            batch->setColor(cugl::Color4::WHITE);
-        }
+        //if (_playerShip)
+        //{
+        //    _playerShip->draw(batch, _screenSize);
+        //}
 
         drawJoystick(batch);
     }

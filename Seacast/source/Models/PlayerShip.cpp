@@ -15,18 +15,20 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     _node->setAnchor(Vec2::ANCHOR_CENTER);
     
     // Define a simple rectangle for the ship for now
-    float w = screenSize.height * 0.15f / (2*PHYSICS_SCALE);
+    float w = 4;
     float h = w/2;
     Rect r = Rect(0,0,w,h);
     // TODO: make the ship into a "shadow" instead
 
-    float scale = w * 2 * PHYSICS_SCALE / texture->getWidth();
+    float scale = w * PHYSICS_SCALE / texture->getWidth();
     _node->setScale(scale);
 
+
+    // Initialize physics body
     if (physics2::PolygonObstacle::init(r)) {
         // TODO: update ship physics to match new visual system
         setBodyType(b2_dynamicBody);
-        setDensity(10.0f);
+        setDensity(1.0f);
         setLinearDamping(1.0f);
         setAngularDamping(2.0f); // TODO: use setfixedrotation method
         setRestitution(0);

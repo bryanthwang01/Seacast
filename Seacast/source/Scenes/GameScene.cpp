@@ -30,6 +30,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     // Initialize gameplay controller
     _gameplayController = GameplayController();
     _gameplayController.loadAssets(assets);
+    _gameplayController.loadLevel(level);
     _gameplayController.init(getSize(), _world, _hud);
     _gameplayController.loadLevel(level);
     _gameplayController.startGameplay();
@@ -127,6 +128,11 @@ void GameScene::postUpdate(float remain)
     // Reserved for interpolation / visual sync later if needed
     _gameplayController.postUpdate(remain);
 
+    // Link camera to playerPos
+    Vec2 playerPos = _gameplayController.getPlayerPos() * GameplayController::PHYSICS_SCALE;
+    Vec2 center(getSize().width / 2.0f, getSize().height / 2.0f);
+    Vec2 offset = center - playerPos;
+    _world->setPosition(offset);
 }
 
 void GameScene::render() {

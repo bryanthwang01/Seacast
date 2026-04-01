@@ -20,18 +20,18 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     _node->setAnchor(Vec2::ANCHOR_CENTER);
 
     // Define a simple rectangle for the enemy
-    float w = screenSize.height * 0.15f / (2 * PHYSICS_SCALE);
+    float w = 4; // 20 x 10 meter
     float h = w / 2.0f;
     cugl::Rect r = cugl::Rect(0, 0, w, h);
 
     // Scale node to match physics units
-    float scale = w * 2 * PHYSICS_SCALE / texture->getWidth();
+    float scale = w * PHYSICS_SCALE / texture->getWidth();
     _node->setScale(scale);
 
     // Initialize physics parameters
     if (physics2::PolygonObstacle::init(r)) {
         setBodyType(b2_dynamicBody);
-        setDensity(10.0f);
+        setDensity(1.0f);
         setLinearDamping(0.0f);
         setAngularDamping(2.0f);
         setRestitution(0);
