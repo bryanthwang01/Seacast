@@ -18,7 +18,7 @@ class GameplayController
 {
 public:
 #pragma mark Constructors
-    
+
     static constexpr float PHYSICS_SCALE = 50;
     
     GameplayController();
@@ -34,6 +34,9 @@ public:
 
     // Get all relevant level details
     void loadLevel(const std::shared_ptr<cugl::JsonValue>& level);
+
+    // Set up ocean card structure
+    void initializeOceanCards();
 
     // Delete all game state info
     void reset();
@@ -110,6 +113,15 @@ private:
         float timer;
     };
 
+    // Ocean background style for new visual system
+    // This struct represents a horizontal "slice" of the ocean
+    struct OceanCard {
+        // Node to be repeated horizontally
+        std::shared_ptr < cugl::scene2::PolygonNode> node;
+        // Used for sinusoidal motion effects - amplitude, frequency, current period value
+        std::tuple<float, float, float> sineParams;
+    };
+
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;
     std::vector<std::shared_ptr<Field>> _fields;
@@ -142,6 +154,9 @@ private:
     // Joystick textures
     std::shared_ptr<cugl::graphics::Texture> _joystickInside;
     std::shared_ptr<cugl::graphics::Texture> _joystickOutside;
+
+    // Storage for ocean tiles
+    std::vector<OceanCard> _oceanCards;
 };
 
 #endif

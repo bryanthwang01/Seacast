@@ -100,6 +100,7 @@ void GameplayController::reset()
     _projectiles.clear();
     _fields.clear();
     _pendingIcebergs.clear();
+    _oceanCards.clear();
 
     // Clear all controllers
     if (_inputController)   _inputController->dispose();
@@ -137,6 +138,41 @@ void GameplayController::reset()
         oceanNode->setScale(sx, sy);
         oceanNode->setPosition(Vec2::ZERO);
         _backgroundLayer->addChild(oceanNode);
+    }
+
+    initializeOceanCards();
+}
+
+void GameplayController::initializeOceanCards() {
+    float screenHeight = _screenSize.height;
+    float horizonPercent = 0.15; // Make top 15% of screen for the horizon
+    float cardPercent = 0.1; // Each ocean card should take up 10% of the screen height
+
+    // Scale factor to ensure cards are correct size
+    float scale = screenHeight * cardPercent / _oceanTexture->getHeight();
+
+    // TODO: add some variability in terms of card layout and offset values
+
+    float currHeight = 0; // This represents the top of the game screen curently un-represented by an ocean card
+    while (currHeight < screenHeight) {
+        float currWidth = 0; // This represents the furthest right point of the row curently un-represented by an ocean card
+        while (currWidth < _screenSize.width) {
+
+            // Initialize and add this tile
+            auto oceanCard = scene2::PolygonNode::allocWithTexture(_oceanTexture);
+            oceanCard->setAnchor(Vec2::ANCHOR_CENTER);
+            oceanCard->setScale(scale);
+            oceanCard->setPosition(currWidth, currHeight);
+            oceanCard->setPriority(screenHeight - currHeight); // Lower tiles rendered first
+            //_inWaterLayer->addChild(oceanCard);
+            OceanCard card;
+            card.node = oceanCard;
+            card.sineParams = std::make_tuple(5, 5, 0); // Hard-coded values (for now)
+            _oceanCards.push_back(card);
+
+            currWidth += _oceanTexture->getWidth() * scale;
+        }
+        currHeight += screenHeight * cardPercent;
     }
 }
 
@@ -212,9 +248,6 @@ void GameplayController::update(float dt)
     float simDt = dt * timeScale;
 
     // Should any new enemies be spawned?
-    // Update enemy AI actions
-    // Movement and attacks
-    // Spawning projectiles
 
     // Delete dead enemies, update alive ones
     for (auto it = _enemies.begin(); it != _enemies.end();)
