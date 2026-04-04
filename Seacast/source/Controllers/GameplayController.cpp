@@ -56,7 +56,7 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
         for (int j = 0; j < mapWidth; j++) {
 
             // Each object will spawn in a multiple of 5 from (0, 0)
-            cugl::Vec2 position = cugl::Vec2(j, mapHeight - i);
+            cugl::Vec2 position = cugl::Vec2(j, mapHeight - 1 - i);
             position.scale(scaleFactor);
             switch (map[i * mapWidth + j] - 1) {
             case 0:    // 0: Rock
@@ -127,10 +127,9 @@ void GameplayController::reset()
     _deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);
     _deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
 
-    // Scene graph: ocean background + ship sprite (physics sync in postUpdate)
+    // This will eventually be removed
     if (_backgroundLayer && _oceanTexture)
     {
-        // TODO: have this loop to fill the physics world
         auto oceanNode = scene2::SpriteNode::allocWithSheet(_oceanTexture, 1, 1);
         oceanNode->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
         float sx = _worldSize.width * PHYSICS_SCALE / (float)_oceanTexture->getWidth();
@@ -190,7 +189,9 @@ void GameplayController::startGameplay()
 
     if (_inWaterLayer && _playerShip->getNode())
     {
-        _inWaterLayer->addChild(_playerShip->getNode());
+        auto node = _playerShip->getNode();
+        node->setPriority(node->getPositionY());
+        _inWaterLayer->addChild(node);
     }
 
     // Initialize a single enemy - TEMPORARY
@@ -227,11 +228,6 @@ void GameplayController::startGameplay()
 
 void GameplayController::update(float dt)
 {
-    //if (_inputController == nullptr || _deckController == nullptr || _playerShip == nullptr || _physicsController == nullptr || _deckController->getWizardsNum() == 0)
-    //{
-    //    return;
-    //}
-
     // Don't just return if player has no wizards - this needs to initiate game over!
     if (_inputController == nullptr || _deckController == nullptr || _physicsController == nullptr || _aiController == nullptr) return;
 
@@ -389,6 +385,7 @@ void GameplayController::update(float dt)
         switch ((*it)->getFilterData().categoryBits)
         {
         case PhysicsController::CollisionCategory::ENEMY:
+            _enemies.push_back(std::dynamic_pointer_cast<Enemy>(*it));
             break;
         case PhysicsController::CollisionCategory::FIELD:
             break;
@@ -558,30 +555,6 @@ void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatc
     }
 }
 
-// This should be completely removed!
-void GameplayController::draw(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch)
-{
-    if (_deckIsOpen)
-    {
-        if (_deckController)
-        {
-            _deckController->draw(batch);
-        }
-    }
-    else
-    {
-        batch->setColor(cugl::Color4::WHITE);
-        //batch->draw(_oceanTexture, cugl::Rect(0, 0, _screenSize.width, _screenSize.height));
-
-        //if (_playerShip)
-        //{
-        //    _playerShip->draw(batch, _screenSize);
-        //}
-
-        drawJoystick(batch);
-    }
-}
-
 void GameplayController::drawInteractiveOverlays(const shared_ptr<graphics::SpriteBatch> &batch)
 {
     if (batch == nullptr)
@@ -621,6 +594,8 @@ void GameplayController::postUpdate(float dt)
         if (_playerShip)
         {
             _playerShip->update(dt);
+            if (_playerShip->getNode()) {
+            }
         }
 
         for (auto it = _enemies.begin(); it != _enemies.end(); ++it)

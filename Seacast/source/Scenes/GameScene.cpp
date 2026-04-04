@@ -23,7 +23,9 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
 
     // Initialize scene nodes
     _world = scene2::SceneNode::alloc();
+    _world->allocWithBounds(getSize()); // Make this the same size as screen
     _hud = scene2::SceneNode::alloc();
+    _hud->allocWithBounds(getSize()); // Make this the same size as screen
     addChild(_world);
     addChild(_hud);
 
@@ -42,7 +44,19 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     std::shared_ptr<scene2::SceneNode> oceanScene = _assets->get<scene2::SceneNode>("ocean");
     oceanScene->setContentSize(dimen);
     oceanScene->doLayout();
+    addChild(oceanScene);
 
+    std::shared_ptr<scene2::SceneNode> deckScene = _assets->get<scene2::SceneNode>("deck");
+    deckScene->setContentSize(dimen);
+    deckScene->doLayout();
+    addChild(deckScene);
+
+    std::shared_ptr<scene2::SceneNode> pauseScene = _assets->get<scene2::SceneNode>("pause");
+    pauseScene->setContentSize(dimen);
+    pauseScene->doLayout();
+    addChild(pauseScene);
+
+    // Initialize game buttons
     _deckButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("ocean.deck button"));
     _deckButton->addListener([this](const std::string &name, bool down)
     {
@@ -51,11 +65,6 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
             _gameplayController.setDeck(true);
         }
     });
-    addChild(oceanScene);
-
-    std::shared_ptr<scene2::SceneNode> deckScene = _assets->get<scene2::SceneNode>("deck");
-    deckScene->setContentSize(dimen);
-    deckScene->doLayout();
 
     _oceanButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("deck.ocean button"));
     _oceanButton->addListener([this](const std::string &name, bool down)
@@ -65,11 +74,6 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
             _gameplayController.setDeck(false);
         }
     });
-    addChild(deckScene);
-
-    std::shared_ptr<scene2::SceneNode> pauseScene = _assets->get<scene2::SceneNode>("pause");
-    pauseScene->setContentSize(dimen);
-    pauseScene->doLayout();
 
     _pauseButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("pause.pause button"));
     _pauseButton->addListener([this](const std::string &name, bool down)
@@ -80,7 +84,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
             _gameplayController.startGameplay();
         }
     });
-    addChild(pauseScene);
+    
 
     return true;
 }

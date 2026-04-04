@@ -18,22 +18,20 @@ class GameplayController
 {
 public:
 #pragma mark Constructors
-
-    static constexpr float PHYSICS_SCALE = 50;
     
     GameplayController();
 
     static constexpr float PHYSICS_SCALE = 50;
-
-    // Initialize the controller
-    void init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode>& worldNode,
-        const std::shared_ptr<cugl::scene2::SceneNode>& HUDNode);
 
     // Get all relevant assets
     void loadAssets(const std::shared_ptr<cugl::AssetManager>& assets);
 
     // Get all relevant level details
     void loadLevel(const std::shared_ptr<cugl::JsonValue>& level);
+
+    // Initialize the controller
+    void init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode>& worldNode,
+        const std::shared_ptr<cugl::scene2::SceneNode>& HUDNode);
 
     // Set up ocean card structure
     void initializeOceanCards();
@@ -45,13 +43,6 @@ public:
     void startGameplay();
 
     void update(float dt);
-
-    /**
-     * Draws the gameplay.
-     *
-     * @param batch     The sprite batch to draw to
-     */
-    void draw(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
     /**
      * Draws UI not yet in the scene graph: deck wizards when deck is open,

@@ -97,7 +97,7 @@ void PhysicsController::projectileCollision(
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
         CULog("player hit");
-		playerShip->setHit();
+		playerShip->hit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
@@ -157,7 +157,7 @@ void PhysicsController::enemyCollision(
 	}
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
-		playerShip->setHit();
+		playerShip->hit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
@@ -180,7 +180,7 @@ void PhysicsController::obstacleCollision(
 	switch (cat2) {
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
-		playerShip->setHit();
+		playerShip->hit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {

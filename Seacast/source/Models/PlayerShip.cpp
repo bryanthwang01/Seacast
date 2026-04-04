@@ -117,6 +117,7 @@ void PlayerShip::update(float dt) {
     if (_body != nullptr && _node != nullptr) {
         _node->setPosition(getPosition() * PHYSICS_SCALE);
         _node->setAngle(getAngle());
+        _node->setPriority(_node->getPositionY());
 
         // TODO: update the node to match the ship's velocity
 
