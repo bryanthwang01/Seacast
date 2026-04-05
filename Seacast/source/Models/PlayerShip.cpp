@@ -17,7 +17,7 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     // Define a simple rectangle for the ship for now
     float w = 4;
     float h = w/2;
-    Rect r = Rect(0,0,w,h);
+    Rect r = Rect(-w/2,-h/2,w,h);
     // TODO: make the ship into a "shadow" instead
 
     float scale = w * PHYSICS_SCALE / texture->getWidth();
@@ -28,9 +28,9 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     if (physics2::PolygonObstacle::init(r)) {
         // TODO: update ship physics to match new visual system
         setBodyType(b2_dynamicBody);
-        setDensity(1.0f);
+        setDensity(0.6f);
         setLinearDamping(1.0f);
-        setAngularDamping(2.0f); // TODO: use setfixedrotation method
+        setAngularDamping(1.0f); // TODO: use setfixedrotation method
         setRestitution(0);
         setFriction(0.1f);
 
@@ -107,7 +107,7 @@ bool PlayerShip::hit() {
     if (!_wasHit && !onHitCooldown()) {
         // If ship can be hit, it becomes hit
         _wasHit = true;
-        _hitCooldown == _hitCooldownMax;
+        _hitCooldown = _hitCooldownMax;
         return true;
     }
     else return false;
@@ -123,7 +123,7 @@ void PlayerShip::update(float dt) {
 
         // Hit flag immediately set to false (is only ever true for a portion of the update loop)
         _wasHit = false;
-        if (!onHitCooldown()) _hitCooldown--;
+        if (onHitCooldown()) _hitCooldown--;
     }
 }
 

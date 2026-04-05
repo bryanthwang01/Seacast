@@ -60,7 +60,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
             break;
     }
 
-    Poly2 rectPoly = factory.makeRect(-w/2.0f, -h/2.0f, w/2.0f, h/2.0f);
+    Poly2 rectPoly = factory.makeRect(-w/2.0f, -h/2.0f, w, h);
 
     // Scale node to match physics units (one cell of the sprite sheet)
     float w_pix = w * PHYSICS_SCALE;

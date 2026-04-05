@@ -42,7 +42,7 @@ public:
     bool wasHit() const { return _wasHit; }
 
     // Is the ship on hit cooldown?
-    bool onHitCooldown() const { return _hitCooldown < 0; }
+    bool onHitCooldown() const { return _hitCooldown > 0; }
 
     // Try to set ship to be hit (only will return true if the ship is currently not hit and is not on cooldown)
     // Should only be called by physics controller during collision resolution (during physics update)

@@ -1,5 +1,6 @@
 #include "GameplayController.h"
 #include <cmath>
+#include <cstdlib>
 
 #pragma mark Constructors
 GameplayController::GameplayController() {}
@@ -148,37 +149,50 @@ void GameplayController::initializeOceanCards() {
     Vec2 screenBottomLeft(playerPos.x - _screenSize.width / 2, playerPos.y - _screenSize.height / 2); // Corner of screen is ship position minus half of screen dim
     float horizonPercent = 0.0; // Horizon should take up top x% of screen for the horizon
     float cardPercent = 0.1; // New card row each x% of the screen height
-    float cardHeightPercent = 0.25; // Height of each card
+    float cardHeightPercent = 0.25; // Height of each card (ensures texture overlap)
 
     // Scale factor to ensure cards are correct size
     float scale = _screenSize.height * cardHeightPercent / _oceanCardTexture->getHeight();
 
+    // Target values for grid size
+    float targetWidth = _screenSize.width + 2 * (_oceanCardTexture->getWidth() * scale); // Fill the screen, with some buffer space
+    float targetHeight = _screenSize.height; // +(_oceanCardTexture->getHeight() * scale);
+
     // TODO: add some variability in terms of card layout and offset values
 
-    // Note that this should include one card longer than strictly necessary to ensure smooth looping
-    float currHeight = 0; // This represents the top of the game screen curently un-represented by an ocean card
-    while (currHeight <= _screenSize.height) {
-        float currWidth = 0; // This represents the furthest right point of the row curently un-represented by an ocean card
-        while (currWidth <= _screenSize.width) {
+    // Note that this structure should include one card longer than strictly necessary to ensure smooth looping
+     
+    // This represents the top of the game screen curently un-represented by an ocean card
+    float currHeight = -_oceanCardTexture->getHeight() * scale / 2; // Start half a card below bottom of screen
+    // This represents the furthest right point of the row curently un-represented by an ocean card
+    float currWidth = 0;
+
+    while (currHeight < targetHeight) {
+        // Each row should now be offset by a random value
+        //float currWidth = rand() % (int)(_oceanCardTexture->getWidth() * scale) - _oceanCardTexture->getWidth() * scale;
+        currWidth = 0;
+        while (currWidth < targetWidth) {
 
             // Initialize and add this tile
             auto oceanCard = scene2::PolygonNode::allocWithTexture(_oceanCardTexture);
-            oceanCard->setAnchor(Vec2::ANCHOR_CENTER);
+            oceanCard->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
             oceanCard->setScale(scale);
             oceanCard->setPosition(screenBottomLeft.x + currWidth, screenBottomLeft.y + currHeight);
-            oceanCard->setPriority(_screenSize.height - currHeight); // Lower tiles rendered first
             _inWaterLayer->addChild(oceanCard);
             OceanCard card;
             card.node = oceanCard;
-            // Tuple values are amplitude, frequency, current phase value
-            card.sineParams = std::make_tuple(20, 10, currHeight); // Hard-coded values (for now)
+            // Tuple values are amplitude, frequency, current phase
+            card.sineParams = std::make_tuple(40, 10, currHeight); // Hard-coded values (for now)
             card.yValue = screenBottomLeft.y + currHeight;
+            card.node->setPriority(_screenSize.height - card.yValue); // Lower tiles rendered first
             _oceanCards.push_back(card);
 
             currWidth += _oceanCardTexture->getWidth() * scale;
         }
         currHeight += _screenSize.height * cardPercent;
     }
+    _oceanGridHeight = currHeight + _oceanCardTexture->getHeight() * scale / 2; // Incorporate initial offset
+    _oceanGridWidth = currWidth;
 }
 
 void GameplayController::startGameplay()
@@ -627,36 +641,42 @@ void GameplayController::postUpdate(float dt)
     }
 
     // Update all ocean cards
+    if (_oceanCards.empty()) return;
     Vec2 playerPos = getPlayerPos() * PHYSICS_SCALE;
+    float cardWidth = _oceanCardTexture->getWidth() * _oceanCards[0].node->getScaleX();
+    float cardHeight = _oceanCardTexture->getHeight() * _oceanCards[0].node->getScaleY();
+
     for (auto& card : _oceanCards) {
 
-        tuple<float, float, float> values = card.sineParams;
+        // Update sinusoidal effect
+        tuple<float, float, float>& values = card.sineParams;
         float& phase = get<2>(values);
         phase += +simDt * get<1>(values);
         while (phase > 2 * M_PI) phase -= 2 * M_PI; // Ensure phase within range
         card.node->setPositionY(card.yValue + get<0>(values) * sin(get<2>(values)));
 
-        float distY = playerPos.y - card.yValue;
-        if (distY > _screenSize.getIHeight() / 2) {
-            card.node->setPositionY(card.node->getPositionY() + _screenSize.getIHeight());
-            card.yValue += _screenSize.getIHeight();
-            card.node->setPriority(_screenSize.height - card.node->getPositionY());
-            continue;
+        // Wrap around any tiles which have gone out of sight
+        bool tooLow = (playerPos.y - card.yValue - cardHeight) > _screenSize.getIHeight() / 2;
+        if (tooLow) {
+            card.yValue += _oceanGridHeight;
+            card.node->setPriority(_screenSize.height - card.yValue);
         }
-        else if (distY < -_screenSize.getIHeight() / 2) {
-            card.node->setPositionY(card.node->getPositionY() - _screenSize.getIHeight());
-            card.yValue -= _screenSize.getIHeight();
-            card.node->setPriority(_screenSize.height - card.node->getPositionY());
-            continue;
+        else {
+            bool tooHigh = (card.yValue - playerPos.y) > _screenSize.getIHeight() / 2;
+            if (tooHigh) {
+                card.yValue -= _oceanGridHeight;
+                card.node->setPriority(_screenSize.height - card.yValue);
+            }
         }
-        float distX = playerPos.x - card.node->getPositionX();
-        if (distX > _screenSize.getIWidth() / 2) {
-            card.node->setPositionX(card.node->getPositionX() + _screenSize.getIWidth());
-            continue;
+        bool tooLeft = (playerPos.x - card.node->getPositionX() - cardWidth) > _screenSize.getIWidth() / 2;
+        if (tooLeft) {
+            card.node->setPositionX(card.node->getPositionX() + _oceanGridWidth);
         }
-        else if (distX < -_screenSize.getIWidth() / 2) {
-            card.node->setPositionX(card.node->getPositionX() - _screenSize.getIWidth());
-            continue;
+        else {
+            bool tooRight = (card.node->getPositionX() - playerPos.x) > _screenSize.getIWidth() / 2;
+            if (tooRight) {
+                card.node->setPositionX(card.node->getPositionX() - _oceanGridWidth);
+            }
         }
     }
 

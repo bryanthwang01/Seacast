@@ -22,7 +22,7 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     // Define a simple rectangle for the enemy
     float w = 4; // 20 x 10 meter
     float h = w / 2.0f;
-    cugl::Rect r = cugl::Rect(0, 0, w, h);
+    cugl::Rect r = cugl::Rect(-w/2, -h/2, w, h);
 
     // Scale node to match physics units
     float scale = w * PHYSICS_SCALE / texture->getWidth();

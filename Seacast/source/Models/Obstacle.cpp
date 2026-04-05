@@ -14,7 +14,7 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     // Define a simple rectangle for now
     float w = 2;
     float h = 2;
-    Rect r = Rect(0, 0, w, h);
+    Rect r = Rect(-w/2, -h/2, w, h);
 
     // Scale node to match physics units
     float scale = w *  PHYSICS_SCALE / texture->getWidth();

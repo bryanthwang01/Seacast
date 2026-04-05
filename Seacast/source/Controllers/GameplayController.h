@@ -115,8 +115,11 @@ private:
         // Used for sinusoidal motion effects - amplitude, frequency, current phase value
         std::tuple<float, float, float> sineParams;
         // Used for positioning to ignore sinusoidal effects
-        float yValue;
+        float yValue = 0;
     };
+
+    float _oceanGridHeight;
+    float _oceanGridWidth;
 
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;
