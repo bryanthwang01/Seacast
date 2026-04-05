@@ -1,7 +1,7 @@
 {
     "textures": {
         "button": {
-            "file": "textures/Button.png"
+            "file": "textures/button.png"
         },
         "title background": {
             "file": "textures/title_background.png"

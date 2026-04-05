@@ -4,20 +4,24 @@
 using namespace cugl;
 using namespace std;
 
+
+
+// Lock the screen size to fixed height regardless of aspect ratio
+#define SCENE_HEIGHT 720
+
 #pragma mark -
 #pragma mark Constructors
 
 bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const std::shared_ptr<cugl::JsonValue> &level)
 {
-    if (assets == nullptr)
+    if (assets == nullptr){
+        return false;
+    }else if (!Scene2::init())
     {
         return false;
     }
+    
     _assets = assets;
-    if (!Scene2::init())
-    {
-        return false;
-    }
 
     _deckIsOpen = false;
 

@@ -31,21 +31,27 @@ using namespace std;
  */
 bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
 
-    if (assets == nullptr) return false;
-    if (!Scene2::init())
+    if (assets == nullptr){
+        return false;
+    }else if (!Scene2::initWithHint(Size(0,SCENE_HEIGHT)))
     {
         return false;
     }
     
+    
+    
     _isOpen = false;
+    _settingsOn = false;
     
     Size dimen = getSize();
+    CULog("%f, %f", dimen.width, dimen.height);
+    
     std::shared_ptr<scene2::SceneNode> scene = assets->get<scene2::SceneNode>("title screen");
     scene->setContentSize(dimen);
     scene->doLayout();
     addChild(scene);
     
-    _startButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.start"));
+    _startButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.startmenu.menu.start"));
     _startButton->addListener([this](const std::string &name, bool down)
     {
         if (down) {
@@ -53,8 +59,8 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
         }
     });
     
-    _startButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.settings"));
-    _startButton->addListener([this](const std::string &name, bool down)
+    _settingsButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.startmenu.menu.settings"));
+    _settingsButton->addListener([this](const std::string &name, bool down)
     {
         if (down) {
             _settingsOn = true;
@@ -87,6 +93,9 @@ void MenuScene::update(float dt) {
         _startButton->deactivate();
         _settingsButton->deactivate();
         _settingsButton->setDown(false);
+    }else{
+        _startButton->activate();
+        //_settingsButton->activate();
     }
 }
 
@@ -100,12 +109,12 @@ void MenuScene::update(float dt) {
  */
 void MenuScene::render() {
 
-    if (getSpriteBatch() == nullptr) {
-        std::cout << "BATCH IS NULL\n";
-    }
-    else {
-        std::cout << "BATCH OK\n";
-    }
+//    if (getSpriteBatch() == nullptr) {
+//        std::cout << "BATCH IS NULL\n";
+//    }
+//    else {
+//        std::cout << "BATCH OK\n";
+//    }
 
     Scene2::render();
 }

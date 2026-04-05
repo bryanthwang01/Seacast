@@ -31,8 +31,9 @@ using namespace std;
  */
 bool PauseScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
 
-    if (assets == nullptr) return false;
-    if (!Scene2::init())
+    if (assets == nullptr){
+        return false;
+    }else if (!Scene2::initWithHint(Size(0,SCENE_HEIGHT)))
     {
         return false;
     }

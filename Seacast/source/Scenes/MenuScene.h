@@ -69,7 +69,7 @@ public:
     void render() override;
     
     //Opens the menu scene. Must be called whenever the scene is reopened!
-    void open(){if (!_isOpen){_isOpen = true; _startButton->activate(); _settingsButton->activate();}};
+    void open(){if (!_isOpen){_isOpen = true; _startButton->activate();}}; //_settingsButton->activate();}};
     
     bool isOpen(){return _isOpen;};
     

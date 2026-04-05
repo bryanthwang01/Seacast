@@ -107,7 +107,7 @@ bool PlayerShip::hit() {
     if (!_wasHit && !onHitCooldown()) {
         // If ship can be hit, it becomes hit
         _wasHit = true;
-        _hitCooldown == _hitCooldownMax;
+        _hitCooldown = _hitCooldownMax;
         return true;
     }
     else return false;

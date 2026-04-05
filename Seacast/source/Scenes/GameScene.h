@@ -70,6 +70,7 @@ public:
     bool isPaused(){return _isPaused;};
     void resume(){_isPaused = false;};
     bool isOpen(){return _isOpen;};
+    void open(){if (!_isOpen)_isOpen = true;};
     
 };
 
