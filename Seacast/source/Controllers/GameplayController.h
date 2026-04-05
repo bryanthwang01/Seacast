@@ -68,7 +68,7 @@ private:
 
     // These nodes only exist here and are used for world layering (which objects are drawn on top of others)
     std::shared_ptr<scene2::SceneNode> _backgroundLayer;    // Static sky background
-    std::shared_ptr<scene2::SceneNode> _inWaterLayer;       // Obstacles, ships, anything sitting in water 
+    std::shared_ptr<scene2::OrderedNode> _inWaterLayer;       // Obstacles, ships, anything sitting in water 
     std::shared_ptr<scene2::SceneNode> _aboveWaterLayer;    // Projectiles, anythin which will always appear over the water
     std::shared_ptr<scene2::SceneNode> _topLayer;           // Wind, other effects
 

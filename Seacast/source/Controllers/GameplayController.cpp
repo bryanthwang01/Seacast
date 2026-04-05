@@ -149,7 +149,7 @@ void GameplayController::initializeOceanCards() {
     Vec2 screenBottomLeft(playerPos.x - _screenSize.width / 2, playerPos.y - _screenSize.height / 2); // Corner of screen is ship position minus half of screen dim
     float horizonPercent = 0.0; // Horizon should take up top x% of screen for the horizon
     float cardPercent = 0.1; // New card row each x% of the screen height
-    float cardHeightPercent = 0.25; // Height of each card (ensures texture overlap)
+    float cardHeightPercent = 0.35; // Height of each card (ensures texture overlap)
 
     // Scale factor to ensure cards are correct size
     float scale = _screenSize.height * cardHeightPercent / _oceanCardTexture->getHeight();
@@ -163,7 +163,7 @@ void GameplayController::initializeOceanCards() {
     // Note that this structure should include one card longer than strictly necessary to ensure smooth looping
      
     // This represents the top of the game screen curently un-represented by an ocean card
-    float currHeight = -_oceanCardTexture->getHeight() * scale / 2; // Start half a card below bottom of screen
+    float currHeight = -(_oceanCardTexture->getHeight() * scale / 2); // Start half a card below bottom of screen
     // This represents the furthest right point of the row curently un-represented by an ocean card
     float currWidth = 0;
 
@@ -182,15 +182,20 @@ void GameplayController::initializeOceanCards() {
             OceanCard card;
             card.node = oceanCard;
             // Tuple values are amplitude, frequency, current phase
-            card.sineParams = std::make_tuple(40, 10, currHeight); // Hard-coded values (for now)
+            card.sineParams = std::make_tuple(10, 2, currHeight); // Hard-coded values (for now)
             card.yValue = screenBottomLeft.y + currHeight;
-            card.node->setPriority(_screenSize.height - card.yValue); // Lower tiles rendered first
+
+            // Lower tiles rendered first
+            // Also note the flat subtracted rate to ensure player ship visibility
+            card.node->setPriority(card.yValue + _screenSize.height * 0.25);
+
             _oceanCards.push_back(card);
 
-            currWidth += _oceanCardTexture->getWidth() * scale;
+            currWidth += _oceanCardTexture->getWidth() * scale; //-1; // 1 pixel offset to fix white line visual issue - might have probems down the road
         }
         currHeight += _screenSize.height * cardPercent;
     }
+    CULog("End");
     _oceanGridHeight = currHeight + _oceanCardTexture->getHeight() * scale / 2; // Incorporate initial offset
     _oceanGridWidth = currWidth;
 }
@@ -226,7 +231,9 @@ void GameplayController::startGameplay()
         _physicsController->addObstacle(enemy);
         if (_inWaterLayer && enemy->getNode())
         {
-            _inWaterLayer->addChild(enemy->getNode());
+            auto node = enemy->getNode();
+            node->setPriority(node->getPositionY());
+            _inWaterLayer->addChild(node);
         }
     }
 
@@ -241,7 +248,9 @@ void GameplayController::startGameplay()
         _physicsController->addObstacle(obstacle);
         if (_inWaterLayer && obstacle->getNode())
         {
-            _inWaterLayer->addChild(obstacle->getNode());
+            auto node = obstacle->getNode();
+            node->setPriority(node->getPositionY());
+            _inWaterLayer->addChild(node);
         }
     }
 }
@@ -348,6 +357,14 @@ void GameplayController::update(float dt)
         {
             ++it;
         }
+    }
+
+    // Update ocean card movement logic
+    for (auto& card : _oceanCards) {
+        tuple<float, float, float>& values = card.sineParams;
+        float& phase = get<2>(values);
+        phase += simDt * get<1>(values);
+        while (phase > 2 * M_PI) phase -= 2 * M_PI; // Ensure phase within range
     }
     
     //// Iceberg spell: tap on ocean to place an iceberg obstacle.
@@ -596,7 +613,7 @@ void GameplayController::setWorldNode(const std::shared_ptr<cugl::scene2::SceneN
     _world = node;
     _backgroundLayer = cugl::scene2::SceneNode::alloc();
     _world->addChild(_backgroundLayer);
-    _inWaterLayer = cugl::scene2::SceneNode::alloc();
+    _inWaterLayer = cugl::scene2::OrderedNode::allocWithOrder(cugl::scene2::OrderedNode::Order::DESCEND); // Higher priorities rendered first
     _world->addChild(_inWaterLayer);
     _aboveWaterLayer = cugl::scene2::SceneNode::alloc();
     _world->addChild(_aboveWaterLayer);
@@ -611,33 +628,26 @@ void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNod
 
 void GameplayController::postUpdate(float dt)
 {
-    // Recover the slower time scale
-    int numTime = _deckController->getSpellNums()[3];
-    float timeScale = 1.0f;
-    if (numTime > 0)
-        timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
-    float simDt = dt * timeScale;
-
-    if (_playerShip) _playerShip->update(simDt);
+    if (_playerShip) _playerShip->update(dt);
 
     for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
     {
-        if (*it) (*it)->update(simDt);
+        if (*it) (*it)->update(dt);
     }
     
     for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
     {
-        if (*it) (*it)->update(simDt);
+        if (*it) (*it)->update(dt);
     }
     
     for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
     {
-        if (*it) (*it)->update(simDt);
+        if (*it) (*it)->update(dt);
     }
     
     for (auto it = _fields.begin(); it != _fields.end(); ++it)
     {
-        if (*it) (*it)->update(simDt);
+        if (*it) (*it)->update(dt);
     }
 
     // Update all ocean cards
@@ -649,23 +659,21 @@ void GameplayController::postUpdate(float dt)
     for (auto& card : _oceanCards) {
 
         // Update sinusoidal effect
-        tuple<float, float, float>& values = card.sineParams;
-        float& phase = get<2>(values);
-        phase += +simDt * get<1>(values);
-        while (phase > 2 * M_PI) phase -= 2 * M_PI; // Ensure phase within range
-        card.node->setPositionY(card.yValue + get<0>(values) * sin(get<2>(values)));
+        float amp = get<0>(card.sineParams);
+        float phase = get<2>(card.sineParams);
+        card.node->setPositionY(card.yValue + amp * sin(phase));
 
         // Wrap around any tiles which have gone out of sight
         bool tooLow = (playerPos.y - card.yValue - cardHeight) > _screenSize.getIHeight() / 2;
         if (tooLow) {
             card.yValue += _oceanGridHeight;
-            card.node->setPriority(_screenSize.height - card.yValue);
+            card.node->setPriority(card.yValue + _screenSize.height * 0.25);
         }
         else {
             bool tooHigh = (card.yValue - playerPos.y) > _screenSize.getIHeight() / 2;
             if (tooHigh) {
                 card.yValue -= _oceanGridHeight;
-                card.node->setPriority(_screenSize.height - card.yValue);
+                card.node->setPriority(card.yValue + _screenSize.height * 0.25);
             }
         }
         bool tooLeft = (playerPos.x - card.node->getPositionX() - cardWidth) > _screenSize.getIWidth() / 2;
@@ -763,7 +771,9 @@ void GameplayController::spawnIceberg(const Vec2 &position)
 
         if (_inWaterLayer && iceberg->getNode())
         {
-            _inWaterLayer->addChild(iceberg->getNode());
+            auto node = iceberg->getNode();
+            node->setPriority(node->getPositionY());
+            _inWaterLayer->addChild(node);
         }
     }
 }
