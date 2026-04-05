@@ -148,7 +148,7 @@ void GameplayController::initializeOceanCards() {
     Vec2 screenBottomLeft(playerPos.x - _screenSize.width / 2, playerPos.y - _screenSize.height / 2); // Corner of screen is ship position minus half of screen dim
     float horizonPercent = 0.0; // Horizon should take up top x% of screen for the horizon
     float cardPercent = 0.1; // New card row each x% of the screen height
-    float cardHeightPercent = 0.15; // Height of each card
+    float cardHeightPercent = 0.25; // Height of each card
 
     // Scale factor to ensure cards are correct size
     float scale = _screenSize.height * cardHeightPercent / _oceanCardTexture->getHeight();
@@ -171,7 +171,7 @@ void GameplayController::initializeOceanCards() {
             OceanCard card;
             card.node = oceanCard;
             // Tuple values are amplitude, frequency, current phase value
-            card.sineParams = std::make_tuple(5, 5, currHeight); // Hard-coded values (for now)
+            card.sineParams = std::make_tuple(20, 10, currHeight); // Hard-coded values (for now)
             card.yValue = screenBottomLeft.y + currHeight;
             _oceanCards.push_back(card);
 
@@ -640,13 +640,13 @@ void GameplayController::postUpdate(float dt)
         if (distY > _screenSize.getIHeight() / 2) {
             card.node->setPositionY(card.node->getPositionY() + _screenSize.getIHeight());
             card.yValue += _screenSize.getIHeight();
-            card.node->setPriority(card.node->getPositionY());
+            card.node->setPriority(_screenSize.height - card.node->getPositionY());
             continue;
         }
         else if (distY < -_screenSize.getIHeight() / 2) {
             card.node->setPositionY(card.node->getPositionY() - _screenSize.getIHeight());
             card.yValue -= _screenSize.getIHeight();
-            card.node->setPriority(card.node->getPositionY());
+            card.node->setPriority(_screenSize.height - card.node->getPositionY());
             continue;
         }
         float distX = playerPos.x - card.node->getPositionX();
