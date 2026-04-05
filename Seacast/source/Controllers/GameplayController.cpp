@@ -7,6 +7,7 @@ GameplayController::GameplayController() {}
 void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &assets)
 {
     _oceanTexture = assets->get<cugl::graphics::Texture>("ocean background");
+    _oceanCardTexture = assets->get<cugl::graphics::Texture>("ocean card");
     _shipTexture = assets->get<cugl::graphics::Texture>("ship");
     _windFieldTexture = assets->get<cugl::graphics::Texture>("wind field temp");
     _iceFieldTexture = assets->get<cugl::graphics::Texture>("ice field temp");
@@ -143,35 +144,40 @@ void GameplayController::reset()
 }
 
 void GameplayController::initializeOceanCards() {
-    float screenHeight = _screenSize.height;
-    float horizonPercent = 0.15; // Make top 15% of screen for the horizon
-    float cardPercent = 0.1; // Each ocean card should take up 10% of the screen height
+    Vec2 playerPos = _playerSpawnPosition * PHYSICS_SCALE; // Player ship position in pzels from bottom left corner
+    Vec2 screenBottomLeft(playerPos.x - _screenSize.width / 2, playerPos.y - _screenSize.height / 2); // Corner of screen is ship position minus half of screen dim
+    float horizonPercent = 0.0; // Horizon should take up top x% of screen for the horizon
+    float cardPercent = 0.1; // New card row each x% of the screen height
+    float cardHeightPercent = 0.15; // Height of each card
 
     // Scale factor to ensure cards are correct size
-    float scale = screenHeight * cardPercent / _oceanTexture->getHeight();
+    float scale = _screenSize.height * cardHeightPercent / _oceanCardTexture->getHeight();
 
     // TODO: add some variability in terms of card layout and offset values
 
+    // Note that this should include one card longer than strictly necessary to ensure smooth looping
     float currHeight = 0; // This represents the top of the game screen curently un-represented by an ocean card
-    while (currHeight < screenHeight) {
+    while (currHeight <= _screenSize.height) {
         float currWidth = 0; // This represents the furthest right point of the row curently un-represented by an ocean card
-        while (currWidth < _screenSize.width) {
+        while (currWidth <= _screenSize.width) {
 
             // Initialize and add this tile
-            auto oceanCard = scene2::PolygonNode::allocWithTexture(_oceanTexture);
+            auto oceanCard = scene2::PolygonNode::allocWithTexture(_oceanCardTexture);
             oceanCard->setAnchor(Vec2::ANCHOR_CENTER);
             oceanCard->setScale(scale);
-            oceanCard->setPosition(currWidth, currHeight);
-            oceanCard->setPriority(screenHeight - currHeight); // Lower tiles rendered first
-            //_inWaterLayer->addChild(oceanCard);
+            oceanCard->setPosition(screenBottomLeft.x + currWidth, screenBottomLeft.y + currHeight);
+            oceanCard->setPriority(_screenSize.height - currHeight); // Lower tiles rendered first
+            _inWaterLayer->addChild(oceanCard);
             OceanCard card;
             card.node = oceanCard;
-            card.sineParams = std::make_tuple(5, 5, 0); // Hard-coded values (for now)
+            // Tuple values are amplitude, frequency, current phase value
+            card.sineParams = std::make_tuple(5, 5, currHeight); // Hard-coded values (for now)
+            card.yValue = screenBottomLeft.y + currHeight;
             _oceanCards.push_back(card);
 
-            currWidth += _oceanTexture->getWidth() * scale;
+            currWidth += _oceanCardTexture->getWidth() * scale;
         }
-        currHeight += screenHeight * cardPercent;
+        currHeight += _screenSize.height * cardPercent;
     }
 }
 
@@ -591,44 +597,69 @@ void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNod
 
 void GameplayController::postUpdate(float dt)
 {
-        if (_playerShip)
-        {
-            _playerShip->update(dt);
-            if (_playerShip->getNode()) {
-            }
-        }
+    // Recover the slower time scale
+    int numTime = _deckController->getSpellNums()[3];
+    float timeScale = 1.0f;
+    if (numTime > 0)
+        timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
+    float simDt = dt * timeScale;
 
-        for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
-        {
-            if (*it)
-            {
-                (*it)->update(dt);
-            }
-        }
+    if (_playerShip) _playerShip->update(simDt);
+
+    for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
+    {
+        if (*it) (*it)->update(simDt);
+    }
     
-        for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
-        {
-            if (*it && (*it)->getBody() != nullptr)
-            {
-                (*it)->update(dt);
-            }
-        }
+    for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
+    {
+        if (*it) (*it)->update(simDt);
+    }
     
-        for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
-        {
-            if (*it && (*it)->getBody() != nullptr)
-            {
-                (*it)->update(dt);
-            }
-        }
+    for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
+    {
+        if (*it) (*it)->update(simDt);
+    }
     
-        for (auto it = _fields.begin(); it != _fields.end(); ++it)
-        {
-            if (*it && (*it)->getBody() != nullptr)
-            {
-                (*it)->update(dt);
-            }
+    for (auto it = _fields.begin(); it != _fields.end(); ++it)
+    {
+        if (*it) (*it)->update(simDt);
+    }
+
+    // Update all ocean cards
+    Vec2 playerPos = getPlayerPos() * PHYSICS_SCALE;
+    for (auto& card : _oceanCards) {
+
+        tuple<float, float, float> values = card.sineParams;
+        float& phase = get<2>(values);
+        phase += +simDt * get<1>(values);
+        while (phase > 2 * M_PI) phase -= 2 * M_PI; // Ensure phase within range
+        card.node->setPositionY(card.yValue + get<0>(values) * sin(get<2>(values)));
+
+        float distY = playerPos.y - card.yValue;
+        if (distY > _screenSize.getIHeight() / 2) {
+            card.node->setPositionY(card.node->getPositionY() + _screenSize.getIHeight());
+            card.yValue += _screenSize.getIHeight();
+            card.node->setPriority(card.node->getPositionY());
+            continue;
         }
+        else if (distY < -_screenSize.getIHeight() / 2) {
+            card.node->setPositionY(card.node->getPositionY() - _screenSize.getIHeight());
+            card.yValue -= _screenSize.getIHeight();
+            card.node->setPriority(card.node->getPositionY());
+            continue;
+        }
+        float distX = playerPos.x - card.node->getPositionX();
+        if (distX > _screenSize.getIWidth() / 2) {
+            card.node->setPositionX(card.node->getPositionX() + _screenSize.getIWidth());
+            continue;
+        }
+        else if (distX < -_screenSize.getIWidth() / 2) {
+            card.node->setPositionX(card.node->getPositionX() - _screenSize.getIWidth());
+            continue;
+        }
+    }
+
 }
 
 cugl::Vec2 GameplayController::getPlayerPos()

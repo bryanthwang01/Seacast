@@ -12,6 +12,9 @@
         "ocean background": {
             "file": "textures/ocean.png"
         },
+        "ocean card": {
+            "file": "textures/ocean_card.png"
+        },
         "deck wizard": {
             "file": "textures/deckWizard.png"
         },

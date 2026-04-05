@@ -36,7 +36,7 @@ public:
     // Set up ocean card structure
     void initializeOceanCards();
 
-    // Delete all game state info
+    // Delete all game state info - only call AFTER a level has been loaded!
     void reset();
 
     // Spawn in gameplay elements
@@ -55,19 +55,22 @@ public:
     // Updates all game entity nodes to match physics body
     void postUpdate(float dt);
 
+    // Return player position in physics units
     cugl::Vec2 getPlayerPos();
 
 private:
 
-    // These nodes are also held in GameScene
+    // These nodes are also accessed by GameScene
+    // Gameplay visuals and entities on-screen
     std::shared_ptr<scene2::SceneNode> _world;
+    // All UI elements
     std::shared_ptr<scene2::SceneNode> _hud;
 
     // These nodes only exist here and are used for world layering (which objects are drawn on top of others)
-    std::shared_ptr<scene2::SceneNode> _backgroundLayer; // Ocean
-    std::shared_ptr<scene2::SceneNode> _inWaterLayer; // Obstacles, ships, anything sitting in water
-    std::shared_ptr<scene2::SceneNode> _aboveWaterLayer; // Projectiles
-    std::shared_ptr<scene2::SceneNode> _topLayer; // Wind effects
+    std::shared_ptr<scene2::SceneNode> _backgroundLayer;    // Static sky background
+    std::shared_ptr<scene2::SceneNode> _inWaterLayer;       // Obstacles, ships, anything sitting in water 
+    std::shared_ptr<scene2::SceneNode> _aboveWaterLayer;    // Projectiles, anythin which will always appear over the water
+    std::shared_ptr<scene2::SceneNode> _topLayer;           // Wind, other effects
 
     cugl::Size _screenSize;
     float _joystickOuterSize;
@@ -109,8 +112,10 @@ private:
     struct OceanCard {
         // Node to be repeated horizontally
         std::shared_ptr < cugl::scene2::PolygonNode> node;
-        // Used for sinusoidal motion effects - amplitude, frequency, current period value
+        // Used for sinusoidal motion effects - amplitude, frequency, current phase value
         std::tuple<float, float, float> sineParams;
+        // Used for positioning to ignore sinusoidal effects
+        float yValue;
     };
 
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
@@ -131,6 +136,7 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _windFieldTexture;
     std::shared_ptr<cugl::graphics::Texture> _iceFieldTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
+    std::shared_ptr<cugl::graphics::Texture> _oceanCardTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckTexture;
     std::shared_ptr<cugl::graphics::Texture> _obstacleTexture;

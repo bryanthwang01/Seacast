@@ -34,7 +34,6 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     _gameplayController.loadAssets(assets);
     _gameplayController.loadLevel(level);
     _gameplayController.init(getSize(), _world, _hud);
-    _gameplayController.loadLevel(level);
     _gameplayController.startGameplay();
 
     // Build any scene-owned geometry if needed

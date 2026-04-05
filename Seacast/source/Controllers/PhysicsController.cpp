@@ -79,29 +79,29 @@ void PhysicsController::projectileCollision(
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
 	case CollisionCategory::PROJECTILE: {
-		Projectile* projectile = reinterpret_cast<Projectile*>(other);
+		Projectile* projectile = dynamic_cast<Projectile*>(other);
 		projectile->setDestroyed(true);
 		break;
 	}
 	case CollisionCategory::FIELD: {
-		Field* field = reinterpret_cast<Field*>(other);
+		Field* field = dynamic_cast<Field*>(other);
 		// TODO: apply force to projectile
 		proj->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		return; // Do not delete projectile
 	}
 	case CollisionCategory::ENEMY: {
-//		Enemy* enemy = reinterpret_cast<Enemy*>(other);
+//		Enemy* enemy = dynamic_cast<Enemy*>(other);
 //		enemy->setDestroyed(true);
 		break;
 	}
 	case CollisionCategory::PLAYER_SHIP: {
-		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
+		PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
         CULog("player hit");
 		playerShip->hit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-		//Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
+		//Obstacle* obstacle = dynamic_cast<Obstacle*>(other);
 		//obstacle->setDestroyed(true);
 		break;
 	}
@@ -123,18 +123,18 @@ void PhysicsController::fieldCollision(
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
 	case CollisionCategory::ENEMY: {
-		Enemy* enemy = reinterpret_cast<Enemy*>(other);
+		Enemy* enemy = dynamic_cast<Enemy*>(other);
 		//enemy->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
 	}
 	case CollisionCategory::PLAYER_SHIP: {
-		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
+		PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
 		playerShip->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
         field->setDestroyed(true);
-		//Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
+		//Obstacle* obstacle = dynamic_cast<Obstacle*>(other);
 		//obstacle->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
 	}
@@ -151,17 +151,17 @@ void PhysicsController::enemyCollision(
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
 	case CollisionCategory::ENEMY: {
-		Enemy* enemy = reinterpret_cast<Enemy*>(other);
+		Enemy* enemy = dynamic_cast<Enemy*>(other);
 		enemy->setDestroyed(true);
 		break;
 	}
 	case CollisionCategory::PLAYER_SHIP: {
-		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
+		PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
 		playerShip->hit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-		//Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
+		//Obstacle* obstacle = dynamic_cast<Obstacle*>(other);
 		//obstacle->setDestroyed(true);
 		break;
 	}
@@ -179,12 +179,12 @@ void PhysicsController::obstacleCollision(
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
 	case CollisionCategory::PLAYER_SHIP: {
-		PlayerShip* playerShip = reinterpret_cast<PlayerShip*>(other);
+		PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
 		playerShip->hit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-		//Obstacle* obstacle = reinterpret_cast<Obstacle*>(other);
+		//Obstacle* obstacle = dynamic_cast<Obstacle*>(other);
 		//obstacle->setDestroyed(true);
 		break;
 	}
@@ -210,14 +210,14 @@ void PhysicsController::detectCollision(b2Contact* contact) {
     
 	// Remove redundancies in comparisons
     if (cat1 > cat2){
-        std::swap(cat1, cat2);
+        swap(cat1, cat2);
         swap(obs1,obs2);
     }
     
-    if (cat1 == CollisionCategory::PLAYER_SHIP) {
-            swap(cat1, cat2);
-            swap(obs1,obs2);
-    }
+    //if (cat1 == CollisionCategory::PLAYER_SHIP) {
+    //        swap(cat1, cat2);
+    //        swap(obs1,obs2);
+    //}
     
 	// obs1 should now always be whichever category is first (lower int)
 
@@ -228,22 +228,22 @@ void PhysicsController::detectCollision(b2Contact* contact) {
 	switch (cat1) {
 	case CollisionCategory::PROJECTILE: {
         CULog("projectile");
-		projectileCollision(reinterpret_cast<Projectile*>(obs1), obs2);
+		projectileCollision(dynamic_cast<Projectile*>(obs1), obs2);
 		break;
 	}
 	case CollisionCategory::FIELD: {
         CULog("field");
-		fieldCollision(reinterpret_cast<Field*>(obs1), obs2);
+		fieldCollision(dynamic_cast<Field*>(obs1), obs2);
 		break;
 	}
 	case CollisionCategory::ENEMY: {
         CULog("enemy");
-		enemyCollision(reinterpret_cast<Enemy*>(obs1), obs2);
+		enemyCollision(dynamic_cast<Enemy*>(obs1), obs2);
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
         CULog("obstacle");
-		obstacleCollision(reinterpret_cast<Obstacle*>(obs1), obs2);
+		obstacleCollision(dynamic_cast<Obstacle*>(obs1), obs2);
 		break;
 	}
 	default:
