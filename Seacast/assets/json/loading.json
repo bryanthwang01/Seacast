@@ -42,8 +42,16 @@
                 "type" : "Anchored"
             },
             "data" : {
-                "color": [239,61,49,255],
-                "size" : [1024,576]
+                "anchor": [
+                    0,
+                    0
+                ],
+                "angle": 0,
+                "position": [
+                    0,
+                    0
+                ],
+                "visible": true
             },
             "children"  : {
                 "before" : {
@@ -63,10 +71,11 @@
                                 "scale"    : 1
                             },
                             "layout" : {
-                                "x_anchor" : "center",
-                                "y_anchor" : "middle",
-                                "y_offset" : 0,
-                                "absolute" : true
+                                "x_anchor": "center",
+                                "y_anchor": "fill",
+                                "absolute": false,
+                                "x_offset": 0,
+                                "y_offset": 0
                             }
                         },
                         "name"  : {
@@ -110,9 +119,10 @@
                             },
                             "layout" : {
                                 "x_anchor" : "center",
-                                "y_anchor" : "middle",
-                                "y_offset" : 0,
-                                "absolute" : true
+                                "y_anchor" : "fill",
+                                "absolute": false,
+                                "x_offset": 0,
+                                "y_offset": 0
                             }
                         }
                     },

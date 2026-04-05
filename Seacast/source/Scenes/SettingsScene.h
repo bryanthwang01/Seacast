@@ -3,6 +3,9 @@
 #include <cugl/cugl.h>
 #include <vector>
 
+using namespace cugl;
+using namespace std;
+
 /**
  * This class is the primary gameplay constroller for the demo.
  *
@@ -11,7 +14,10 @@
  * so that we can have a separate mode for the loading screen.
  */
 class SettingsScene : public cugl::scene2::Scene2 {
-
+protected:
+    bool _isOpen;
+    //volume sliders
+    
 public:
 #pragma mark -
 #pragma mark Constructors
@@ -135,6 +141,11 @@ public:
      * SpriteBatch for drawing, but this is not required.
      */
     void render() override;
+    
+   
+    void open(){if (!_isOpen){_isOpen = true;}};
+    
+    bool isOpen(){return _isOpen;};
 };
 
 #endif /* __SETTINGS_SCENE_H__ */

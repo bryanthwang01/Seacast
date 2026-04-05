@@ -175,14 +175,105 @@ void SeacastApp::update(float dt) {
         _loading.update(dt);
     } else if (!_loaded) {
         _loading.dispose(); // Disables the input listeners in this mode
-        _game.init(_assets, _level);
-        _game.setSpriteBatch(_batch);
         _loaded = true;
+        _settings.init(_assets);
+        _pause.init(_assets);
+        _menu.init(_assets);
+        _menu.setActive(true);
+        _scene = MENU;
         
-        _game.setActive(true);
-        _scene = GAME;
-        // This switches us over from update to preUpdate
-        setDeterministic(true);
+    }else{
+        //Finished loading
+        switch (_scene) {
+            case MENU:
+                if(_menu.isOpen()){
+                    _menu.update(dt);
+                    if (_menu.settingsOpen()){
+                        //Activate settings if not active
+                        if (!_settings.isActive()){
+                            _settings.setActive(true);
+                        }
+                        
+                        _settings.update(dt);
+                        
+                        //Check if settings should be closed now
+                        if (!_settings.isOpen()){
+                            _settings.setActive(false);
+                            _menu.setSettingsOpen(false);
+                        }
+                    }else{
+                        //Load level
+                        _menu.setActive(false);
+                        _menu.dispose();
+                        _game.init(_assets, _level);
+                        _game.setSpriteBatch(_batch);
+                        _game.setActive(true);
+                        _scene = GAME;
+                    }
+                    break;
+                    
+                case GAME:
+                    if (_game.isOpen()){
+                        if (!_game.isPaused()){
+                            if (!isDeterministic()){
+                                // This switches us over from update to preUpdate
+                                setDeterministic(true);
+                            }
+                            
+                            _game.preUpdate(dt);
+                            
+                        }else{
+                            //Don't need determinism for menus
+                            if (!isDeterministic()){
+                                setDeterministic(false);
+                            }
+                            
+                            //Settings
+                            if (_pause.settingsOpen()){
+                                //Activate settings if not active
+                                if (!_settings.isActive()){
+                                    _settings.setActive(true);
+                                }
+                                
+                                _settings.update(dt);
+                                
+                                //Check if settings should be closed now
+                                if (!_settings.isOpen()){
+                                    _settings.setActive(false);
+                                    _pause.setSettingsOpen(false);
+                                }
+                            }else{ //Pause
+                                //Activate pause if not paused
+                                if (!_pause.isActive()){
+                                    _pause.setActive(true);
+                                }
+                                
+                                _pause.update(dt);
+                                
+                                //Check if pause should be closed now
+                                if (!_pause.isOpen()){
+                                    _pause.setActive(false);
+                                    _game.resume();
+                                }
+                            }
+                        }
+                    }else{
+                        //TODO: Save game state if necessary
+                        
+                        //Back to menu
+                        _game.setActive(false);
+                        _game.dispose();
+                        setDeterministic(false);
+                        _scene = MENU;
+                        _menu.init(_assets);
+                        _menu.setActive(true);
+                    }
+                    break;
+                    
+                default:
+                    break;
+                }
+        }
     }
 }
 
@@ -207,10 +298,10 @@ void SeacastApp::update(float dt) {
  * @param dt    The amount of time (in seconds) since the last frame
  */
 void SeacastApp::preUpdate(float dt) {
-    _game.preUpdate(dt);
-    switch (_scene) {
-        default:
-            break;
+    if (_scene == GAME && !_game.isPaused()){
+        _game.preUpdate(dt);
+    }else{
+        setDeterministic(false);
     }
 }
 
@@ -238,7 +329,11 @@ void SeacastApp::preUpdate(float dt) {
  * @param step    The fixed timestep in microseconds
  */
 void SeacastApp::fixedUpdate(Uint64 step) {
-    _game.fixedUpdate(step);
+    if (_scene == GAME && !_game.isPaused()){
+        _game.fixedUpdate(step);
+    }else{
+        setDeterministic(false);
+    }
 }
 
 /**
@@ -265,9 +360,13 @@ void SeacastApp::fixedUpdate(Uint64 step) {
  * @param dt    The amount of time (in seconds) since the last frame
  */
 void SeacastApp::postUpdate(float dt) {
-	// Compute time to report to game scene version of postUpdate
-    float time = getFixedRemainder()/1000000.0f;
-    _game.postUpdate(time);
+    if (_scene == GAME && !_game.isPaused()){
+        // Compute time to report to game scene version of postUpdate
+        float time = getFixedRemainder()/1000000.0f;
+        _game.postUpdate(time);
+    }else{
+        setDeterministic(false);
+    }
 }
 
 /**
@@ -284,22 +383,24 @@ void SeacastApp::draw() {
         case LOADING:
             _loading.render();
             break;
-        case GAME:
-            _game.render();
-            break;
         case MENU:
             _menu.render();
+            if (_menu.settingsOpen()){
+                _settings.render();
+            }
             break;
-        case PAUSE:
-            _pause.render();
-            break;
-        case SETTINGS:
-            _settings.render();
-            break;
-        
-        default:
-            break;
+        case GAME:
+            _game.render();
+            if (_game.isPaused()){
+                if (_pause.settingsOpen()){
+                    _settings.render();
+                }else{
+                    _pause.render();
+                }
+                break;
+            default:
+                break;
+            }
     }
+    
 }
-
-
