@@ -5,6 +5,9 @@
 #include <vector>
 #include "../Controllers/GameplayController.h"
 
+using namespace cugl;
+using namespace std;
+
 /**
  * This class manages the gameplay controller and renders the gameplay scene.
  */
@@ -30,6 +33,11 @@ protected:
     
     /** The state of the deck*/
     bool _deckIsOpen;
+    
+    /**Whether the game is paused */
+    bool _isPaused;
+    /**Whether the game is open */
+    bool _isOpen;
 
     /** Optional scene geometry / debug geometry */
     cugl::Spline2 _spline;
@@ -59,6 +67,11 @@ public:
     void fixedUpdate(Uint64 step);
     void postUpdate(float remain);
     void render() override;
+    bool isPaused(){return _isPaused;};
+    void resume(){_isPaused = false;};
+    bool isOpen(){return _isOpen;};
+    void open(){if (!_isOpen)_isOpen = true;};
+    
 };
 
 #endif /* __SC_GAME_SCENE_H__ */
