@@ -124,6 +124,7 @@ void PhysicsController::fieldCollision(
 		break;
 	}
 	case CollisionCategory::PLAYER_SHIP: {
+		if (field->getType() == Field::Type::WIND) return; // A wind gust should not affect the player
 		PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
 		playerShip->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
