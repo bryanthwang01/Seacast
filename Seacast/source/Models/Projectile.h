@@ -39,9 +39,6 @@ public:
     void applyForce(Vec2 direction, float amplitude);
 
     void update(float dt);
-
-    //temp
-    void draw(const std::shared_ptr<graphics::SpriteBatch>& batch, Size screenSize);
 };
 
 #endif

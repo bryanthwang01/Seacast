@@ -9,20 +9,29 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     _type = Type::ROCK;
     _texture = texture;
     _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
-    _node->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
 
-    // Define a simple rectangle for now
-    float w = 2;
-    float h = 2;
-    Rect r = Rect(-w/2, -h/2, w, h);
+    //float w = 2;
+    //float h = 2;
+    //Rect r = Rect(-w/2, -h/2, w, h);
+
+    //// Scale node to match physics units
+    //float scale = w *  PHYSICS_SCALE / texture->getWidth();
+    //_node->setScale(scale);
+
+    // Define a simple circle for now
+    PolyFactory factory;
+    float rad = 1; // 2 meter diameter rock
+    Poly2 circlePoly = factory.makeCircle(0, 0, rad);
 
     // Scale node to match physics units
-    float scale = w *  PHYSICS_SCALE / texture->getWidth();
+    float rad_pix = rad * PHYSICS_SCALE;
+    float scale = rad_pix / texture->getSize().width * 2;
     _node->setScale(scale);
 
-    bool ok = physics2::PolygonObstacle::init(r);
+    bool ok = physics2::PolygonObstacle::init(circlePoly);
     if (!ok) {
-        CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
+        //CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
         return false;
     }
 
@@ -45,7 +54,7 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
         break;
     }
     case Type::ICEBERG: {
-        setBodyType(b2_staticBody);
+        setBodyType(b2_dynamicBody);
         setDensity(10.0f);
         setLinearDamping(0.0f);
         setFixedRotation(true);
@@ -96,21 +105,4 @@ void Obstacle::update(float dt) {
         _node->setAngle(getAngle());
         _node->setPriority(_node->getPositionY());
     }
-}
-
-void Obstacle::draw(const std::shared_ptr<graphics::SpriteBatch> &batch, Size screenSize) {
-    float w = screenSize.height * 0.25f/2;
-    float h = w/2;
-    Rect r = Rect(0,0,w,h);
-    
-    Affine2 trans = Affine2();
-    trans.scale(w/_texture->getSize().width);
-    trans.translate((getPosition() * 50) + Vec2(5,-5));
-
-    Vec2 origin = Vec2(w/2,h/2);
-    batch->draw(_texture,Color4(0, 0, 0,100), origin, trans);
-    
-    trans.translate(Vec2(-5,5));
-    batch->setColor(Color4::WHITE);
-    batch->draw(_texture, origin, trans);
 }

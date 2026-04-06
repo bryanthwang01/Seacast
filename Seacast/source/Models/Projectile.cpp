@@ -70,22 +70,3 @@ void Projectile::update(float dt) {
     if (_lifetime > 0) _lifetime--;
     if (_lifetime == 0) _isDestroyed = true;
 }
-
-void Projectile::draw(const std::shared_ptr<graphics::SpriteBatch>& batch, Size screenSize) {
-
-    //float w = screenSize.height * 0.2f / 2;
-    //float h = w / 2;
-    //Rect r = Rect(0, 0, w, h);
-
-    //Affine2 trans = Affine2();
-    //trans.scale(w / _texture->getSize().width);
-    //trans.rotate(getAngle());
-    //trans.translate((getPosition() * PHYSICS_SCALE) + Vec2(5, -5));
-
-    //Vec2 origin = Vec2(w / 2, h / 2);
-    //batch->draw(_texture, Color4(0, 0, 0, 100), origin, trans);
-
-    //trans.translate(Vec2(-5, 5));
-    //batch->setColor(Color4::WHITE);
-    //batch->draw(_texture, origin, trans);
-}

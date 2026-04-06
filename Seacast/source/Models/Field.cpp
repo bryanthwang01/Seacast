@@ -151,7 +151,3 @@ void Field::update(float dt) {
         _magnitude -= max_magnitude / max_lifetime;
     }
 }
-
-void Field::draw(const std::shared_ptr<graphics::SpriteBatch>& batch, Size screenSize) {
-
-}

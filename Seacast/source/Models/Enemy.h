@@ -153,15 +153,6 @@ public:
      * @param dt    Delta time
      */
     void update(float dt);
-
-    /**
-     * Draws the enemy.
-     *
-     * @param batch         The sprite batch
-     * @param screenSize    The current screen size
-     */
-    void draw(const std::shared_ptr<cugl::graphics::SpriteBatch>& batch,
-              cugl::Size screenSize);
 };
 
 #endif
