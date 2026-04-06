@@ -20,7 +20,7 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     _node->setAnchor(Vec2::ANCHOR_CENTER);
 
     // Define a simple rectangle for the enemy
-    float w = 4; // 20 x 10 meter
+    float w = 4; // 4x2 meter
     float h = w / 2.0f;
     cugl::Rect r = cugl::Rect(-w/2, -h/2, w, h);
 

@@ -713,15 +713,16 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
         return;
     }
 
+    // Box2D units
     cugl::Vec2 enemyPos = enemy->getPosition();
     cugl::Vec2 playerPos = player->getPosition();
 
     // Use the enemy's current facing direction
     float enemyAngle = enemy->getAngle();
-    cugl::Vec2 forward = cugl::Vec2(std::cos(enemyAngle), std::sin(enemyAngle));
+    cugl::Vec2 forward = cugl::Vec2(std::cos(enemyAngle), std::sin(enemyAngle)); // Unit vector
 
     // Spawn the projectile from the front of the enemy ship
-    float muzzleOffset = 1.5f;
+    float muzzleOffset = 2.5; // Put x meters in front of the enemy
     cugl::Vec2 spawnPos = enemyPos + forward * muzzleOffset;
     float projectileSpeed = 2.0f;
 
