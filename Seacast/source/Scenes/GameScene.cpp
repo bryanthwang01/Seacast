@@ -24,6 +24,8 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     _assets = assets;
 
     _deckIsOpen = false;
+    _isOpen = false;
+    _isPaused = false;
 
     // Initialize scene nodes
     _world = scene2::SceneNode::alloc();
