@@ -57,7 +57,15 @@ public:
 
     // Return player position in physics units
     cugl::Vec2 getPlayerPos();
-
+    
+    /**Returns the current game state.
+     *  0 -> in progress
+     *  1 -> lose
+     *  2 -> win
+     */
+    int getGameState(){return _deckController->getWizardsNum() == 0 ? 1 : (_enemies.size() == 0 ? 2 : 0); };
+    
+    
 private:
 
     // These nodes are also accessed by GameScene
