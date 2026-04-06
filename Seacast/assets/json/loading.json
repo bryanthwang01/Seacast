@@ -71,7 +71,7 @@
                                 "scale"    : 1
                             },
                             "layout" : {
-                                "x_anchor": "center",
+                                "x_anchor": "right",
                                 "y_anchor": "fill",
                                 "absolute": false,
                                 "x_offset": 0,

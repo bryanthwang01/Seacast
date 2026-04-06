@@ -31,6 +31,12 @@ protected:
     /** The pause button */
     std::shared_ptr<cugl::scene2::Button> _pauseButton;
     
+    /** The win message */
+    std::shared_ptr<cugl::scene2::Label> _winMessage;
+    /** The lose message */
+    std::shared_ptr<cugl::scene2::Label> _loseMessage;
+    
+    
     /** The state of the deck*/
     bool _deckIsOpen;
     

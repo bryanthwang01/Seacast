@@ -87,9 +87,22 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
             _deckIsOpen = false;
             _gameplayController.reset();
             _gameplayController.startGameplay();
+            _winMessage->setVisible(false);
+            _loseMessage->setVisible(false);
         }
     });
     
+    
+    std::shared_ptr<scene2::SceneNode> gameoverScene = _assets->get<scene2::SceneNode>("game over");
+    gameoverScene->setContentSize(dimen);
+    gameoverScene->doLayout();
+    addChild(gameoverScene);
+
+    _winMessage = std::dynamic_pointer_cast<scene2::Label>(gameoverScene->getChildByName("win"));
+    _winMessage->setVisible(false);
+    
+    _loseMessage = std::dynamic_pointer_cast<scene2::Label>(gameoverScene->getChildByName("lose"));
+    _loseMessage->setVisible(false);
 
     return true;
 }
@@ -124,6 +137,18 @@ void GameScene::preUpdate(float dt)
     _pauseButton->setDown(false);
 
     _gameplayController.update(dt);
+    
+    if (_gameplayController.getGameState() == 1){
+        CULog("lose");
+        if (!_loseMessage->isVisible()){
+            _loseMessage->setVisible(true);
+        }
+    }else if(_gameplayController.getGameState() == 2){
+        CULog("win");
+        if (!_winMessage->isVisible()){
+            _winMessage->setVisible(true);
+        }
+    }
 }
 
 void GameScene::fixedUpdate(Uint64 step)
@@ -164,6 +189,8 @@ void GameScene::render() {
         {
             _pauseButton->render(_batch);
         }
+        
+        
         _batch->end();
     }
 }
