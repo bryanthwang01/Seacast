@@ -62,7 +62,7 @@ void Projectile::applyForce(Vec2 direction, float amplitude) {
     getBody()->ApplyForceToCenter(forceVec, true);
 }
 
-void Projectile::update(float dt) {
+void Projectile::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
         _node->setPosition(getPosition() * PHYSICS_SCALE);
         _node->setAngle(getAngle());

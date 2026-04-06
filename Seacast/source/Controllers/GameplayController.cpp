@@ -410,6 +410,7 @@ void GameplayController::update(float dt)
 
     if (_playerShip->wasHit())
     {
+        CULog("OW I WAS HIT");
         _deckController->removeWizard(1);
 
         // Player ship should automatically become un-hit after one tick
@@ -628,26 +629,26 @@ void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNod
 
 void GameplayController::postUpdate(float dt)
 {
-    if (_playerShip) _playerShip->update(dt);
+    if (_playerShip) _playerShip->updateNodeAndLogic(dt);
 
     for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
     {
-        if (*it) (*it)->update(dt);
+        if (*it) (*it)->updateNodeAndLogic(dt);
     }
     
     for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
     {
-        if (*it) (*it)->update(dt);
+        if (*it) (*it)->updateNodeAndLogic(dt);
     }
     
     for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
     {
-        if (*it) (*it)->update(dt);
+        if (*it) (*it)->updateNodeAndLogic(dt);
     }
     
     for (auto it = _fields.begin(); it != _fields.end(); ++it)
     {
-        if (*it) (*it)->update(dt);
+        if (*it) (*it)->updateNodeAndLogic(dt);
     }
 
     // Update all ocean cards

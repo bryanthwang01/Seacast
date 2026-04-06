@@ -99,7 +99,7 @@ void Obstacle::applyForce(Vec2 direction, float amplitude) {
     getBody()->ApplyForceToCenter(forceVec, true);
 }
 
-void Obstacle::update(float dt) {
+void Obstacle::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
         _node->setPosition(getPosition() * PHYSICS_SCALE);
         _node->setAngle(getAngle());

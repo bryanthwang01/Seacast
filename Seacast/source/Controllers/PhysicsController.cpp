@@ -73,8 +73,6 @@ bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 void PhysicsController::projectileCollision(
 	Projectile* proj, physics2::Obstacle* other) {
     CULog("projectile collision");
-	//(void)proj;
-	//(void)other;
 
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
@@ -85,13 +83,12 @@ void PhysicsController::projectileCollision(
 	}
 	case CollisionCategory::FIELD: {
 		Field* field = dynamic_cast<Field*>(other);
-		// TODO: apply force to projectile
 		proj->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		return; // Do not delete projectile
 	}
 	case CollisionCategory::ENEMY: {
-//		Enemy* enemy = dynamic_cast<Enemy*>(other);
-//		enemy->setDestroyed(true);
+		Enemy* enemy = dynamic_cast<Enemy*>(other);
+		enemy->setDestroyed(true);
 		break;
 	}
 	case CollisionCategory::PLAYER_SHIP: {
@@ -108,15 +105,14 @@ void PhysicsController::projectileCollision(
 	default:
 		break;
 	}
-    if (cat2 != CollisionCategory::ENEMY){
-        proj->setDestroyed(true);
-    }
+    //if (cat2 != CollisionCategory::ENEMY){
+    //    proj->setDestroyed(true);
+    //}
+	proj->setDestroyed(true);
 }
 
 void PhysicsController::fieldCollision(
 	Field* field, physics2::Obstacle* other) {
-	//(void)field;
-	//(void)other;
 
 	// TODO: add force applied to these objects
 
@@ -145,8 +141,6 @@ void PhysicsController::fieldCollision(
 
 void PhysicsController::enemyCollision(
 	Enemy* enemy, physics2::Obstacle* other) {
-	//(void)enemy;
-	//(void)other;
 
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
@@ -173,8 +167,6 @@ void PhysicsController::enemyCollision(
 
 void PhysicsController::obstacleCollision(
 	Obstacle* obs, physics2::Obstacle* other) {
-	//(void)obs;
-	//(void)other;
 
 	uint16 cat2 = other->getFilterData().categoryBits;
 	switch (cat2) {
@@ -214,10 +206,10 @@ void PhysicsController::detectCollision(b2Contact* contact) {
         swap(obs1,obs2);
     }
     
-    //if (cat1 == CollisionCategory::PLAYER_SHIP) {
-    //        swap(cat1, cat2);
-    //        swap(obs1,obs2);
-    //}
+    if (cat1 == CollisionCategory::PLAYER_SHIP) {
+            swap(cat1, cat2);
+            swap(obs1,obs2);
+    }
     
 	// obs1 should now always be whichever category is first (lower int)
 

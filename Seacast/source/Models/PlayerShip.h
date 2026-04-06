@@ -50,7 +50,7 @@ public:
 
     // Match node to physics body, update specific logic
     // Note: collision resolution logic (i.e. wizard removal) should happen BEFORE this is called, but AFTER the physics world update!
-    void update(float dt);
+    void updateNodeAndLogic(float dt);
 };
 
 #endif
