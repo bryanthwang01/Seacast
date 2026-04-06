@@ -104,16 +104,19 @@ bool PlayerShip::hit() {
     //}else if(!wasHit){
     //    _wasHit = false;
     //}
+    CULog("hit attempted");
+    CULog("cooldown value: %x", _hitCooldown);
     if (!_wasHit && !onHitCooldown()) {
         // If ship can be hit, it becomes hit
         _wasHit = true;
+        CULog("washit set to true");
         _hitCooldown = _hitCooldownMax;
         return true;
     }
     else return false;
 }
 
-void PlayerShip::update(float dt) {
+void PlayerShip::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
         _node->setPosition(getPosition() * PHYSICS_SCALE);
         _node->setAngle(getAngle());

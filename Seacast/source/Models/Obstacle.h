@@ -39,7 +39,7 @@ public:
 
     void applyForce(Vec2 direction, float amplitude);
 
-    void update(float dt);
+    void updateNodeAndLogic(float dt);
 };
 
 #endif

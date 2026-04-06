@@ -149,7 +149,7 @@ void Enemy::faceTowards(const Vec2& target) {
     setAngle(angle);
 }
 
-void Enemy::update(float dt) {
+void Enemy::updateNodeAndLogic(float dt) {
     if (_shootTimer > 0.0f) {
         _shootTimer -= dt;
     }

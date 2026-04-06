@@ -152,7 +152,7 @@ public:
      *
      * @param dt    Delta time
      */
-    void update(float dt);
+    void updateNodeAndLogic(float dt);
 };
 
 #endif

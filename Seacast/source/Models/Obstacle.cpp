@@ -39,7 +39,7 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     switch (_type) {
     case Type::ROCK: {
         // Rocks should never move
-        // As is, orkcs will not collide with dynamic bodies (wind)
+        // As is, rokcs will not collide with dynamic bodies (wind)
         setBodyType(b2_staticBody);
         //setDensity(10.0f);
         //setLinearDamping(1.0f);
@@ -62,9 +62,7 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
         setFriction(0.1f);
 
         b2Filter filterIce;
-        filterIce.categoryBits = 0x0004;
-        filterIce.maskBits = 0xFFFF;
-        filterIce.groupIndex = 0;
+        filterIce.categoryBits = 0x0010;
         setFilterData(filterIce);
         break;
     }
@@ -99,7 +97,7 @@ void Obstacle::applyForce(Vec2 direction, float amplitude) {
     getBody()->ApplyForceToCenter(forceVec, true);
 }
 
-void Obstacle::update(float dt) {
+void Obstacle::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
         _node->setPosition(getPosition() * PHYSICS_SCALE);
         _node->setAngle(getAngle());

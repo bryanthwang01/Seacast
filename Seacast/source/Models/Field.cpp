@@ -139,7 +139,7 @@ void Field::spawn(const Vec2& pos, const Vec2& velocity, float magnitude, float 
     _isDestroyed = false;
 }
 
-void Field::update(float dt) {
+void Field::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
         _node->setPosition(getPosition() * PHYSICS_SCALE);
         _node->setAngle(getAngle());

@@ -410,6 +410,7 @@ void GameplayController::update(float dt)
 
     if (_playerShip->wasHit())
     {
+        CULog("OW I WAS HIT");
         _deckController->removeWizard(1);
 
         // Player ship should automatically become un-hit after one tick
@@ -502,11 +503,11 @@ void GameplayController::update(float dt)
                     if (windOk)
                     {
                         Vec2 origin = _playerShip->getPosition();
-                        float speed = 15.0f + 8.0f * static_cast<float>(numWind - 1);
+                        float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
                         float lifetime = 40.0f;
-                        float magnitude = 5.0f * static_cast<float>(numWind);
+                        float magnitude = 0.1f * static_cast<float>(numWind);
 
-                        Vec2 pos = origin + swipe * 1.5f;
+                        Vec2 pos = origin + swipe * 5;
                         Vec2 vel = swipe * speed;
                         float angle = atan2(vel.y, vel.x);
                         field->spawn(pos, vel, magnitude, lifetime, angle);
@@ -532,7 +533,12 @@ void GameplayController::update(float dt)
             if (!ignoreTap)
             {
                 tap.y = _screenSize.height - tap.y;
-                Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
+
+                Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+                Vec2 offsetFromCenter = tap - screenCenter;
+                Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE);
+
+                //Vec2 tapWorld = tap / PHYSICS_SCALE;
 
                 // Delay placing multiple icebergs based on the number of ice wizards.
                 float delayBetween = 0.15f; // seconds
@@ -628,26 +634,26 @@ void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNod
 
 void GameplayController::postUpdate(float dt)
 {
-    if (_playerShip) _playerShip->update(dt);
+    if (_playerShip) _playerShip->updateNodeAndLogic(dt);
 
     for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
     {
-        if (*it) (*it)->update(dt);
+        if (*it) (*it)->updateNodeAndLogic(dt);
     }
     
     for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
     {
-        if (*it) (*it)->update(dt);
+        if (*it) (*it)->updateNodeAndLogic(dt);
     }
     
     for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
     {
-        if (*it) (*it)->update(dt);
+        if (*it) (*it)->updateNodeAndLogic(dt);
     }
     
     for (auto it = _fields.begin(); it != _fields.end(); ++it)
     {
-        if (*it) (*it)->update(dt);
+        if (*it) (*it)->updateNodeAndLogic(dt);
     }
 
     // Update all ocean cards
@@ -750,30 +756,54 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
 
 void GameplayController::spawnIceberg(const Vec2 &position)
 {
-    auto iceberg = std::make_shared<Field>();
+    //auto iceberg = std::make_shared<Field>();
+    //bool iceOk = false;
+    //if (_iceFieldTexture != nullptr)
+    //{
+    //    // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
+    //    iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _iceFieldTexture, 1, 1, 0);
+    //}
+    //else
+    //{
+    //    iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _shipTexture);
+    //}
+    //if (iceOk)
+    //{
+    //    float lifetime = 100.0f * _deckController->getSpellNums()[2];
+    //    float magnitude = 1.0f;
+    //    iceberg->spawn(position, Vec2::ZERO, magnitude, lifetime);
+
+    //    _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(iceberg));
+    //    _fields.push_back(iceberg);
+
+    //    if (_inWaterLayer && iceberg->getNode())
+    //    {
+    //        auto node = iceberg->getNode();
+    //        node->setPriority(node->getPositionY());
+    //        _inWaterLayer->addChild(node);
+    //    }
+    //}
+
+
+    auto iceberg = std::make_shared<Obstacle>();
     bool iceOk = false;
     if (_iceFieldTexture != nullptr)
     {
         // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
-        iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _iceFieldTexture, 1, 1, 0);
+        iceOk = iceberg->init(Obstacle::Type::ICEBERG, _screenSize, PHYSICS_SCALE, _iceFieldTexture);
     }
-    else
-    {
-        iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _shipTexture);
-    }
-    if (iceOk)
-    {
+    if (iceOk) {
+        CULog("spawn iceberg");
         float lifetime = 100.0f * _deckController->getSpellNums()[2];
-        float magnitude = 1.0f;
-        iceberg->spawn(position, Vec2::ZERO, magnitude, lifetime);
+        iceberg->spawn(position, lifetime);
 
         _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(iceberg));
-        _fields.push_back(iceberg);
+        _obstacles.push_back(iceberg);
 
         if (_inWaterLayer && iceberg->getNode())
         {
             auto node = iceberg->getNode();
-            node->setPriority(node->getPositionY());
+            node->setPriority(position.y * PHYSICS_SCALE);
             _inWaterLayer->addChild(node);
         }
     }
