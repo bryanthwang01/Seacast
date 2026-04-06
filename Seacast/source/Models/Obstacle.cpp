@@ -6,7 +6,7 @@ Obstacle::Obstacle() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCAL
 
 bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
     PHYSICS_SCALE = physics_scale;
-    _type = Type::ROCK;
+    _type = type;
     _texture = texture;
     _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
@@ -103,4 +103,6 @@ void Obstacle::updateNodeAndLogic(float dt) {
         _node->setAngle(getAngle());
         _node->setPriority(_node->getPositionY());
     }
+    if (_lifetime > 0) _lifetime--;
+    if (_lifetime == 0) _isDestroyed = true;
 }

@@ -47,7 +47,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         case Type::WIND: {
             //w = screenSize.height * 0.1f / (2 * PHYSICS_SCALE);
             //h = screenSize.width * 0.1f / (2 * PHYSICS_SCALE);
-            w = h = 5;
+            w = h = 3;
             break;
         }
         case Type::WAVE: {

@@ -794,7 +794,7 @@ void GameplayController::spawnIceberg(const Vec2 &position)
     }
     if (iceOk) {
         CULog("spawn iceberg");
-        float lifetime = 100.0f * _deckController->getSpellNums()[2];
+        float lifetime = 600.0f * _deckController->getSpellNums()[2];
         iceberg->spawn(position, lifetime);
 
         _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(iceberg));

@@ -130,9 +130,9 @@ void PhysicsController::fieldCollision(
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-        field->setDestroyed(true);
-		//Obstacle* obstacle = dynamic_cast<Obstacle*>(other);
-		//obstacle->applyForce(field->getLinearVelocity(), field->getMagnitude());
+        //field->setDestroyed(true);
+		Obstacle* obstacle = dynamic_cast<Obstacle*>(other);
+		obstacle->applyForce(field->getLinearVelocity(), field->getMagnitude());
 		break;
 	}
 	default:
