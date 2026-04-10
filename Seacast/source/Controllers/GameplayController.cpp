@@ -219,6 +219,27 @@ void GameplayController::startGameplay()
         _inWaterLayer->addChild(node);
     }
 
+    // Initialize one ROWBOAT enemy near the player for testing
+    {
+        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+        enemy->init(Enemy::ROWBOAT, _screenSize, PHYSICS_SCALE, _shipTexture);
+
+        cugl::Vec2 rowboatSpawnPos = _playerSpawnPosition + cugl::Vec2(9.0f, 0.0f);
+
+        enemy->spawn(rowboatSpawnPos, cugl::Vec2::ZERO);
+        enemy->setMoveSpeed(6.0f);
+        enemy->setShootCooldown(5.0f);
+        _enemies.push_back(enemy);
+        _physicsController->addObstacle(enemy);
+
+        if (_inWaterLayer && enemy->getNode())
+        {
+            auto node = enemy->getNode();
+            node->setPriority(node->getPositionY());
+            _inWaterLayer->addChild(node);
+        }
+    }
+
     // Initialize a single enemy - TEMPORARY
     for (int i = 0; i < _enemySpawnPositions.size(); i++)
     {

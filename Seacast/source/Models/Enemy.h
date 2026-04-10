@@ -37,6 +37,10 @@ private:
     // Is destroyed tracker
     bool _isDestroyed;
 
+    // ROWBOAT charging state
+    bool _isCharging;
+    cugl::Vec2 _chargeDirection;
+
 public:
     Enemy();
 
@@ -51,6 +55,11 @@ public:
      * @return the scene node
      */
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
+
+    /**
+     * Returns the enemy type.
+     */
+    Type getType() const;
 
     // Create an instance of the enemy in the game world
     void spawn(const cugl::Vec2& pos, const cugl::Vec2& velocity, float angle = M_PI_2);
@@ -146,6 +155,12 @@ public:
     bool isDestroyed() const { return _isDestroyed; }
 
     void setDestroyed(bool isDestroyed) { _isDestroyed = isDestroyed; }
+
+    bool isCharging() const { return _isCharging; }
+    void setCharging(bool charging) { _isCharging = charging; }
+
+    cugl::Vec2 getChargeDirection() const { return _chargeDirection; }
+    void setChargeDirection(const cugl::Vec2& dir) { _chargeDirection = dir; }
 
     /**
      * Updates the enemy state each frame.
