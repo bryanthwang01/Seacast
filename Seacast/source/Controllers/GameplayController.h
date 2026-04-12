@@ -108,6 +108,10 @@ private:
                               const std::shared_ptr<PlayerShip>& player);
 
     void spawnIceberg(const Vec2& position);
+
+    void spawnSwimmingWizard(const cugl::Vec2 &worldPos, const cugl::Vec2 &velWorld);
+
+    bool tryRescueSwimmingWizardWithTap(const cugl::Vec2 &tapScreen);
     
     void spawnWave(int wave);
 

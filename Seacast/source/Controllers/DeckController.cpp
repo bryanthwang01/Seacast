@@ -154,6 +154,7 @@ void DeckController::postUpdate(float remain){
 */
 void DeckController::addWizard(){
     shared_ptr<Wizard> newwizard = make_shared<Wizard>(Vec2(0, 0), Vec2(0,0), _wizardRadius);
+    newwizard->init(_wizardTexture);
     _wizards.emplace_back(newwizard);
 }
     

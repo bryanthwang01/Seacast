@@ -3,7 +3,7 @@
 using namespace cugl;
 
 PlayerShip::PlayerShip() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(1), 
-                            _hitCooldown(0), _hitCooldownMax(1), _wasHit(false) {}
+                            _hitCooldown(0), _hitCooldownMax(1), _wasHit(false), _hasPendingHitSource(false), _pendingHitSource(0, 0) {}
 
 bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl::graphics::Texture> texture) {
     PHYSICS_SCALE = physics_scale;
@@ -96,24 +96,31 @@ void PlayerShip::applyForce(Vec2 direction, float amplitude) {
     getBody()->ApplyForceToCenter(forceVec, true);
 }
 
+void PlayerShip::setPendingHitSource(const Vec2 &worldPoint) {
+    _pendingHitSource = worldPoint;
+    _hasPendingHitSource = true;
+}
+
+bool PlayerShip::consumePendingHitSource(Vec2 &outWorldPoint) {
+    if (!_hasPendingHitSource) {
+        return false;
+    }
+    outWorldPoint = _pendingHitSource;
+    _hasPendingHitSource = false;
+    return true;
+}
+
 bool PlayerShip::hit() {
-    //if (_wasHit && _hitCooldown <= 0){
-    //    CULog("PLAYER HIT!");
-    //    _wasHit = true;
-    //    _hitCooldown = _hitCooldownMax;
-    //}else if(!wasHit){
-    //    _wasHit = false;
-    //}
     CULog("hit attempted");
     CULog("cooldown value: %x", _hitCooldown);
     if (!_wasHit && !onHitCooldown()) {
-        // If ship can be hit, it becomes hit
         _wasHit = true;
         CULog("washit set to true");
         _hitCooldown = _hitCooldownMax;
         return true;
     }
-    else return false;
+    _hasPendingHitSource = false;
+    return false;
 }
 
 void PlayerShip::updateNodeAndLogic(float dt) {

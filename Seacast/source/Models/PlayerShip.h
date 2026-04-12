@@ -20,6 +20,10 @@ private:
     // Current cooldown remainder
     int _hitCooldown;
 
+    /** World point for swimming-wizard knockback (set by physics before hit). */
+    bool _hasPendingHitSource;
+    cugl::Vec2 _pendingHitSource;
+
 public:
     PlayerShip();
 
@@ -47,6 +51,10 @@ public:
     // Try to set ship to be hit (only will return true if the ship is currently not hit and is not on cooldown)
     // Should only be called by physics controller during collision resolution (during physics update)
     bool hit();
+
+    void setPendingHitSource(const Vec2 &worldPoint);
+
+    bool consumePendingHitSource(Vec2 &outWorldPoint);
 
     // Match node to physics body, update specific logic
     // Note: collision resolution logic (i.e. wizard removal) should happen BEFORE this is called, but AFTER the physics world update!

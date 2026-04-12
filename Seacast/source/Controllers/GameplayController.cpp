@@ -2,6 +2,33 @@
 #include <cmath>
 #include <cstdlib>
 
+namespace {
+
+using namespace cugl;
+
+/**
+ * Physics world is Rect(Vec2::ZERO, worldSize) — same as PhysicsController::init.
+ * addObstacle asserts inBounds(body center); inset keeps centers inside by a margin.
+ */
+static Vec2 clampSpawnToWorld(const Vec2 &p, const Size &worldSize, float inset)
+{
+    if (worldSize.width <= 0 || worldSize.height <= 0)
+    {
+        return Vec2::ZERO;
+    }
+    float minX = inset;
+    float maxX = worldSize.width - inset;
+    float minY = inset;
+    float maxY = worldSize.height - inset;
+    if (minX > maxX || minY > maxY)
+    {
+        return Vec2(worldSize.width * 0.5f, worldSize.height * 0.5f);
+    }
+    return Vec2(std::fmin(std::fmax(p.x, minX), maxX), std::fmin(std::fmax(p.y, minY), maxY));
+}
+
+} // namespace
+
 #pragma mark Constructors
 GameplayController::GameplayController() {}
 
@@ -83,8 +110,17 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
 
 void GameplayController::loadWave(const std::shared_ptr<cugl::JsonValue> &wave)
 {
-    const std::shared_ptr<cugl::JsonValue> waves = wave->get("levels");
     _waveSpawn.clear();
+    if (wave == nullptr)
+    {
+        return;
+    }
+    const std::shared_ptr<cugl::JsonValue> waves = wave->get("levels");
+    if (waves == nullptr)
+    {
+        CULog("GameplayController::loadWave: json/level.json missing top-level \"levels\" array");
+        return;
+    }
     for (int i = 0; i < waves->size(); i++)
     {
         std::vector<EnemySpawn> enemySpawn;
@@ -336,6 +372,10 @@ void GameplayController::update(float dt)
         auto &enemy = *it;
         if (enemy->isDestroyed())
         {
+            Enemy::Type et = enemy->getType();
+            if (et == Enemy::BASIC || et == Enemy::ROWBOAT) {
+                spawnSwimmingWizard(enemy->getPosition(), Vec2::ZERO);
+            }
             _physicsController->removeObstacle(enemy);
             if (enemy->getNode())
             {
@@ -477,8 +517,18 @@ void GameplayController::update(float dt)
         CULog("OW I WAS HIT");
         _deckController->removeWizard(1);
 
-        // Player ship should automatically become un-hit after one tick
-        //_playerShip->setHit(false);
+        Vec2 src;
+        if (_playerShip->consumePendingHitSource(src))
+        {
+            Vec2 p = _playerShip->getPosition();
+            Vec2 away = p - src;
+            if (away.lengthSquared() < 1e-4f) {
+                away.set(1.0f, 0.0f);
+            } else {
+                away.normalize();
+            }
+            spawnSwimmingWizard(p + away * 2.0f, away * 7.0f);
+        }
     }
 
     // Do collision resolutions (add things)
@@ -588,30 +638,29 @@ void GameplayController::update(float dt)
             }
         }
 
-        // Iceberg spell: tap on ocean to place an iceberg obstacle.
-        if (numIce > 0 && _inputController->didTap())
+        if (_inputController->didTap())
         {
             Vec2 tap = _inputController->getTapPos();
-            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-                              tap.y >= _screenSize.height * 0.5f);
-            if (!ignoreTap)
+            const bool rescued = tryRescueSwimmingWizardWithTap(tap);
+            if (!rescued && numIce > 0)
             {
-                tap.y = _screenSize.height - tap.y;
-
-                Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
-                Vec2 offsetFromCenter = tap - screenCenter;
-                Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE);
-
-                //Vec2 tapWorld = tap / PHYSICS_SCALE;
-
-                // Delay placing multiple icebergs based on the number of ice wizards.
-                float delayBetween = 0.15f; // seconds
-                for (int i = 0; i < numIce; i++)
+                bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+                                  tap.y >= _screenSize.height * 0.5f);
+                if (!ignoreTap)
                 {
-                    PendingIceberg p;
-                    p.position = tapWorld;
-                    p.timer = static_cast<float>(i) * delayBetween;
-                    _pendingIcebergs.push_back(p);
+                    Vec2 tapW = tap;
+                    tapW.y = _screenSize.height - tapW.y;
+                    Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+                    Vec2 offsetFromCenter = tapW - screenCenter;
+                    Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE);
+                    float delayBetween = 0.15f;
+                    for (int i = 0; i < numIce; i++)
+                    {
+                        PendingIceberg p;
+                        p.position = tapWorld;
+                        p.timer = static_cast<float>(i) * delayBetween;
+                        _pendingIcebergs.push_back(p);
+                    }
                 }
             }
         }
@@ -769,6 +818,63 @@ cugl::Vec2 GameplayController::getPlayerPos()
     return cugl::Vec2::ZERO;
 }
 
+void GameplayController::spawnSwimmingWizard(const Vec2 &worldPos, const Vec2 &velWorld)
+{
+    if (_physicsController == nullptr || _deckWizardTexture == nullptr) {
+        return;
+    }
+    auto wiz = std::make_shared<Projectile>();
+    if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _deckWizardTexture)) {
+        return;
+    }
+    float ang = M_PI_2;
+    if (velWorld.lengthSquared() > 1e-6f) {
+        ang = std::atan2(velWorld.y, velWorld.x);
+    }
+    // Must match _worldSize used in PhysicsController::init (not only getWorldSize()).
+    Vec2 pos = clampSpawnToWorld(worldPos, _worldSize, 0.6f);
+    wiz->spawn(pos, velWorld, -1, ang);
+    _physicsController->addObstacle(wiz);
+    _projectiles.push_back(wiz);
+    if (_aboveWaterLayer && wiz->getNode()) {
+        auto node = wiz->getNode();
+        float sx = node->getScaleX();
+        float sy = node->getScaleY();
+        node->setScale(sx * 1.45f, sy * 1.45f);
+        _aboveWaterLayer->addChild(node);
+    }
+}
+
+bool GameplayController::tryRescueSwimmingWizardWithTap(const Vec2 &tapScreen)
+{
+    if (_playerShip == nullptr || _deckController == nullptr) {
+        return false;
+    }
+    Vec2 tap = tapScreen;
+    if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f) {
+        return false;
+    }
+    tap.y = _screenSize.height - tap.y;
+    Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+    Vec2 tapWorld = _playerShip->getPosition() + ((tap - screenCenter) / PHYSICS_SCALE);
+    constexpr float kPick = 2.8f;
+    constexpr float kNear = 14.0f;
+    Vec2 ppos = _playerShip->getPosition();
+    for (auto &pr : _projectiles) {
+        if (pr == nullptr || pr->isDestroyed() || pr->getType() != Projectile::SWIMMING_WIZARD) {
+            continue;
+        }
+        Vec2 w = pr->getPosition();
+        if ((w - ppos).length() > kNear || (w - tapWorld).length() > kPick) {
+            continue;
+        }
+        pr->setDestroyed(true);
+        _deckController->addWizard();
+        return true;
+    }
+    return false;
+}
+
 // TODO: actual object creation happens in physics controller, here we should just add it to the game logic
 void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enemy,
                                               const std::shared_ptr<PlayerShip> &player)
@@ -804,6 +910,8 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
     }
     aimDir.normalize();
     float angle = std::atan2(aimDir.y, aimDir.x);
+
+    spawnPos = clampSpawnToWorld(spawnPos, _worldSize, 0.5f);
 
     // TODO: use projectile init and then spawn methods for this
     std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>();
@@ -859,7 +967,8 @@ void GameplayController::spawnIceberg(const Vec2 &position)
     if (iceOk) {
         CULog("spawn iceberg");
         float lifetime = 600.0f * _deckController->getSpellNums()[2];
-        iceberg->spawn(position, lifetime);
+        Vec2 pos = clampSpawnToWorld(position, _worldSize, 1.0f);
+        iceberg->spawn(pos, lifetime);
 
         _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(iceberg));
         _obstacles.push_back(iceberg);
@@ -867,7 +976,7 @@ void GameplayController::spawnIceberg(const Vec2 &position)
         if (_inWaterLayer && iceberg->getNode())
         {
             auto node = iceberg->getNode();
-            node->setPriority(position.y * PHYSICS_SCALE);
+            node->setPriority(pos.y * PHYSICS_SCALE);
             _inWaterLayer->addChild(node);
         }
     }
@@ -883,18 +992,19 @@ void GameplayController::spawnWave(int wave)
     {
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
         Enemy::Type type;
-        if (spawn.type == "Basic")
+        if (spawn.type == "Basic" || spawn.type == "basic")
             type = Enemy::BASIC;
-        else if (spawn.type == "RowBoat")
+        else if (spawn.type == "RowBoat" || spawn.type == "rowboat")
             type = Enemy::ROWBOAT;
-        else if (spawn.type == "Shark")
+        else if (spawn.type == "Shark" || spawn.type == "shark")
             type = Enemy::SHARK;
-        else if (spawn.type == "Eagle")
+        else if (spawn.type == "Eagle" || spawn.type == "eagle")
             type = Enemy::EAGLE;
         else
             throw runtime_error("No corrisponding type");
         enemy->init(type, _screenSize, PHYSICS_SCALE, _shipTexture);
-        enemy->spawn(cugl::Vec2(spawn.posx, spawn.posy), Vec2::ZERO);
+        Vec2 at = clampSpawnToWorld(Vec2(spawn.posx, spawn.posy), _worldSize, 2.5f);
+        enemy->spawn(at, Vec2::ZERO);
         enemy->setMoveSpeed(1.0f); // TODO: change the hard code
         enemy->setShootCooldown(5.0f);
         _enemies.push_back(enemy);

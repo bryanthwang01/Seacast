@@ -6,33 +6,37 @@ Projectile::Projectile() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_
 
 bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
     PHYSICS_SCALE = physics_scale;
-    _type = Type::CANNONBALL;
+    _type = type;
     _texture = texture;
     _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
 
-    // Define a simple circle for the cannonball physics
     PolyFactory factory;
-    float rad = 0.5; // 1 meter diameter cannonball
+    float rad = (type == SWIMMING_WIZARD) ? 0.35f : 0.5f;
     Poly2 circlePoly = factory.makeCircle(0, 0, rad);
 
-    // Scale node to match physics units
     float rad_pix = rad * PHYSICS_SCALE;
     float scale = rad_pix / texture->getSize().width * 2;
     _node->setScale(scale);
 
-    // Initialize physics parameters
     if (physics2::PolygonObstacle::init(circlePoly)) {
         setBodyType(b2_dynamicBody);
-        setDensity(1.0f);
-        setLinearDamping(0.0f);
-        setAngularDamping(2.0f);
+        if (type == SWIMMING_WIZARD) {
+            setDensity(0.35f);
+            setLinearDamping(2.5f);
+            setAngularDamping(4.0f);
+        } else {
+            setDensity(1.0f);
+            setLinearDamping(0.0f);
+            setAngularDamping(2.0f);
+        }
         setRestitution(0);
         setFriction(0.1f);
 
-        // Set unique bit value for projectile (see physics controller for key)
         b2Filter filter;
         filter.categoryBits = 0x0002;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
         setFilterData(filter);
     }
 

@@ -72,19 +72,60 @@ bool PhysicsController::testForCollision(b2Fixture* a, b2Fixture* b) {
 
 void PhysicsController::projectileCollision(
 	Projectile* proj, physics2::Obstacle* other) {
-    CULog("projectile collision");
+    if (proj == nullptr || other == nullptr) {
+        return;
+    }
 
 	uint16 cat2 = other->getFilterData().categoryBits;
+
+	if (proj->getType() == Projectile::SWIMMING_WIZARD) {
+		switch (cat2) {
+		case CollisionCategory::FIELD: {
+			Field* field = dynamic_cast<Field*>(other);
+			if (field != nullptr) {
+				proj->applyForce(field->getLinearVelocity(), field->getMagnitude());
+			}
+			return;
+		}
+		case CollisionCategory::PROJECTILE: {
+			Projectile* op = dynamic_cast<Projectile*>(other);
+			if (op != nullptr) {
+				op->setDestroyed(true);
+			}
+			proj->setDestroyed(true);
+			return;
+		}
+		case CollisionCategory::ENEMY:
+		case CollisionCategory::PLAYER_SHIP:
+		case CollisionCategory::OBSTACLE:
+		case CollisionCategory::WALL:
+			proj->setDestroyed(true);
+			return;
+		default:
+			proj->setDestroyed(true);
+			return;
+		}
+	}
+
+    CULog("projectile collision");
+
 	switch (cat2) {
 	case CollisionCategory::PROJECTILE: {
 		Projectile* projectile = dynamic_cast<Projectile*>(other);
-		projectile->setDestroyed(true);
+		if (projectile != nullptr && projectile->getType() == Projectile::SWIMMING_WIZARD) {
+			projectile->setDestroyed(true);
+			proj->setDestroyed(true);
+			return;
+		}
+		if (projectile != nullptr) {
+			projectile->setDestroyed(true);
+		}
 		break;
 	}
 	case CollisionCategory::FIELD: {
 		Field* field = dynamic_cast<Field*>(other);
 		proj->applyForce(field->getLinearVelocity(), field->getMagnitude());
-		return; // Do not delete projectile
+		return;
 	}
 	case CollisionCategory::ENEMY: {
 		Enemy* enemy = dynamic_cast<Enemy*>(other);
@@ -94,20 +135,16 @@ void PhysicsController::projectileCollision(
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
         CULog("player hit");
+		playerShip->setPendingHitSource(proj->getPosition());
 		playerShip->hit();
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-		//Obstacle* obstacle = dynamic_cast<Obstacle*>(other);
-		//obstacle->setDestroyed(true);
 		break;
 	}
 	default:
 		break;
 	}
-    //if (cat2 != CollisionCategory::ENEMY){
-    //    proj->setDestroyed(true);
-    //}
 	proj->setDestroyed(true);
 }
 
@@ -155,6 +192,7 @@ void PhysicsController::enemyCollision(
         case CollisionCategory::PLAYER_SHIP: {
             PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
             if (playerShip != nullptr) {
+                playerShip->setPendingHitSource(enemy->getPosition());
                 playerShip->hit();
             }
             enemy->setDestroyed(true);
@@ -190,6 +228,7 @@ void PhysicsController::enemyCollision(
     case CollisionCategory::PLAYER_SHIP: {
         PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
         if (playerShip != nullptr) {
+            playerShip->setPendingHitSource(enemy->getPosition());
             playerShip->hit();
         }
         break;
@@ -210,18 +249,18 @@ void PhysicsController::obstacleCollision(
 	switch (cat2) {
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
-		playerShip->hit();
+		if (playerShip != nullptr) {
+			playerShip->setPendingHitSource(obs->getPosition());
+			playerShip->hit();
+		}
 		break;
 	}
 	case CollisionCategory::OBSTACLE: {
-		//Obstacle* obstacle = dynamic_cast<Obstacle*>(other);
-		//obstacle->setDestroyed(true);
 		break;
 	}
 	default:
 		break;
 	}
-	//obs->setDestroyed(true);
 }
 
 void PhysicsController::detectCollision(b2Contact* contact) {
