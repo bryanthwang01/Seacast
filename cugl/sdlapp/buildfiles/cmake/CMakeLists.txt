@@ -35,6 +35,11 @@ if(NOT DEFINED SDL3_APP_DIR)
     set(SDL3_APP_DIR "${CMAKE_CURRENT_DEPTH}/${PROJECT_DIR_OFFSET}")
 endif()
 
+# Shorten paths to avoid Windows 260 character limit
+if(IS_ABSOLUTE "${SDL3_APP_DIR}")
+    file(RELATIVE_PATH SDL3_APP_DIR ${CMAKE_CURRENT_SOURCE_DIR} "${SDL3_APP_DIR}")
+endif()
+
 set(SDL3_APP_SRC   "${SDL3_APP_DIR}/src/app")
 set(SDL3_APP_INC   "${SDL3_APP_DIR}/include")
 set(SDL3_BASE_DIR  "${SDL3_APP_DIR}")
