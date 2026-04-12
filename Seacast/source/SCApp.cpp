@@ -92,6 +92,7 @@ void SeacastApp::onStartup() {
     // Level loading
     _level = JsonReader::alloc("json/Ocean Map 1.json")->readJson();
     //_level = JsonReader::alloc("json/Ocean Map 2.json")->readJson();
+    _wave = JsonReader::alloc("json/level.json")->readJson();
 
     // Create a "loading" screen
     _scene = State::LOADING;
@@ -214,7 +215,7 @@ void SeacastApp::update(float dt) {
                     //Load level
                     _menu.setActive(false);
                     _menu.dispose();
-                    _game.init(_assets, _level);
+                    _game.init(_assets, _level, _wave);
                     _game.setSpriteBatch(_batch);
                     _game.setActive(true);
                     _game.open();

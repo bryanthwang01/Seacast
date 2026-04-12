@@ -26,6 +26,9 @@
     <ClInclude Include="..\..\..\source\SCApp.h">
       <Filter>Source Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\source\BodyData.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\source\Scenes\GameScene.h">
       <Filter>Source Files\Scenes</Filter>
     </ClInclude>

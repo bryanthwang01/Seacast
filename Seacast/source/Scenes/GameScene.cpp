@@ -12,7 +12,7 @@ using namespace std;
 #pragma mark -
 #pragma mark Constructors
 
-bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const std::shared_ptr<cugl::JsonValue> &level)
+bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const std::shared_ptr<cugl::JsonValue> &level, const std::shared_ptr<cugl::JsonValue> &wave)
 {
     if (assets == nullptr){
         return false;
@@ -39,6 +39,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     _gameplayController = GameplayController();
     _gameplayController.loadAssets(assets);
     _gameplayController.loadLevel(level);
+    _gameplayController.loadWave(wave);
     _gameplayController.init(getSize(), _world, _hud);
     _gameplayController.startGameplay();
 

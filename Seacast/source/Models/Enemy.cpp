@@ -5,22 +5,31 @@ using namespace cugl;
 
 Enemy::Enemy()
 :   physics2::PolygonObstacle(),
+    PHYSICS_SCALE(1.0f),
     _node(nullptr),
     _texture(nullptr),
     _moveSpeed(3.0f),
     _shootCooldown(3.0f),
-    _shootTimer(0.0f) {
+    _shootTimer(0.0f),
+    _type(BASIC),
+    _isDestroyed(false),
+    _isCharging(false),
+    _chargeDirection(Vec2::ZERO) {
 }
 
 bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
     PHYSICS_SCALE = physics_scale;
-    _type = Type::BASIC;
+    _type = type;
     _texture = texture;
     _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
 
-    // Define a simple rectangle for the enemy
-    float w = 4; // 4x2 meter
+    // BASIC keeps original size, ROWBOAT is smaller
+    float w = 4.0f;
+    if (_type == ROWBOAT) {
+        w = 2.5f;
+    }
+
     float h = w / 2.0f;
     cugl::Rect r = cugl::Rect(-w/2, -h/2, w, h);
 
@@ -50,11 +59,18 @@ std::shared_ptr<scene2::SceneNode> Enemy::getNode() const {
     return _node;
 }
 
+Enemy::Type Enemy::getType() const {
+    return _type;
+}
+
 void Enemy::spawn(const Vec2& pos, const Vec2& velocity, float angle) {
     setPosition(pos);
     setLinearVelocity(velocity);
     setAngle(angle);
     _isDestroyed = false;
+    _shootTimer = 0.0f;
+    _isCharging = false;
+    _chargeDirection = Vec2::ZERO;
 }
 
 float Enemy::getMoveSpeed() const {
@@ -90,6 +106,8 @@ void Enemy::resetShootTimer() {
 }
 
 void Enemy::setPhysicsVelocity(const Vec2& vel) {
+    if (getBody() == nullptr) return;
+
     b2Vec2 currVel = getBody()->GetLinearVelocity();
     Vec2 targetVel = vel;
     if (targetVel.lengthSquared() > _moveSpeed * _moveSpeed) {
@@ -103,10 +121,10 @@ void Enemy::setPhysicsVelocity(const Vec2& vel) {
 
 void Enemy::applyForce(Vec2 direction, float amplitude) {
     if (_body == nullptr) return;
-    CULog("amplitude: %f", amplitude);
+    if (direction.lengthSquared() <= 0.0001f) return;
+
     direction.normalize().scale(amplitude);
     b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
-    CULog("force: %f, %f", forceVec.x, forceVec.y);
     getBody()->ApplyForceToCenter(forceVec, true);
 }
 
@@ -152,6 +170,9 @@ void Enemy::faceTowards(const Vec2& target) {
 void Enemy::updateNodeAndLogic(float dt) {
     if (_shootTimer > 0.0f) {
         _shootTimer -= dt;
+        if (_shootTimer < 0.0f) {
+            _shootTimer = 0.0f;
+        }
     }
 
     if (_body != nullptr && _node != nullptr) {

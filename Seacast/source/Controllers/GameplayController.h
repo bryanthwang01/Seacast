@@ -29,6 +29,9 @@ public:
     // Get all relevant level details
     void loadLevel(const std::shared_ptr<cugl::JsonValue>& level);
 
+    // Get all the info of waves
+    void loadWave(const std::shared_ptr<cugl::JsonValue>& wave);
+
     // Initialize the controller
     void init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode>& worldNode,
         const std::shared_ptr<cugl::scene2::SceneNode>& HUDNode);
@@ -105,6 +108,8 @@ private:
                               const std::shared_ptr<PlayerShip>& player);
 
     void spawnIceberg(const Vec2& position);
+    
+    void spawnWave(int wave);
 
     /** The state of the deck */
     bool _deckIsOpen;
@@ -126,8 +131,18 @@ private:
         float yValue = 0;
     };
 
+    struct EnemySpawn {
+        std::string type;
+        float posx;
+        float posy;
+    };
+    
     float _oceanGridHeight;
     float _oceanGridWidth;
+
+    float _wave;
+    float _wavetimer;
+    float _canspawn;
 
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;
@@ -158,6 +173,7 @@ private:
     std::vector<cugl::Vec2> _enemySpawnPositions;
     std::vector<cugl::Vec2> _borderPositions;
     cugl::Vec2 _playerSpawnPosition;
+    std::vector<std::vector<EnemySpawn>> _waveSpawn;
 
     // Joystick textures
     std::shared_ptr<cugl::graphics::Texture> _joystickInside;

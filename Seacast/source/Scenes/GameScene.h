@@ -65,7 +65,7 @@ public:
 
     void dispose() override;
 
-    bool init(const std::shared_ptr<cugl::AssetManager>& assets, const std::shared_ptr<cugl::JsonValue> &level);
+    bool init(const std::shared_ptr<cugl::AssetManager>& assets, const std::shared_ptr<cugl::JsonValue> &level, const std::shared_ptr<cugl::JsonValue> &wave);
 
 #pragma mark -
 #pragma mark Gameplay Handling

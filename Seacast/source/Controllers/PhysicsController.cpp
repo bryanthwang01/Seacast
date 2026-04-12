@@ -141,29 +141,66 @@ void PhysicsController::fieldCollision(
 }
 
 void PhysicsController::enemyCollision(
-	Enemy* enemy, physics2::Obstacle* other) {
+    Enemy* enemy, physics2::Obstacle* other) {
 
-	uint16 cat2 = other->getFilterData().categoryBits;
-	switch (cat2) {
-	case CollisionCategory::ENEMY: {
-		Enemy* enemy = dynamic_cast<Enemy*>(other);
-		enemy->setDestroyed(true);
-		break;
-	}
-	case CollisionCategory::PLAYER_SHIP: {
-		PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
-		playerShip->hit();
-		break;
-	}
-	case CollisionCategory::OBSTACLE: {
-		//Obstacle* obstacle = dynamic_cast<Obstacle*>(other);
-		//obstacle->setDestroyed(true);
-		break;
-	}
-	default:
-		break;
-	}
-	enemy->setDestroyed(true);
+    if (enemy == nullptr || other == nullptr) {
+        return;
+    }
+
+    uint16 cat2 = other->getFilterData().categoryBits;
+
+    // ROWBOAT special behavior
+    if (enemy->getType() == Enemy::ROWBOAT) {
+        switch (cat2) {
+        case CollisionCategory::PLAYER_SHIP: {
+            PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
+            if (playerShip != nullptr) {
+                playerShip->hit();
+            }
+            enemy->setDestroyed(true);
+            break;
+        }
+        case CollisionCategory::OBSTACLE: {
+            enemy->setDestroyed(true);
+            break;
+        }
+        case CollisionCategory::WALL: {
+            enemy->setDestroyed(true);
+            break;
+        }
+        case CollisionCategory::ENEMY: {
+            enemy->setDestroyed(true);
+            break;
+        }
+        default:
+            break;
+        }
+        return;
+    }
+
+    // BASIC: keep original behavior
+    switch (cat2) {
+    case CollisionCategory::ENEMY: {
+        Enemy* otherEnemy = dynamic_cast<Enemy*>(other);
+        if (otherEnemy != nullptr) {
+            otherEnemy->setDestroyed(true);
+        }
+        break;
+    }
+    case CollisionCategory::PLAYER_SHIP: {
+        PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
+        if (playerShip != nullptr) {
+            playerShip->hit();
+        }
+        break;
+    }
+    case CollisionCategory::OBSTACLE: {
+        break;
+    }
+    default:
+        break;
+    }
+    enemy->setDestroyed(true);
 }
 
 void PhysicsController::obstacleCollision(

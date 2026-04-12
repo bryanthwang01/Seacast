@@ -81,6 +81,28 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
     }
 }
 
+void GameplayController::loadWave(const std::shared_ptr<cugl::JsonValue> &wave)
+{
+    const std::shared_ptr<cugl::JsonValue> waves = wave->get("levels");
+    _waveSpawn.clear();
+    for (int i = 0; i < waves->size(); i++)
+    {
+        std::vector<EnemySpawn> enemySpawn;
+        std::shared_ptr<cugl::JsonValue> curwave = waves->get(i);
+        for (int j = 0; j < curwave->size(); j++)
+        {
+            EnemySpawn tmp;
+            std::shared_ptr<cugl::JsonValue> curenemyspawn = curwave->get(j);
+            tmp.type = curenemyspawn->getString("type");
+            tmp.posx = curenemyspawn->getFloat("x");
+            tmp.posy = curenemyspawn->getFloat("y");
+            enemySpawn.push_back(tmp);
+        }
+        _waveSpawn.push_back(enemySpawn);
+    }
+    return;
+}
+
 void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode> &worldNode,
                               const std::shared_ptr<cugl::scene2::SceneNode> &HUDNode)
 {
@@ -95,6 +117,9 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
 void GameplayController::reset()
 {
     _deckIsOpen = false;
+    _canspawn = true;
+    _wave = 0;
+    _wavetimer = 0;
 
     // Clear all storage
     _obstacles.clear();
@@ -219,6 +244,27 @@ void GameplayController::startGameplay()
         _inWaterLayer->addChild(node);
     }
 
+    // Initialize one ROWBOAT enemy near the player for testing
+    {
+        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+        enemy->init(Enemy::ROWBOAT, _screenSize, PHYSICS_SCALE, _shipTexture);
+
+        cugl::Vec2 rowboatSpawnPos = _playerSpawnPosition + cugl::Vec2(9.0f, 0.0f);
+
+        enemy->spawn(rowboatSpawnPos, cugl::Vec2::ZERO);
+        enemy->setMoveSpeed(6.0f);
+        enemy->setShootCooldown(5.0f);
+        _enemies.push_back(enemy);
+        _physicsController->addObstacle(enemy);
+
+        if (_inWaterLayer && enemy->getNode())
+        {
+            auto node = enemy->getNode();
+            node->setPriority(node->getPositionY());
+            _inWaterLayer->addChild(node);
+        }
+    }
+
     // Initialize a single enemy - TEMPORARY
     for (int i = 0; i < _enemySpawnPositions.size(); i++)
     {
@@ -273,6 +319,16 @@ void GameplayController::update(float dt)
     float simDt = dt * timeScale;
 
     // Should any new enemies be spawned?
+    if (_canspawn == true)
+    {
+        _wavetimer += simDt;
+        if (_wavetimer >= 10.0f) // after some cooldown
+        {
+            // put enemies into _enemies
+            spawnWave(_wave);
+            _canspawn = false;
+        }
+    }
 
     // Delete dead enemies, update alive ones
     for (auto it = _enemies.begin(); it != _enemies.end();)
@@ -297,6 +353,14 @@ void GameplayController::update(float dt)
             }
             ++it;
         }
+    }
+
+    // If no more enemies, enter next wave
+    if (_enemies.size() == 0)
+    {
+        _wave += 1;
+        _wavetimer = 0.0f;
+        _canspawn = true;
     }
 
     // Apply force on player ship
@@ -804,6 +868,41 @@ void GameplayController::spawnIceberg(const Vec2 &position)
         {
             auto node = iceberg->getNode();
             node->setPriority(position.y * PHYSICS_SCALE);
+            _inWaterLayer->addChild(node);
+        }
+    }
+}
+
+void GameplayController::spawnWave(int wave)
+{
+    if (wave >= _waveSpawn.size())
+        throw runtime_error("Too many waves");
+    const auto& curwave = _waveSpawn[wave];
+    _enemies.clear();
+    for(const auto& spawn: curwave)
+    {
+        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+        Enemy::Type type;
+        if (spawn.type == "Basic")
+            type = Enemy::BASIC;
+        else if (spawn.type == "RowBoat")
+            type = Enemy::ROWBOAT;
+        else if (spawn.type == "Shark")
+            type = Enemy::SHARK;
+        else if (spawn.type == "Eagle")
+            type = Enemy::EAGLE;
+        else
+            throw runtime_error("No corrisponding type");
+        enemy->init(type, _screenSize, PHYSICS_SCALE, _shipTexture);
+        enemy->spawn(cugl::Vec2(spawn.posx, spawn.posy), Vec2::ZERO);
+        enemy->setMoveSpeed(1.0f); // TODO: change the hard code
+        enemy->setShootCooldown(5.0f);
+        _enemies.push_back(enemy);
+        _physicsController->addObstacle(enemy);
+        if (_inWaterLayer && enemy->getNode())
+        {
+            auto node = enemy->getNode();
+            node->setPriority(node->getPositionY());
             _inWaterLayer->addChild(node);
         }
     }

@@ -22,7 +22,35 @@ void AIController::updateEnemy(const std::shared_ptr<Enemy>& enemy,
     Vec2 toPlayer = playerPos - enemyPos;
     float dist = toPlayer.length();
 
-    // Always face the player
+    // ROWBOAT logic:
+    // Before charging: face player and wait for trigger
+    // After charging: lock direction and keep moving straight
+    if (enemy->getType() == Enemy::ROWBOAT) {
+        float chargeTriggerRange = 8.0f;
+
+        if (!enemy->isCharging()) {
+            enemy->faceTowards(playerPos);
+
+            if (dist <= chargeTriggerRange) {
+                Vec2 chargeDir = playerPos - enemyPos;
+                if (chargeDir.lengthSquared() > 0.0001f) {
+                    chargeDir.normalize();
+                    enemy->setChargeDirection(chargeDir);
+                    enemy->setCharging(true);
+                }
+            } else {
+                enemy->stop();
+            }
+        }
+
+        if (enemy->isCharging()) {
+            enemy->moveInDirection(enemy->getChargeDirection(), enemy->getMoveSpeed());
+        }
+
+        return;
+    }
+
+    // BASIC logic unchanged
     enemy->faceTowards(playerPos);
 
     // Too far: move closer
@@ -42,6 +70,11 @@ void AIController::updateEnemy(const std::shared_ptr<Enemy>& enemy,
 bool AIController::shouldShoot(const std::shared_ptr<Enemy>& enemy,
                                const std::shared_ptr<PlayerShip>& player) {
     if (enemy == nullptr || player == nullptr) {
+        return false;
+    }
+
+    // ROWBOAT does not shoot
+    if (enemy->getType() == Enemy::ROWBOAT) {
         return false;
     }
 
