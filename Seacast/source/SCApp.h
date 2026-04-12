@@ -51,6 +51,8 @@ protected:
     std::shared_ptr<cugl::AssetManager> _assets;
     /** The level file */
     std::shared_ptr<cugl::JsonValue> _level;
+    /** The wave file*/
+    std::shared_ptr<cugl::JsonValue> _wave;
 
     // Player modes
     /** The scene for the game world */
