@@ -14,7 +14,7 @@ using namespace std;
 class GameScene : public cugl::scene2::Scene2 {
 protected:
 
-    /** The world node (for visualizing game entities) and HUD node (for UI/buttons) */
+    /** The world node (for visualizing game entities) and HUD node (for deck, UI/buttons) */
     std::shared_ptr<cugl::scene2::SceneNode> _world;
     std::shared_ptr<cugl::scene2::SceneNode> _hud;
 

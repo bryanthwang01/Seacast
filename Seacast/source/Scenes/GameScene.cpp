@@ -28,14 +28,12 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     _isPaused = false;
 
     // Initialize scene nodes
-    _world = scene2::SceneNode::alloc();
-    _world->allocWithBounds(getSize()); // Make this the same size as screen
-    _hud = scene2::SceneNode::alloc();
-    _hud->allocWithBounds(getSize()); // Make this the same size as screen
+    _world = scene2::SceneNode::allocWithBounds(getSize()); // Make these the same size as screen
+    _hud = scene2::SceneNode::allocWithBounds(getSize());
     addChild(_world);
     addChild(_hud);
 
-    // Initialize gameplay controller
+    // Initialize gameplay controller - IMPORTANT TO DO THIS BEFORE BUTTON INIT (deck drawn below buttons)
     _gameplayController = GameplayController();
     _gameplayController.loadAssets(assets);
     _gameplayController.loadLevel(level);
@@ -46,21 +44,26 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     // Build any scene-owned geometry if needed
     buildGeometry();
 
-    Size dimen = getSize();
+    // Initialize UI elements
     std::shared_ptr<scene2::SceneNode> oceanScene = _assets->get<scene2::SceneNode>("ocean");
-    oceanScene->setContentSize(dimen);
+    oceanScene->setContentSize(getSize());
     oceanScene->doLayout();
-    addChild(oceanScene);
+    _hud->addChild(oceanScene);
 
     std::shared_ptr<scene2::SceneNode> deckScene = _assets->get<scene2::SceneNode>("deck");
-    deckScene->setContentSize(dimen);
+    deckScene->setContentSize(getSize());
     deckScene->doLayout();
-    addChild(deckScene);
+    _hud->addChild(deckScene);
 
     std::shared_ptr<scene2::SceneNode> pauseScene = _assets->get<scene2::SceneNode>("pause");
-    pauseScene->setContentSize(dimen);
+    pauseScene->setContentSize(getSize());
     pauseScene->doLayout();
-    addChild(pauseScene);
+    _hud->addChild(pauseScene);
+
+    std::shared_ptr<scene2::SceneNode> gameoverScene = _assets->get<scene2::SceneNode>("game over");
+    gameoverScene->setContentSize(getSize());
+    gameoverScene->doLayout();
+    _hud->addChild(gameoverScene);
 
     // Initialize game buttons
     _deckButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("ocean.deck button"));
@@ -93,12 +96,6 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
         }
     });
     
-    
-    std::shared_ptr<scene2::SceneNode> gameoverScene = _assets->get<scene2::SceneNode>("game over");
-    gameoverScene->setContentSize(dimen);
-    gameoverScene->doLayout();
-    addChild(gameoverScene);
-
     _winMessage = std::dynamic_pointer_cast<scene2::Label>(gameoverScene->getChildByName("win"));
     _winMessage->setVisible(false);
     
@@ -164,10 +161,10 @@ void GameScene::postUpdate(float remain)
     _gameplayController.postUpdate(remain);
 
     // Link camera to playerPos
-    Vec2 playerPos = _gameplayController.getPlayerPos() * GameplayController::PHYSICS_SCALE;
-    Vec2 center(getSize().width / 2.0f, getSize().height / 2.0f);
-    Vec2 offset = center - playerPos;
-    _world->setPosition(offset);
+    //Vec2 playerPos = _gameplayController.getPlayerPos() * GameplayController::PHYSICS_SCALE;
+    //Vec2 center(getSize().width / 2.0f, getSize().height / 2.0f);
+    //Vec2 offset = center - playerPos;
+    //_world->setPosition(offset);
 }
 
 void GameScene::render() {

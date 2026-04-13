@@ -10,39 +10,33 @@ using namespace std;
 class Wizard {
 private:
     
+    std::shared_ptr<scene2::SpriteNode> _node;
     Poly2 _body;
-    Vec2 _velocity;
     Vec2 _pos;
     float _radius;
-    float _mass;
     std::shared_ptr<cugl::graphics::Texture> _texture;
 
 
 public:
-    Wizard(const Vec2 pos, const Vec2 velocity, float radius): _pos(pos), _velocity(velocity), _radius(radius), _mass(1){};
 
-    bool init(std::shared_ptr<cugl::graphics::Texture> texture);
+    Wizard() {};
+
+    bool init(std::shared_ptr<cugl::graphics::Texture> texture, Vec2 pos, float radius);
     
     void update(float dt);
     
-    
-
-    void setVelocity(const Vec2& velocity);
+    std::shared_ptr<cugl::scene2::SpriteNode> getNode() const { return _node; }
     
     const Vec2& getPosition(){return _pos;};
     
     void setPosition(const Vec2& position);
-
-//    std::shared_ptr<scene2::SceneNode> getNode() const {
-//        return _node;
-//    }
     
     /**
      * Draws this wizard on the screen.
      *
      * @param batch     The sprite batch to draw to
      */
-    void draw(const shared_ptr<graphics::SpriteBatch>& batch);
+    //void draw(const shared_ptr<graphics::SpriteBatch>& batch);
 };
 
 #endif

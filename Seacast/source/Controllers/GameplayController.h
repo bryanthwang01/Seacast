@@ -87,6 +87,14 @@ private:
     float _joystickOuterSize;
     float _joystickInnerSize;
 
+    /** The state of the deck */
+    bool _deckIsOpen;
+    // These floats determine the drawing state of the controller when swapping between ocean and deck views
+    // When state = 0, the player sees ocean, and when state = 1, player sees deck
+    // As such, transition state is within [0, 1]
+    float transitionState;
+    float transitionRate;
+
     void setWorldNode(const std::shared_ptr<scene2::SceneNode>& node);
 
     void setHUDNode(const std::shared_ptr<scene2::SceneNode>& node);
@@ -114,9 +122,6 @@ private:
     bool tryRescueSwimmingWizardWithTap(const cugl::Vec2 &tapScreen);
     
     void spawnWave(int wave);
-
-    /** The state of the deck */
-    bool _deckIsOpen;
 
     struct PendingIceberg
     {

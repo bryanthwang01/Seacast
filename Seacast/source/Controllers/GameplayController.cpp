@@ -140,7 +140,7 @@ void GameplayController::loadWave(const std::shared_ptr<cugl::JsonValue> &wave)
 }
 
 void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode> &worldNode,
-                              const std::shared_ptr<cugl::scene2::SceneNode> &HUDNode)
+                                const std::shared_ptr<cugl::scene2::SceneNode> &HUDNode)
 {
     _screenSize = screenSize;
     _joystickOuterSize = _screenSize.height * 0.3f;
@@ -152,7 +152,9 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
 
 void GameplayController::reset()
 {
-    _deckIsOpen = false;
+    //_deckIsOpen = false;
+    transitionState = 0;
+    transitionRate = 1;
     _canspawn = true;
     _wave = 0;
     _wavetimer = 0;
@@ -186,9 +188,14 @@ void GameplayController::reset()
     _inputController = std::make_shared<InputController>();
     _inputController->init(_screenSize, _joystickOuterSize / 2);
 
-    _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);
+    //_deckController = std::make_shared<DeckController>(DeckController(_screenSize));
+    //_deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);
+    //_deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
+
+    _deckController = std::make_shared<DeckController>();
+    _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture);
     _deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
+    _hud->addChild(_deckController->getNode());
 
     // This will eventually be removed
     if (_backgroundLayer && _oceanTexture)
@@ -470,29 +477,6 @@ void GameplayController::update(float dt)
         phase += simDt * get<1>(values);
         while (phase > 2 * M_PI) phase -= 2 * M_PI; // Ensure phase within range
     }
-    
-    //// Iceberg spell: tap on ocean to place an iceberg obstacle.
-    //if (numIce > 0 && _inputController->didTap())
-    //{
-    //    Vec2 tap = _inputController->getTapPos();
-    //    bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-    //                      tap.y >= _screenSize.height * 0.5f);
-    //    if (!ignoreTap)
-    //    {
-    //        tap.y = _screenSize.height - tap.y;
-    //        Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
-
-    //        // Delay placing multiple icebergs based on the number of ice wizards.
-    //        float delayBetween = 0.15f; // seconds
-    //        for (int i = 0; i < numIce; i++)
-    //        {
-    //            PendingIceberg p;
-    //            p.position = tapWorld;
-    //            p.timer = static_cast<float>(i) * delayBetween;
-    //            _pendingIcebergs.push_back(p);
-    //        }
-    //    }
-    //}
 
     // Spawn pending icebergs whose timers have elapsed
     for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
@@ -514,7 +498,6 @@ void GameplayController::update(float dt)
 
     if (_playerShip->wasHit())
     {
-        CULog("OW I WAS HIT");
         _deckController->removeWizard(1);
 
         Vec2 src;
@@ -558,109 +541,140 @@ void GameplayController::update(float dt)
 
     // Get button presses (if needed)
 
-    // Update deck/spell cast as needed (based on player input)
-    if (_deckIsOpen)
-    {
-        // All deck player inputs here
-        _deckController->preUpdate(dt);
+    // Update transition state value (move it toward 0 or 1 based on whether deck should be open or not)
+    if (_deckIsOpen) {
+        if (transitionState < 1.0f) {
+            transitionState += transitionRate * dt;
+            if (transitionState > 1.0f) transitionState = 1.0f;
+        }
     }
-    else
-    {
-        // All ocean player inputs here
+    else {
+        if (transitionState > 0.0f) {
+            transitionState -= transitionRate * dt;
+            if (transitionState < 0.0f) transitionState = 0.0f;
+        }
+    }
+
+    // Apply zoom for transition
+    float maxZoom = 4.0f; // Max zoom intensity in transition
+    float currentScale = 1.0f + (maxZoom - 1.0f) * transitionState; // Current zoom
+    _world->setScale(currentScale);
+
+    // Calculate the offset to keep the ship centered
+    // Ship position in pixels (Physics -> Screen)
+    Vec2 shipPos = getPlayerPos() * PHYSICS_SCALE;
+    Vec2 screenCenter = _screenSize / 2.0f;
+    Vec2 worldPos = screenCenter - (shipPos * currentScale);
+    _world->setPosition(worldPos);
+
+    // Manage deck visibility
+    if (_deckController->getNode()) {
+        _deckController->getNode()->setVisible(transitionState > 0.0f);
+        // Fade in the deck as we zoom
+        _deckController->getNode()->setColor(Color4(255, 255, 255, (Uint8)(255 * transitionState)));
+    }
+
+    // If fully on deck state, then only update deck stuff
+    if (transitionState >= 1.0f) {
+        _deckController->preUpdate(dt);
+        return;
+    }
+
+    // All ocean player inputs here
         // Apply a rotational force based on joystick direction
-        Vec2 dir = _inputController->getLeftStick().getNormalization();
-        _playerShip->applyRotationalForce(dir, num/4);
+    Vec2 dir = _inputController->getLeftStick().getNormalization();
+    _playerShip->applyRotationalForce(dir, num / 4);
 
-        /* Wind spell: swipe on ocean spawns a moving wind field
-         *
-         * Important: joystick drags also end with a release, which can look like
-         * a swipe. Ignore swipes that start inside the left-joystick region.
-         */
-        if (numWind > 0 && _inputController->didSwipe())
+    /* Wind spell: swipe on ocean spawns a moving wind field
+     *
+     * Important: joystick drags also end with a release, which can look like
+     * a swipe. Ignore swipes that start inside the left-joystick region.
+     */
+    if (numWind > 0 && _inputController->didSwipe())
+    {
+        Vec2 swipe = _inputController->getSwipeDelta();
+        Vec2 tap = _inputController->getTapPos();
+        if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
         {
-            Vec2 swipe = _inputController->getSwipeDelta();
-            Vec2 tap = _inputController->getTapPos();
-            if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
+            CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",
+                tap.x, tap.y, swipe.x, swipe.y);
+        }
+        else
+        {
+            CULog("Wind swipe detected: numWind=%d swipe=(%f,%f) swipeLen2=%f",
+                numWind, swipe.x, swipe.y, swipe.lengthSquared());
+            if (swipe.lengthSquared() > 1.0f)
             {
-                CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",
-                      tap.x, tap.y, swipe.x, swipe.y);
-            }
-            else
-            {
-                CULog("Wind swipe detected: numWind=%d swipe=(%f,%f) swipeLen2=%f",
-                      numWind, swipe.x, swipe.y, swipe.lengthSquared());
-                if (swipe.lengthSquared() > 1.0f)
+                swipe.normalize();
+                // Convert screen Y-down swipe to physics Y-up direction
+                swipe.y = -swipe.y;
+
+                auto field = std::make_shared<Field>();
+                int windFrame = numWind - 1;
+                if (windFrame < 0)
                 {
-                    swipe.normalize();
-                    // Convert screen Y-down swipe to physics Y-up direction
-                    swipe.y = -swipe.y;
+                    windFrame = 0;
+                }
+                if (windFrame > 3)
+                {
+                    windFrame = 3;
+                }
+                bool windOk = false;
+                if (_windFieldTexture != nullptr)
+                {
+                    windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 1, 1, windFrame);
+                }
+                else
+                {
+                    windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture);
+                }
+                if (windOk)
+                {
+                    Vec2 origin = _playerShip->getPosition();
+                    float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
+                    float lifetime = 40.0f;
+                    float magnitude = 0.1f * static_cast<float>(numWind);
 
-                    auto field = std::make_shared<Field>();
-                    int windFrame = numWind - 1;
-                    if (windFrame < 0)
-                    {
-                        windFrame = 0;
-                    }
-                    if (windFrame > 3)
-                    {
-                        windFrame = 3;
-                    }
-                    bool windOk = false;
-                    if (_windFieldTexture != nullptr)
-                    {
-                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 1, 1, windFrame);
-                    }
-                    else
-                    {
-                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture);
-                    }
-                    if (windOk)
-                    {
-                        Vec2 origin = _playerShip->getPosition();
-                        float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
-                        float lifetime = 40.0f;
-                        float magnitude = 0.1f * static_cast<float>(numWind);
+                    Vec2 pos = origin + swipe * 5;
+                    Vec2 vel = swipe * speed;
+                    float angle = atan2(vel.y, vel.x);
+                    field->spawn(pos, vel, magnitude, lifetime, angle);
 
-                        Vec2 pos = origin + swipe * 5;
-                        Vec2 vel = swipe * speed;
-                        float angle = atan2(vel.y, vel.x);
-                        field->spawn(pos, vel, magnitude, lifetime, angle);
+                    _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
+                    _fields.push_back(field);
 
-                        _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
-                        _fields.push_back(field);
-
-                        if (_topLayer && field->getNode())
-                        {
-                            _topLayer->addChild(field->getNode());
-                        }
+                    if (_topLayer && field->getNode())
+                    {
+                        _topLayer->addChild(field->getNode());
                     }
                 }
             }
         }
+    }
 
-        if (_inputController->didTap())
+    // Player tap
+    if (_inputController->didTap())
+    {
+        Vec2 tap = _inputController->getTapPos();
+        const bool rescued = tryRescueSwimmingWizardWithTap(tap);
+        if (!rescued && numIce > 0)
         {
-            Vec2 tap = _inputController->getTapPos();
-            const bool rescued = tryRescueSwimmingWizardWithTap(tap);
-            if (!rescued && numIce > 0)
+            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+                tap.y >= _screenSize.height * 0.5f);
+            if (!ignoreTap)
             {
-                bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-                                  tap.y >= _screenSize.height * 0.5f);
-                if (!ignoreTap)
+                Vec2 tapW = tap;
+                tapW.y = _screenSize.height - tapW.y;
+                Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+                Vec2 offsetFromCenter = tapW - screenCenter;
+                Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE / currentScale);
+                float delayBetween = 0.15f;
+                for (int i = 0; i < numIce; i++)
                 {
-                    Vec2 tapW = tap;
-                    tapW.y = _screenSize.height - tapW.y;
-                    Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
-                    Vec2 offsetFromCenter = tapW - screenCenter;
-                    Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE);
-                    float delayBetween = 0.15f;
-                    for (int i = 0; i < numIce; i++)
-                    {
-                        PendingIceberg p;
-                        p.position = tapWorld;
-                        p.timer = static_cast<float>(i) * delayBetween;
-                        _pendingIcebergs.push_back(p);
-                    }
+                    PendingIceberg p;
+                    p.position = tapWorld;
+                    p.timer = static_cast<float>(i) * delayBetween;
+                    _pendingIcebergs.push_back(p);
                 }
             }
         }
@@ -719,7 +733,7 @@ void GameplayController::drawInteractiveOverlays(const shared_ptr<graphics::Spri
     }
     if (_deckIsOpen && _deckController)
     {
-        _deckController->draw(batch);
+        //_deckController->draw(batch);
     }
     else
     {
