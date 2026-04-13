@@ -44,6 +44,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
     _deckTexture = assets->get<cugl::graphics::Texture>("deck");
     _deckTopTexture = assets->get<cugl::graphics::Texture>("deck top");
+    _swimmingWizardTexture = assets->get<cugl::graphics::Texture>("swimming wizard");
     _obstacleTexture = assets->get<cugl::graphics::Texture>("obstacle");
     _projectileTexture = assets->get<cugl::graphics::Texture>("projectile");
 
@@ -837,11 +838,11 @@ cugl::Vec2 GameplayController::getPlayerPos()
 
 void GameplayController::spawnSwimmingWizard(const Vec2 &worldPos, const Vec2 &velWorld)
 {
-    if (_physicsController == nullptr || _deckWizardTexture == nullptr) {
+    if (_physicsController == nullptr || _swimmingWizardTexture == nullptr) {
         return;
     }
     auto wiz = std::make_shared<Projectile>();
-    if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _deckWizardTexture)) {
+    if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _swimmingWizardTexture)) {
         return;
     }
     float ang = M_PI_2;
@@ -850,7 +851,8 @@ void GameplayController::spawnSwimmingWizard(const Vec2 &worldPos, const Vec2 &v
     }
     // Must match _worldSize used in PhysicsController::init (not only getWorldSize()).
     Vec2 pos = clampSpawnToWorld(worldPos, _worldSize, 0.6f);
-    wiz->spawn(pos, velWorld, -1, ang);
+    //wiz->spawn(pos, velWorld, -1, ang);
+    wiz->spawn(pos, velWorld, -1, M_PI_2);
     _physicsController->addObstacle(wiz);
     _projectiles.push_back(wiz);
     if (_aboveWaterLayer && wiz->getNode()) {

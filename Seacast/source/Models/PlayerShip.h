@@ -10,7 +10,10 @@ class PlayerShip : public physics2::PolygonObstacle {
 private:
     float PHYSICS_SCALE;
     
-    std::shared_ptr<scene2::SpriteNode> _node;
+    std::shared_ptr<scene2::SceneNode> _node;
+    std::shared_ptr<scene2::PolygonNode> _shadowNode;
+    std::shared_ptr<scene2::SpriteNode> _shipNode;
+    
     //std::shared_ptr<physics2::PolygonObstacle> _body;
     std::shared_ptr<graphics::Texture> _texture;
     float _animationSpeed;
@@ -40,7 +43,7 @@ public:
     bool init(Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
 
     //std::shared_ptr<scene2::SceneNode> getNode() const;
-    std::shared_ptr<scene2::SpriteNode> getNode() const;
+    std::shared_ptr<scene2::SceneNode> getNode() const;
     //std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
 
     void spawn(const Vec2& pos, const Vec2& velocity, float angle = M_PI_2);

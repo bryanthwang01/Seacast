@@ -168,7 +168,7 @@ void GameScene::postUpdate(float remain)
 }
 
 void GameScene::render() {
-    // Draw all scene children 
+    // Draw all scene children
     Scene2::render();
     // Deck wizards + joystick still use SpriteBatch until moved into the graph
     if (_batch != nullptr) {
@@ -178,6 +178,7 @@ void GameScene::render() {
         _batch->setPerspective(getCamera()->getCombined());
         _batch->begin();
         _gameplayController.drawInteractiveOverlays(_batch);
+        
         // Draw ocean and pause buttons on top of the deck controller.
         if (_deckIsOpen && _oceanButton)
         {

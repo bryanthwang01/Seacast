@@ -177,6 +177,7 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _deckWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckTopTexture;
+    std::shared_ptr<cugl::graphics::Texture> _swimmingWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _obstacleTexture;
     std::shared_ptr<cugl::graphics::Texture> _projectileTexture;
 

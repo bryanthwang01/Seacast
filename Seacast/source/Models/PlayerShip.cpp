@@ -12,32 +12,45 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     _wasHit = false;
     _texture = texture;
     
+    // TODO: make the ship into a "shadow" instead
+    // Define a simple circle for the ship shadow
+    float w = 6;
+    float h = w/3;
+    PolyFactory factory;
+    Poly2 shadowPoly = factory.makeEllipse(0,0,3*w/4,h);
+//    Rect r = Rect(-w/2,-h/2,w,h);
+    
+    _shadowNode = scene2::PolygonNode::allocWithPoly(shadowPoly);
+    _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
+    _shadowNode->setColor(Color4(0, 0, 0, 150));
+    _shadowNode->setScale(Vec2(PHYSICS_SCALE,PHYSICS_SCALE));
     //Change whenever sprite changes!
     _numFrames = 1;
     _numAngles = 5;
     
-    _node = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
-    _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _shipNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
+    _shipNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
     _animationSpeed = 0.1f;
     _currFrame = 0;
-    _node->setFrame(_currFrame);
+    _shipNode->setFrame(_currFrame);
     _prevWest = true;
     
-    // Define a simple rectangle for the ship for now
-    float w = 4;
-    float h = w/2;
-    Rect r = Rect(-w/2,-h/2,w,h);
-    // TODO: make the ship into a "shadow" instead
-
+    
     float scale = w * PHYSICS_SCALE / texture->getWidth()/_numFrames;
-    _node->setScale(scale);
+    _shipNode->setScale(scale);
 
-
+    _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, h*PHYSICS_SCALE+_shipNode->getHeight());
+    _node->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
+    _node->addChild(_shadowNode);
+    _node->addChild(_shipNode);
+    _shadowNode->setPosition(_node->getWidth()/2, 0);
+    _shipNode->setPosition(_node->getWidth()/2, 0);
+    
     // Initialize physics body
-    if (physics2::PolygonObstacle::init(r)) {
+    if (physics2::PolygonObstacle::init(shadowPoly)) {
         // TODO: update ship physics to match new visual system
         setBodyType(b2_dynamicBody);
-        setDensity(0.6f);
+        setDensity(w/15.0f);
         setLinearDamping(1.0f);
         setAngularDamping(1.0f); // TODO: use setfixedrotation method
         setRestitution(0);
@@ -54,7 +67,7 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     return _node != nullptr;
 }
 
-std::shared_ptr<scene2::SpriteNode> PlayerShip::getNode() const {
+std::shared_ptr<scene2::SceneNode> PlayerShip::getNode() const {
     return _node;
 }
 
@@ -68,14 +81,14 @@ void PlayerShip::spawn(const Vec2& pos, const Vec2& velocity,  float angle) {
 void PlayerShip::applyForwardForce(float force) {
     if (_body == nullptr) return;
     float currAngle = getAngle();
-    b2Vec2 forceVec = b2Vec2(force * cos(currAngle), force * sin(currAngle));
+    b2Vec2 forceVec = b2Vec2(force/2 * cos(currAngle), force/2 * sin(currAngle));
     getBody()->ApplyForceToCenter(forceVec, true);
 }
 
 void PlayerShip::applyRotationalForce(Vec2 direction, float force) {
     if (_body == nullptr || direction.isZero() || force == 0) return;
 
-    float Kp = force;    // proportional gain (position)
+    float Kp = force/3;    // proportional gain (position)
     float Kd = 0.5f;    // derivative gain (velocity)
     float maxTorque = 5.0f; // clamp to avoid jitter/explosions
     float currAngle = getAngle();           // radians
@@ -138,47 +151,64 @@ void PlayerShip::updateNodeAndLogic(float dt) {
         
         //Show hit
         if (onHitCooldown()){
-            _node->setColor(Color4::RED);
+            _shipNode->setColor(Color4::RED);
         }else{
-            _node->setColor(Color4::WHITE);
+            _shipNode->setColor(Color4::WHITE);
         }
         
         
         //Pick angle
         float range = 2*M_PI/8;
         float a = getAngle();
-        if (a < 0){
-            a += 2*M_PI;
-        }
+        while (a < 0) a += 2.0f * M_PI;
+        while (a > 2*M_PI) a -= 2.0f * M_PI;
+        
         float prevDirection = _currDirection;
         bool west = _prevWest;
 
         if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
             _currDirection = 0;
             west = false;
+            _shadowNode->setAngle(0);
+            _shipNode->setPosition(_node->getWidth()/2,0);
         }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
             _currDirection = 1;
             west = false;
+            _shadowNode->setAngle(M_PI/6);
+            _shipNode->setPosition(_node->getWidth()/2, 1);
         }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north
             _currDirection = 2;
+            _shadowNode->setAngle(M_PI_2);
+            _shipNode->setPosition(_node->getWidth()/2 - 12, -_node->getHeight()/8);
         }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 1){ // north west
             _currDirection = 1;
             west = true;
+            _shadowNode->setAngle(5*M_PI/6);
+            _shipNode->setPosition(_node->getWidth()/2, 1);
         }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 0){ // west
             _currDirection = 0;
             west = true;
+            _shipNode->setPosition(_node->getWidth()/2,0);
+            _shadowNode->setAngle(M_PI);
+            _shipNode->setPosition(_node->getWidth()/2, 0);
         }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 3){ // south west
             _currDirection = 3;
             west = true;
+            _shadowNode->setAngle(7*M_PI/6 - 0.05);
+            _shipNode->setPosition(_node->getWidth()/2 - 10, 0);
         }else if (a >= range/2 + 5*range && a < range/2 + 6*range && _currDirection != 4){ // south
             _currDirection = 4;
+            _shadowNode->setAngle(3*M_PI_2);
+            _shipNode->setPosition(_node->getWidth()/2 + 12, -_node->getHeight()/8);
         }else if (a >= range/2 + 6*range && a < range/2 + 7*range && _currDirection != 3){ // south east
             _currDirection = 3;
             west = false;
+            _shadowNode->setAngle(11*M_PI/6 + 0.05);
+            _shipNode->setPosition(_node->getWidth()/2 + 10, 0);
         }
         
         if (_prevWest != west){
-            _node->setScale(-_node->getScaleX(), _node->getScaleY());
+            _shipNode->setScale(-_shipNode->getScaleX(), _shipNode->getScaleY());
         }
         
         _prevWest = west;
@@ -189,12 +219,11 @@ void PlayerShip::updateNodeAndLogic(float dt) {
             _currFrame = _currDirection;
         }
         
-        //CULog("frame: %f angle: %f", _currFrame, a);
+        CULog("frame: %f angle: %f", _currFrame, a*180/M_PI);
         
-        _node->setFrame(_currFrame);
+        _shipNode->setFrame(_currFrame);
         
         _node->setPosition(getPosition() * PHYSICS_SCALE);
-//        _node->setAngle(getAngle());
         
         _node->setPriority(_node->getPositionY());
 

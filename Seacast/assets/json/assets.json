@@ -21,6 +21,9 @@
         "deck wizard": {
             "file": "textures/deck_wizard.png"
         },
+        "swimming wizard": {
+            "file": "textures/swimming_wizard.png"
+        },
         "ship": {
             "file": "textures/ship.png"
         },
