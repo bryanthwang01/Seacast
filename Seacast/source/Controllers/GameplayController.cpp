@@ -36,6 +36,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
 {
     _oceanTexture = assets->get<cugl::graphics::Texture>("horizon");
     _oceanCardTexture = assets->get<cugl::graphics::Texture>("ocean card");
+    _shadowTexture = assets->get<cugl::graphics::Texture>("shadow");
     _shipTexture = assets->get<cugl::graphics::Texture>("ship");
     _playerShipTexture = assets->get<cugl::graphics::Texture>("player ship");
     _basicEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
@@ -156,7 +157,7 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
 
 void GameplayController::reset()
 {
-    //_deckIsOpen = false;
+    _deckIsOpen = false;
     transitionState = 0;
     transitionRate = 1;
     _canspawn = true;
@@ -238,11 +239,11 @@ void GameplayController::initializeOceanCards() {
     float currHeight = -(_oceanCardTexture->getHeight() * scale / 2); // Start half a card below bottom of screen
     // This represents the furthest right point of the row curently un-represented by an ocean card
     float currWidth = 0;
-
     while (currHeight < targetHeight) {
         // Each row should now be offset by a random value
         //float currWidth = rand() % (int)(_oceanCardTexture->getWidth() * scale) - _oceanCardTexture->getWidth() * scale;
         currWidth = 0;
+        
         while (currWidth < targetWidth) {
 
             // Initialize and add this tile
@@ -279,7 +280,7 @@ void GameplayController::startGameplay()
     cugl::Rect bounds = _physicsController->getWorldSize();
 
     _playerShip = std::make_shared<PlayerShip>();
-    _playerShip->init(_screenSize, PHYSICS_SCALE, _playerShipTexture);
+    _playerShip->init(_screenSize, PHYSICS_SCALE, _playerShipTexture, _shadowTexture);
 
     _physicsController->addObstacle(_playerShip);
     _playerShip->spawn(_playerSpawnPosition, Vec2::ZERO);
@@ -352,7 +353,6 @@ void GameplayController::update(float dt)
 {
     // Don't just return if player has no wizards - this needs to initiate game over!
     if (_inputController == nullptr || _deckController == nullptr || _physicsController == nullptr || _aiController == nullptr) return;
-
     // Get player spell info
     std::vector<int> spells = _deckController->getSpellNums();
     float num = static_cast<float>(spells[0]) * 12.0f;
@@ -573,7 +573,7 @@ void GameplayController::update(float dt)
 
     // Manage deck visibility
     if (_deckController->getNode()) {
-        _deckController->getNode()->setVisible(transitionState > 0.0f);
+        _deckController->getNode()->setVisible(transitionState > 0.0f && _deckIsOpen);
         // Fade in the deck as we zoom
         _deckController->getNode()->setColor(Color4(255, 255, 255, (Uint8)(255 * transitionState)));
     }

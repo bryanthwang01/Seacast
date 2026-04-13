@@ -18,6 +18,7 @@ private:
 
     /** Visual node */
     std::shared_ptr<cugl::scene2::SpriteNode> _node;
+    
 
     /** Texture used to draw the enemy */
     std::shared_ptr<cugl::graphics::Texture> _texture;

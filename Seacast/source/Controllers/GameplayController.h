@@ -174,6 +174,7 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _iceFieldTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanCardTexture;
+    std::shared_ptr<cugl::graphics::Texture> _shadowTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckTopTexture;

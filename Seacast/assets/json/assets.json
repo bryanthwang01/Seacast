@@ -18,6 +18,9 @@
         "ocean card": {
             "file": "textures/ocean_card.png"
         },
+        "shadow": {
+            "file": "textures/shadow.png"
+        },
         "deck wizard": {
             "file": "textures/deck_wizard.png"
         },

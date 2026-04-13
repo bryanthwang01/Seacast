@@ -11,7 +11,7 @@ private:
     float PHYSICS_SCALE;
     
     std::shared_ptr<scene2::SceneNode> _node;
-    std::shared_ptr<scene2::PolygonNode> _shadowNode;
+    std::shared_ptr<scene2::SpriteNode> _shadowNode;
     std::shared_ptr<scene2::SpriteNode> _shipNode;
     
     //std::shared_ptr<physics2::PolygonObstacle> _body;
@@ -40,7 +40,7 @@ private:
 public:
     PlayerShip();
 
-    bool init(Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
+    bool init(Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<cugl::graphics::Texture> shadow);
 
     //std::shared_ptr<scene2::SceneNode> getNode() const;
     std::shared_ptr<scene2::SceneNode> getNode() const;
