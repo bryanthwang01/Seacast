@@ -249,7 +249,7 @@ void PhysicsController::obstacleCollision(
 	switch (cat2) {
 	case CollisionCategory::PLAYER_SHIP: {
 		PlayerShip* playerShip = dynamic_cast<PlayerShip*>(other);
-		if (playerShip != nullptr) {
+		if (playerShip != nullptr && playerShip->getLinearVelocity() > HIT_VELOCITY) {
 			playerShip->setPendingHitSource(obs->getPosition());
 			playerShip->hit();
 		}

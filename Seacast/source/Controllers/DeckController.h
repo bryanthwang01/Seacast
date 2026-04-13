@@ -49,6 +49,12 @@ private:
     
     std::shared_ptr<cugl::graphics::Texture> _wizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckTexture;
+    std::shared_ptr<cugl::graphics::Texture> _deckTopTexture;
+    std::shared_ptr<scene2::SpriteNode> _topNode;
+    
+    float _animationSpeed;
+    float _currFrame;
+    float _numFrames;
 
 public:
 #pragma mark Constructors
@@ -77,10 +83,10 @@ public:
      * @param input       The input controller.
      * @param num       The number of wizards to start with.
      */
-    void init(std::shared_ptr<InputController> input, int num, std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture);
+    void init(std::shared_ptr<InputController> input, int num, std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture);
 
     void init(Size screenSize, std::shared_ptr<InputController> input, int num, 
-        std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture);
+        std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture);
 
     /**
      * Sets the regoins of the deck which counts wizards for certain spells.

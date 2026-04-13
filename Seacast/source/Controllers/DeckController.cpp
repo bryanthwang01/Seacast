@@ -36,9 +36,11 @@ _numTime(0){
  * @param input       The input controller.
  * @param num       The number of wizards to start with.
  */
-void DeckController::init(std::shared_ptr<InputController> input, int num, std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture){
-    _deckTexture = deckTexture;
+void DeckController::init(std::shared_ptr<InputController> input, int num, std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture){
+    
     _wizardTexture = wizardTexture;
+    _deckTexture = deckTexture;
+    _deckTopTexture = deckTopTexture;
     
     _input = input;
     //float x = _screenSize.width/2;
@@ -57,13 +59,15 @@ void DeckController::init(std::shared_ptr<InputController> input, int num, std::
 }
 
 void DeckController::init(Size screenSize, std::shared_ptr<InputController> input, int num, 
-    std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture) {
+    std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture) {
 
     _screenSize = screenSize;
     _wizardRadius = (screenSize.height * 0.15) / 2;
     _input = input;
-    _deckTexture = deckTexture;
+
     _wizardTexture = wizardTexture;
+    _deckTexture = deckTexture;
+    _deckTopTexture = deckTopTexture;
 
     _node = scene2::SceneNode::allocWithBounds(screenSize);
     auto bg = scene2::PolygonNode::allocWithTexture(_deckTexture);
@@ -73,6 +77,19 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     for (int i = 0; i < num; i++) {
         addWizard();
     }
+    
+    _numFrames = 1;
+    _animationSpeed = 0.015f;
+    _currFrame = 0;
+    _topNode = scene2::SpriteNode::allocWithSheet(deckTopTexture, 1, 1);
+    float w = deckTopTexture->getWidth()/1;
+    float h = deckTopTexture->getHeight()/1;
+    _topNode->setAnchor(Vec2::ANCHOR_CENTER);
+    _topNode->setPosition(screenSize/2);
+    _topNode->setScale(screenSize.width/w, screenSize.height/h);
+    _topNode->setFrame(_currFrame);
+    
+    _node->addChild(_topNode);
 }
         
 /**
@@ -181,7 +198,13 @@ void DeckController::preUpdate(float dt){
         //        _grabbedIndex2 = -1;
         //    }
         //}
-
+        _currFrame += _animationSpeed;
+        if (_currFrame > _numFrames - 1){
+            _currFrame = 0;
+        }
+        _topNode->setFrame(_currFrame);
+        
+        
         if (_input->didPress(i)) {
             Vec2 localPos = _node->screenToNodeCoords(_input->getPosition(i));
             for (int j = 0; j < (int)_wizards.size(); j++) {
@@ -227,6 +250,7 @@ void DeckController::preUpdate(float dt){
             pos.x = std::clamp(pos.x, _wizardRadius, boundsW - _wizardRadius);
             pos.y = std::clamp(pos.y, _wizardRadius, boundsH - _wizardRadius);
             w->setPosition(pos);
+            w->update(dt);
         }
 
         // Next, make sure no wizards are overlapping
@@ -325,7 +349,9 @@ void DeckController::addWizard(){
     }
 
     shared_ptr<Wizard> newWizard = make_shared<Wizard>();
-    newWizard->init(_wizardTexture, pos, _wizardRadius);
+    float randomFrame = rand() % 3;
+    CULog("frame: %f", randomFrame);
+    newWizard->init(_wizardTexture, pos, _wizardRadius, randomFrame);
     _wizards.push_back(newWizard);
     if (newWizard->getNode()) {
         _node->addChild(newWizard->getNode());

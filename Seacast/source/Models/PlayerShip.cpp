@@ -11,8 +11,17 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     _hitCooldown = 0;
     _wasHit = false;
     _texture = texture;
-    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    
+    //Change whenever sprite changes!
+    _numFrames = 1;
+    _numAngles = 5;
+    
+    _node = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _animationSpeed = 0.1f;
+    _currFrame = 0;
+    _node->setFrame(_currFrame);
+    _prevWest = true;
     
     // Define a simple rectangle for the ship for now
     float w = 4;
@@ -20,7 +29,7 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     Rect r = Rect(-w/2,-h/2,w,h);
     // TODO: make the ship into a "shadow" instead
 
-    float scale = w * PHYSICS_SCALE / texture->getWidth();
+    float scale = w * PHYSICS_SCALE / texture->getWidth()/_numFrames;
     _node->setScale(scale);
 
 
@@ -124,9 +133,69 @@ bool PlayerShip::hit() {
 }
 
 void PlayerShip::updateNodeAndLogic(float dt) {
+    
     if (_body != nullptr && _node != nullptr) {
+        
+        //Show hit
+        if (onHitCooldown()){
+            _node->setColor(Color4::RED);
+        }else{
+            _node->setColor(Color4::WHITE);
+        }
+        
+        
+        //Pick angle
+        float range = 2*M_PI/8;
+        float a = getAngle();
+        if (a < 0){
+            a += 2*M_PI;
+        }
+        float prevDirection = _currDirection;
+        bool west = _prevWest;
+
+        if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
+            _currDirection = 0;
+            west = false;
+        }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
+            _currDirection = 1;
+            west = false;
+        }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north
+            _currDirection = 2;
+        }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 1){ // north west
+            _currDirection = 1;
+            west = true;
+        }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 0){ // west
+            _currDirection = 0;
+            west = true;
+        }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 3){ // south west
+            _currDirection = 3;
+            west = true;
+        }else if (a >= range/2 + 5*range && a < range/2 + 6*range && _currDirection != 4){ // south
+            _currDirection = 4;
+        }else if (a >= range/2 + 6*range && a < range/2 + 7*range && _currDirection != 3){ // south east
+            _currDirection = 3;
+            west = false;
+        }
+        
+        if (_prevWest != west){
+            _node->setScale(-_node->getScaleX(), _node->getScaleY());
+        }
+        
+        _prevWest = west;
+        
+        _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
+        _currFrame += _animationSpeed;
+        if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
+            _currFrame = _currDirection;
+        }
+        
+        //CULog("frame: %f angle: %f", _currFrame, a);
+        
+        _node->setFrame(_currFrame);
+        
         _node->setPosition(getPosition() * PHYSICS_SCALE);
-        _node->setAngle(getAngle());
+//        _node->setAngle(getAngle());
+        
         _node->setPriority(_node->getPositionY());
 
         // TODO: update the node to match the ship's velocity

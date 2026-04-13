@@ -12,29 +12,38 @@
         "joystick_outside": {
             "file": "textures/Joystick_outside.png"
         },
-        "ocean background": {
-            "file": "textures/ocean.png"
+        "horizon": {
+            "file": "textures/horizon.png"
         },
         "ocean card": {
             "file": "textures/ocean_card.png"
         },
         "deck wizard": {
-            "file": "textures/deckWizard.png"
+            "file": "textures/deck_wizard.png"
         },
         "ship": {
             "file": "textures/ship.png"
         },
+        "player ship": {
+            "file": "textures/player_ship.png"
+        },
+        "enemy ship": {
+            "file": "textures/enemy_ship.png"
+        },
         "deck": {
-            "file": "textures/deck.png"
+            "file": "textures/deck_background.png"
+        },
+        "deck top": {
+            "file": "textures/deck_stars.png"
         },
         "wind field temp": {
-            "file": "textures/wind.png"
+            "file": "textures/force.png"
         },
         "ice field temp": {
             "file": "textures/iceberg.png"
         },
         "cannonball temp": {
-            "file": "textures/cannonball_temp.png"
+            "file": "textures/cannonball.png"
         },
         "projectile": {
             "file": "textures/cannonball_temp.png"

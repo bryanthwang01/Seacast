@@ -34,13 +34,16 @@ GameplayController::GameplayController() {}
 
 void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &assets)
 {
-    _oceanTexture = assets->get<cugl::graphics::Texture>("ocean background");
+    _oceanTexture = assets->get<cugl::graphics::Texture>("horizon");
     _oceanCardTexture = assets->get<cugl::graphics::Texture>("ocean card");
     _shipTexture = assets->get<cugl::graphics::Texture>("ship");
+    _playerShipTexture = assets->get<cugl::graphics::Texture>("player ship");
+    _basicEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
     _windFieldTexture = assets->get<cugl::graphics::Texture>("wind field temp");
     _iceFieldTexture = assets->get<cugl::graphics::Texture>("ice field temp");
     _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
     _deckTexture = assets->get<cugl::graphics::Texture>("deck");
+    _deckTopTexture = assets->get<cugl::graphics::Texture>("deck top");
     _obstacleTexture = assets->get<cugl::graphics::Texture>("obstacle");
     _projectileTexture = assets->get<cugl::graphics::Texture>("projectile");
 
@@ -193,7 +196,7 @@ void GameplayController::reset()
     //_deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
 
     _deckController = std::make_shared<DeckController>();
-    _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture);
+    _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture, _deckTopTexture);
     _deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
     _hud->addChild(_deckController->getNode());
 
@@ -275,7 +278,7 @@ void GameplayController::startGameplay()
     cugl::Rect bounds = _physicsController->getWorldSize();
 
     _playerShip = std::make_shared<PlayerShip>();
-    _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
+    _playerShip->init(_screenSize, PHYSICS_SCALE, _playerShipTexture);
 
     _physicsController->addObstacle(_playerShip);
     _playerShip->spawn(_playerSpawnPosition, Vec2::ZERO);
@@ -312,7 +315,7 @@ void GameplayController::startGameplay()
     for (int i = 0; i < _enemySpawnPositions.size(); i++)
     {
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
-        enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
+        enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _basicEnemyTexture);
         enemy->spawn(_enemySpawnPositions[i], Vec2::ZERO);
         enemy->setMoveSpeed(1.0f);
         enemy->setShootCooldown(5.0f);
@@ -1016,7 +1019,7 @@ void GameplayController::spawnWave(int wave)
             type = Enemy::EAGLE;
         else
             throw runtime_error("No corrisponding type");
-        enemy->init(type, _screenSize, PHYSICS_SCALE, _shipTexture);
+        enemy->init(type, _screenSize, PHYSICS_SCALE, _basicEnemyTexture);
         Vec2 at = clampSpawnToWorld(Vec2(spawn.posx, spawn.posy), _worldSize, 2.5f);
         enemy->spawn(at, Vec2::ZERO);
         enemy->setMoveSpeed(1.0f); // TODO: change the hard code

@@ -9,9 +9,19 @@ using namespace cugl;
 class PlayerShip : public physics2::PolygonObstacle {
 private:
     float PHYSICS_SCALE;
+    
     std::shared_ptr<scene2::SpriteNode> _node;
     //std::shared_ptr<physics2::PolygonObstacle> _body;
     std::shared_ptr<graphics::Texture> _texture;
+    float _animationSpeed;
+    float _currFrame;
+    // The number of frames of one angle (columns)
+    float _numFrames;
+    // The number of angles (rows)
+    float _numAngles;
+    int _currDirection;
+    //True if the previous direction was westish
+    bool _prevWest;
 
     // True if the ship was damaged on this frame
     bool _wasHit;
