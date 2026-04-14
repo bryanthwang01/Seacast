@@ -59,6 +59,7 @@ _rightStickFinger(-1)
 bool InputController::init(Size screenSize, float joystickRadius) {
     _screenSize = screenSize;
     _joystickRadius = joystickRadius;
+    _lastTap = std::make_tuple(Vec2(), Timestamp());
     
 #ifdef CU_TOUCH_SCREEN
     Touchscreen* touch = Input::get<Touchscreen>();
@@ -130,6 +131,7 @@ void InputController::dispose() {
  */
 void InputController::update() {
     _prevDown = _currDown;
+    
 #ifdef CU_TOUCH_SCREEN
     _currDown = _touchDown1;
     _prevPos = _currPos;
@@ -168,6 +170,7 @@ void InputController::update() {
 //#endif
 
     // Reset gesture flags each frame
+    _doubleTap = false;
     _tapThisFrame = false;
     _swipeThisFrame = false;
     _swipeDelta = Vec2::ZERO;
@@ -183,12 +186,26 @@ void InputController::update() {
         Vec2 diff = _currPos - _tapPos;
         const float SWIPE_THRESHOLD = 10.0f;
         if (diff.length() < SWIPE_THRESHOLD) {
-            _tapThisFrame = true;
+            //Check for double tap
+            Vec2 lastPos = get<0>(_lastTap);
+            Timestamp lastTime = get<1>(_lastTap);
+            _doubleTap = (abs(lastPos.x - _tapPos.x) <= DOUBLETAPDIST) && (Timestamp::ellapsedMillis(lastTime, _currTime) <= DOUBLETAPTIME);
+            _tapThisFrame = !_doubleTap; //_tapThisFrame is only for single taps
+            
+            if(_doubleTap){
+                _doubleTapPos = (lastPos + _tapPos)/2;
+                //Clear last tap to avoid double counting double taps
+                _lastTap = std::make_tuple(Vec2(-1000,-1000), Timestamp());
+            }else{
+                _lastTap = std::make_tuple(_tapPos, _currTime);
+            }
         } else {
             _swipeThisFrame = true;
             _swipeDelta = diff;
         }
     }
+    
+    
         
     // Basic joystick vectors derived from drag direction
     _leftStick = Vec2::ZERO;
@@ -222,6 +239,14 @@ void InputController::update() {
 //                _rightStick = dir;
 //            }
         }
+    }
+    
+    // Double tap debug logging to verify input behavior
+    if (didTap()) {
+        CULog("InputController: Tap at (%f, %f)", _tapPos.x, _tapPos.y);
+    }
+    if (didDoubleTap()) {
+        CULog("InputController: Double Tap at (%f, %f)", _doubleTapPos.x, _doubleTapPos.y);
     }
 }
 
@@ -257,6 +282,7 @@ void InputController::buttonUpCB(const cugl::MouseEvent& event, Uint8 clicks, bo
     // Only recognize the left mouse button
     if (_mouseDown && event.buttons.hasLeft()) {
         _mouseDown = false;
+        _currTime = event.timestamp;
     }
 }
 
@@ -300,6 +326,7 @@ void InputController::touchUpCB(const TouchEvent& event, bool focus) {
         _touchID2 = -1;
         _touchDown2 = false;
     }
+    _currTime = event.timestamp;
 }
 void InputController::touchMotionCB(const TouchEvent& event, const Vec2 previous, bool focus) {
     if (_touchDown1 && event.touch == _touchID1) {

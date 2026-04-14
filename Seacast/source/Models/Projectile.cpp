@@ -4,27 +4,75 @@ using namespace cugl;
 
 Projectile::Projectile() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::CANNONBALL), _isDestroyed(false), _lifetime(0) {}
 
-bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
+bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow) {
     PHYSICS_SCALE = physics_scale;
     _type = type;
-    _texture = texture;
-    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
-    _node->setAnchor(Vec2::ANCHOR_CENTER);
-
+    
+    float w = 0;
+    float h = 0;
+    switch (_type) {
+        case CANNONBALL:
+            w = 1.0f;
+            h = w/2.0f;
+            _numFrames = 1;
+            _numAngles = 1;
+            break;
+        case SWIMMING_WIZARD:
+            w = 1.5f;
+            h = w/2.0f;
+            _numFrames = 1;
+            _numAngles = 1;
+            break;
+            
+        default:
+            break;
+    }
+    
+    // Define a simple circle for the ship shadow
     PolyFactory factory;
-    float rad = (type == SWIMMING_WIZARD) ? 0.35f : 0.5f;
-    Poly2 circlePoly = factory.makeCircle(0, 0, rad);
+    Poly2 shadowPoly = factory.makeEllipse(0,0,w,h);
+    
+    _shadowNode = scene2::SpriteNode::allocWithSheet(shadow, 1, 1);
+    _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
+    _shadowNode->setScale(w*PHYSICS_SCALE/shadow->getWidth(), h*PHYSICS_SCALE/shadow->getHeight());
+    
+    _projectileNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
+    _projectileNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
+    _animationSpeed = 0.1f;
+    _currFrame = 0;
+    
+    float scale = (w+0.5) * PHYSICS_SCALE / (texture->getWidth()/_numFrames);
+    _projectileNode->setScale(scale);
+    
+    _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, 2*(h*PHYSICS_SCALE+_projectileNode->getHeight()/_numAngles));
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _node->addChild(_shadowNode);
+    _node->addChild(_projectileNode);
+    _shadowNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+    
+    switch (_type) {
+        case CANNONBALL:
+            _projectileNode->setPosition(_node->getWidth()/2, 3*_node->getHeight()/5);
+            break;
+        case SWIMMING_WIZARD:
+            _projectileNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+            _shadowNode->setAngle(0);
+            //_projectileNode->setAngle(M_PI_2);
+            _currDirection = 0;
+            break;
+            
+        default:
+            break;
+    }
+    
 
-    float rad_pix = rad * PHYSICS_SCALE;
-    float scale = rad_pix / texture->getSize().width * 2;
-    _node->setScale(scale);
-
-    if (physics2::PolygonObstacle::init(circlePoly)) {
+    if (physics2::PolygonObstacle::init(shadowPoly)) {
         setBodyType(b2_dynamicBody);
         if (type == SWIMMING_WIZARD) {
             setDensity(0.35f);
             setLinearDamping(2.5f);
             setAngularDamping(4.0f);
+            setFixedRotation(true);
         } else {
             setDensity(1.0f);
             setLinearDamping(0.0f);
@@ -43,7 +91,7 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
     return _node != nullptr;
 }
 
-std::shared_ptr<scene2::SpriteNode> Projectile::getNode() const {
+std::shared_ptr<scene2::SceneNode> Projectile::getNode() const {
     return _node;
 }
 
@@ -68,8 +116,59 @@ void Projectile::applyForce(Vec2 direction, float amplitude) {
 
 void Projectile::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
+        //Pick angle
+        float range = 2*M_PI/_numAngles;
+        float a = getAngle();
+        while (a < 0) a += 2.0f * M_PI;
+        while (a > 2*M_PI) a -= 2.0f * M_PI;
+        float prevDirection = _currDirection;
+        
+        if (_type == CANNONBALL){
+            if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
+                _currDirection = 0;
+                _shadowNode->setAngle(0);
+            }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
+                _currDirection = 1;
+                _shadowNode->setAngle(M_PI/6);
+            }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north
+                _currDirection = 2;
+                _shadowNode->setAngle(M_PI_2);
+            }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 3){ // north west
+                _currDirection = 3;
+                _shadowNode->setAngle(5*M_PI/6);
+            }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 4){ // west
+                _currDirection = 4;
+                _shadowNode->setAngle(0);
+            }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south west
+                _currDirection = 5;
+                _shadowNode->setAngle(7*M_PI/6);
+            }else if (a >= range/2 + 5*range && a < range/2 + 6*range && _currDirection != 6){ // south
+                _currDirection = 6;
+                _shadowNode->setAngle(3*M_PI_2);
+            }else if (a >= range/2 + 6*range && a < range/2 + 7*range && _currDirection != 7){ // south east
+                _currDirection = 7;
+                _shadowNode->setAngle(11*M_PI/6);
+            }
+        } else if(_type == SWIMMING_WIZARD){
+            //Nothing to do for now
+        }
+        
+        _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
+        _currFrame += _animationSpeed;
+        if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
+            _currFrame = _currDirection;
+           
+        }
+        
+        _currFrame = 0; //TEMPORARY
+        _projectileNode->setFrame(_currFrame);
+        
         _node->setPosition(getPosition() * PHYSICS_SCALE);
-        _node->setAngle(getAngle());
+        
+        _node->setPriority(_node->getPositionY());
+        _shadowNode->setPriority(_node->getPositionY());
+        _projectileNode->setPriority(_node->getPositionY());
+        
     }
     if (_lifetime > 0) _lifetime--;
     if (_lifetime == 0) _isDestroyed = true;

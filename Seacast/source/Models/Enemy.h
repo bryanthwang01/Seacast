@@ -3,6 +3,8 @@
 
 #include <cugl/cugl.h>
 
+using namespace cugl;
+
 class Enemy : public cugl::physics2::PolygonObstacle {
 public:
     enum Type {
@@ -16,11 +18,23 @@ private:
     // Physics scale
     float PHYSICS_SCALE;
 
-    /** Visual node */
-    std::shared_ptr<cugl::scene2::SceneNode> _node;
+    /** Visual node s*/
+    std::shared_ptr<scene2::SceneNode> _node;
+    std::shared_ptr<scene2::SpriteNode> _shadowNode;
+    std::shared_ptr<scene2::SpriteNode> _enemyNode;
+    
 
     /** Texture used to draw the enemy */
     std::shared_ptr<cugl::graphics::Texture> _texture;
+    float _animationSpeed;
+    float _currFrame;
+    // The number of frames of one angle (columns)
+    float _numFrames;
+    // The number of angles (rows)
+    float _numAngles;
+    int _currDirection;
+    //True if the previous direction was westish
+    bool _prevWest;
 
     /** Default movement speed */
     float _moveSpeed;
@@ -47,7 +61,7 @@ public:
     /**
     * Initialize the enemy
     */
-    bool init(Type type, cugl::Size screenSize, float physics_scale, std::shared_ptr<cugl::graphics::Texture> texture);
+    bool init(Type type, cugl::Size screenSize, float physics_scale, std::shared_ptr<cugl::graphics::Texture> texture, std::shared_ptr<graphics::Texture> shaadow);
 
     /**
      * Returns the visual node.

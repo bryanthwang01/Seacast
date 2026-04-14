@@ -86,10 +86,28 @@ protected:
     bool _tapThisFrame;
     /** Position of the tap detected this frame */
     cugl::Vec2 _tapPos;
+    
+    //Double tap logic
+    /** The largest distance between taps accepted for a double tap in pixels*/
+    static constexpr float DOUBLETAPDIST = 30;
+    /** The longest time between taps accepted for a double tap in milliseconds*/
+    static constexpr float DOUBLETAPTIME = 500;
+    /** True if a double tap was detected this frame */
+    bool _doubleTap;
+    /** Position of the double tap detected this frame */
+    cugl::Vec2 _doubleTapPos;
+    /** The timestamp of the most recent tap*/
+    Timestamp _currTime;
+    /** The position of the last tap and it's timestamp */
+    std::tuple<Vec2, Timestamp> _lastTap;
+    
+    //Swipe logic
     /** True if a swipe was detected this frame */
     bool _swipeThisFrame;
     /** Delta of the swipe detected this frame */
     cugl::Vec2 _swipeDelta;
+    
+    
     
 #pragma mark Input Control
 public:
@@ -227,6 +245,11 @@ public:
     
     /** Returns the tap position for this frame (if any) */
     cugl::Vec2 getTapPos() const { return _tapPos; }
+    /** Returns true if a tap started and ended this frame */
+    bool didDoubleTap() const { return _doubleTap; }
+    
+    /** Returns the tap position for this frame (if any) */
+    cugl::Vec2 getDoubleTapPos() const { return _doubleTapPos; }
     
     /** Returns true if a swipe was completed this frame */
     bool didSwipe() const { return _swipeThisFrame; }
