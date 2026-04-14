@@ -2,36 +2,51 @@
 
 using namespace cugl;
 
-Obstacle::Obstacle() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::ROCK), _isDestroyed(false), _lifetime(0) {}
+Obstacle::Obstacle() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::ROCK), _isDestroyed(false), _lifetime(0), _alpha(1.0f) {}
 
-bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
+bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow) {
     PHYSICS_SCALE = physics_scale;
     _type = type;
-    _texture = texture;
-    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
-    _node->setAnchor(Vec2::ANCHOR_CENTER);
-
-    //float w = 2;
-    //float h = 2;
-    //Rect r = Rect(-w/2, -h/2, w, h);
-
-    //// Scale node to match physics units
-    //float scale = w *  PHYSICS_SCALE / texture->getWidth();
-    //_node->setScale(scale);
-
-    // Define a simple circle for now
+    
+    float w = 0.0f;
+    switch (_type) {
+        case ROCK:
+            w = 4.0f;
+            break;
+        case ICEBERG:
+            w = 3.0f;
+            break;
+            
+        default:
+            break;
+    }
+    float h = 2.0f*w/3.0f;
+    
+    // Define a simple circle for the ship shadow
     PolyFactory factory;
-    float rad = 1; // 2 meter diameter rock
-    Poly2 circlePoly = factory.makeCircle(0, 0, rad);
+    Poly2 shadowPoly = factory.makeEllipse(0,0,w,h);
+    
+    _shadowNode = scene2::SpriteNode::allocWithSheet(shadow, 1, 1);
+    _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
+    _shadowNode->setScale(w*PHYSICS_SCALE/shadow->getWidth(), h*PHYSICS_SCALE/shadow->getHeight());
+    
+    _obstacleNode = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    _obstacleNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
+    
+    float scale = w * PHYSICS_SCALE / texture->getWidth();
+    _obstacleNode->setScale(scale);
+    
+    _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, h*PHYSICS_SCALE+_obstacleNode->getHeight());
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _node->addChild(_shadowNode);
+    _node->addChild(_obstacleNode);
+    _shadowNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+    _obstacleNode->setPosition(_node->getWidth()/2, 2*_node->getHeight()/5);
 
-    // Scale node to match physics units
-    float rad_pix = rad * PHYSICS_SCALE;
-    float scale = rad_pix / texture->getSize().width * 2;
-    _node->setScale(scale);
 
-    bool ok = physics2::PolygonObstacle::init(circlePoly);
+    bool ok = physics2::PolygonObstacle::init(shadowPoly);
     if (!ok) {
-        //CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
+        CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
         return false;
     }
 
@@ -83,6 +98,7 @@ void Obstacle::spawn(const Vec2& pos, int lifetime, float angle) {
     setPosition(pos);
     setLinearVelocity(Vec2::ZERO);
     setAngle(angle);
+    _maxLifetime = lifetime;
     _lifetime = lifetime;
     _isDestroyed = false;
 }
@@ -100,9 +116,18 @@ void Obstacle::applyForce(Vec2 direction, float amplitude) {
 void Obstacle::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
         _node->setPosition(getPosition() * PHYSICS_SCALE);
-        _node->setAngle(getAngle());
         _node->setPriority(_node->getPositionY());
+        _shadowNode->setPriority(_node->getPositionY());
+        _obstacleNode->setPriority(_node->getPositionY());
     }
     if (_lifetime > 0) _lifetime--;
+    if (_type == ICEBERG && _lifetime < _maxLifetime/2){
+        _alpha -= dt;
+        if (_alpha < 0.1){
+            _alpha = 0.1;
+        }
+        _shadowNode->setColor(Color4f(1, 1, 1, _alpha));
+        _obstacleNode->setColor(Color4f(1, 1, 1, _alpha));
+    }
     if (_lifetime == 0) _isDestroyed = true;
 }

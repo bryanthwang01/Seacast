@@ -17,45 +17,74 @@ Enemy::Enemy()
     _chargeDirection(Vec2::ZERO) {
 }
 
-bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
+bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow) {
     PHYSICS_SCALE = physics_scale;
     _type = type;
     _texture = texture;
 
 
     // BASIC keeps original size, ROWBOAT is smaller
-    float w = 4.0f;
-    if (_type == ROWBOAT) {
-        w = 2.5f;
-        //Change whenever sprite changes!
-        _numFrames = 1;
-        _numAngles = 1;
-    }else{
-        //Change whenever sprite changes!
-        _numFrames = 1;
-        _numAngles = 6;
+    float w = 0;
+    
+    switch (_type) {
+        case BASIC:
+            w = 5.0f;
+            _numFrames = 1;
+            _numAngles = 6;
+            break;
+        case ROWBOAT:
+            w = 2.5f;
+            _numFrames = 1;
+            _numAngles = 6;
+            break;
+        case SHARK:
+//           w = 5.0f;
+//          _numFrames = 1;
+//          _numAngles = 6;
+            break;
+        case EAGLE:
+//          w = 5.0f;
+//          _numFrames = 1;
+//          _numAngles = 6;
+            break;
+            
+        default:
+            break;
     }
     
-
-    float h = w / 2.0f;
-    cugl::Rect r = cugl::Rect(-w/2, -h/2, w, h);
     
+    float h = w / 3.0f;
     
+    // Define a simple circle for the ship shadow
+    PolyFactory factory;
+    Poly2 shadowPoly = factory.makeEllipse(0,0,2*w/3,h);
     
-    _node = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
-    _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _shadowNode = scene2::SpriteNode::allocWithSheet(shadow, 1, 1);
+    _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
+    _shadowNode->setScale(((3*w*PHYSICS_SCALE)/4)/shadow->getWidth(), (h*PHYSICS_SCALE/shadow->getHeight()));
+    
+    _enemyNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
+    _enemyNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
     _animationSpeed = 0.1f;
     _currDirection = 0; // TEMPORARY - how to initialize?
     _currFrame = 0;
-    _node->setFrame(_currFrame);
-    _prevWest = true;
-
-    // Scale node to match physics units
+    _enemyNode->setFrame(_currFrame);
+    //TEMPORARY
+    if (_type == ROWBOAT){
+        _enemyNode->setColor(Color4::YELLOW);
+    }
+    
     float scale = w * PHYSICS_SCALE / texture->getWidth()/_numFrames;
-    _node->setScale(scale);
+    _enemyNode->setScale(scale);
+    
+    _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, h*PHYSICS_SCALE+_enemyNode->getHeight()/_numAngles);
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _node->addChild(_shadowNode);
+    _node->addChild(_enemyNode);
+    _shadowNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
 
     // Initialize physics parameters
-    if (physics2::PolygonObstacle::init(r)) {
+    if (physics2::PolygonObstacle::init(shadowPoly)) {
         setBodyType(b2_dynamicBody);
         setDensity(1.0f);
         setLinearDamping(0.0f);
@@ -193,34 +222,70 @@ void Enemy::updateNodeAndLogic(float dt) {
     }
 
     if (_body != nullptr && _node != nullptr) {
-        _node->setPosition(getPosition() * PHYSICS_SCALE);
 //        _node->setAngle(getAngle());
-        _node->setPriority(_node->getPositionY());
+        //_node->setPriority(_node->getPositionY());
         
         
         //Pick angle
         float range = 2*M_PI/_numAngles;
         float a = getAngle();
-        if (a < 0){
-            a += 2*M_PI;
-        }
+        while (a < 0) a += 2.0f * M_PI;
+        while (a > 2*M_PI) a -= 2.0f * M_PI;
         float prevDirection = _currDirection;
         //bool west = _prevWest;
         
-        
+        //TODO: Adjust offsets
         if (_type == BASIC){
             if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
                 _currDirection = 0;
+                _shadowNode->setAngle(0);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
             }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
                 _currDirection = 1;
+                _shadowNode->setAngle(M_PI/6);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
             }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north west
                 _currDirection = 2;
+                _shadowNode->setAngle(5*M_PI/6);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
             }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 3){ // west
                 _currDirection = 3;
+                _shadowNode->setAngle(0);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
             }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 4){ // south west
                 _currDirection = 4;
+                _shadowNode->setAngle(7*M_PI/6);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
             }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south east
                 _currDirection = 5;
+                _shadowNode->setAngle(11*M_PI/6);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+            }
+        } else if(_type == ROWBOAT){
+            if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
+                _currDirection = 0;
+                _shadowNode->setAngle(0);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+            }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
+                _currDirection = 1;
+                _shadowNode->setAngle(M_PI/6);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+            }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north west
+                _currDirection = 2;
+                _shadowNode->setAngle(5*M_PI/6);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+            }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 3){ // west
+                _currDirection = 3;
+                _shadowNode->setAngle(0);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+            }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 4){ // south west
+                _currDirection = 4;
+                _shadowNode->setAngle(7*M_PI/6);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+            }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south east
+                _currDirection = 5;
+                _shadowNode->setAngle(11*M_PI/6);
+                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
             }
         }
         
@@ -238,6 +303,12 @@ void Enemy::updateNodeAndLogic(float dt) {
         
         //CULog("frame: %f angle: %f", _currFrame, a);
         
-        _node->setFrame(_currFrame);
+        _enemyNode->setFrame(_currFrame);
+        
+        _node->setPosition(getPosition() * PHYSICS_SCALE);
+        
+        _node->setPriority(_node->getPositionY());
+        _shadowNode->setPriority(_node->getPositionY());
+        _enemyNode->setPriority(_node->getPositionY());
     }
 }

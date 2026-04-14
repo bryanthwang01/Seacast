@@ -42,7 +42,7 @@
         "deck top": {
             "file": "textures/deck_stars.png"
         },
-        "wind field temp": {
+        "force field": {
             "file": "textures/force.png"
         },
         "ice field temp": {
