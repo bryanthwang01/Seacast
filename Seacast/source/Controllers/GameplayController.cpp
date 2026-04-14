@@ -34,13 +34,18 @@ GameplayController::GameplayController() {}
 
 void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &assets)
 {
-    _oceanTexture = assets->get<cugl::graphics::Texture>("ocean background");
+    _oceanTexture = assets->get<cugl::graphics::Texture>("horizon");
     _oceanCardTexture = assets->get<cugl::graphics::Texture>("ocean card");
+    _shadowTexture = assets->get<cugl::graphics::Texture>("shadow");
     _shipTexture = assets->get<cugl::graphics::Texture>("ship");
+    _playerShipTexture = assets->get<cugl::graphics::Texture>("player ship");
+    _basicEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
     _windFieldTexture = assets->get<cugl::graphics::Texture>("wind field temp");
     _iceFieldTexture = assets->get<cugl::graphics::Texture>("ice field temp");
     _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
     _deckTexture = assets->get<cugl::graphics::Texture>("deck");
+    _deckTopTexture = assets->get<cugl::graphics::Texture>("deck top");
+    _swimmingWizardTexture = assets->get<cugl::graphics::Texture>("swimming wizard");
     _obstacleTexture = assets->get<cugl::graphics::Texture>("obstacle");
     _projectileTexture = assets->get<cugl::graphics::Texture>("projectile");
 
@@ -152,7 +157,7 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
 
 void GameplayController::reset()
 {
-    //_deckIsOpen = false;
+    _deckIsOpen = false;
     transitionState = 0;
     transitionRate = 1;
     _canspawn = true;
@@ -198,7 +203,7 @@ void GameplayController::reset()
     //_deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
 
     _deckController = std::make_shared<DeckController>();
-    _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture);
+    _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture, _deckTopTexture);
     _deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
     _hud->addChild(_deckController->getNode());
 
@@ -239,11 +244,11 @@ void GameplayController::initializeOceanCards() {
     float currHeight = -(_oceanCardTexture->getHeight() * scale / 2); // Start half a card below bottom of screen
     // This represents the furthest right point of the row curently un-represented by an ocean card
     float currWidth = 0;
-
     while (currHeight < targetHeight) {
         // Each row should now be offset by a random value
         //float currWidth = rand() % (int)(_oceanCardTexture->getWidth() * scale) - _oceanCardTexture->getWidth() * scale;
         currWidth = 0;
+        
         while (currWidth < targetWidth) {
 
             // Initialize and add this tile
@@ -280,7 +285,7 @@ void GameplayController::startGameplay()
     cugl::Rect bounds = _physicsController->getWorldSize();
 
     _playerShip = std::make_shared<PlayerShip>();
-    _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
+    _playerShip->init(_screenSize, PHYSICS_SCALE, _playerShipTexture, _shadowTexture);
 
     _physicsController->addObstacle(_playerShip);
     _playerShip->spawn(_playerSpawnPosition, Vec2::ZERO);
@@ -317,7 +322,7 @@ void GameplayController::startGameplay()
     for (int i = 0; i < _enemySpawnPositions.size(); i++)
     {
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
-        enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
+        enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _basicEnemyTexture);
         enemy->spawn(_enemySpawnPositions[i], Vec2::ZERO);
         enemy->setMoveSpeed(1.0f);
         enemy->setShootCooldown(5.0f);
@@ -353,7 +358,6 @@ void GameplayController::update(float dt)
 {
     // Don't just return if player has no wizards - this needs to initiate game over!
     if (_inputController == nullptr || _deckController == nullptr || _physicsController == nullptr || _aiController == nullptr) return;
-
     // Get player spell info
     std::vector<int> spells = _deckController->getSpellNums();
     float num = static_cast<float>(spells[0]) * 12.0f;
@@ -575,7 +579,7 @@ void GameplayController::update(float dt)
 
     // Manage deck visibility
     if (_deckController->getNode()) {
-        _deckController->getNode()->setVisible(transitionState > 0.0f);
+        _deckController->getNode()->setVisible(transitionState > 0.0f && _deckIsOpen);
         // Fade in the deck as we zoom
         _deckController->getNode()->setColor(Color4(255, 255, 255, (Uint8)(255 * transitionState)));
     }
@@ -840,11 +844,11 @@ cugl::Vec2 GameplayController::getPlayerPos()
 
 void GameplayController::spawnSwimmingWizard(const Vec2 &worldPos, const Vec2 &velWorld)
 {
-    if (_physicsController == nullptr || _deckWizardTexture == nullptr) {
+    if (_physicsController == nullptr || _swimmingWizardTexture == nullptr) {
         return;
     }
     auto wiz = std::make_shared<Projectile>();
-    if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _deckWizardTexture)) {
+    if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _swimmingWizardTexture)) {
         return;
     }
     float ang = M_PI_2;
@@ -853,7 +857,8 @@ void GameplayController::spawnSwimmingWizard(const Vec2 &worldPos, const Vec2 &v
     }
     // Must match _worldSize used in PhysicsController::init (not only getWorldSize()).
     Vec2 pos = clampSpawnToWorld(worldPos, _worldSize, 0.6f);
-    wiz->spawn(pos, velWorld, -1, ang);
+    //wiz->spawn(pos, velWorld, -1, ang);
+    wiz->spawn(pos, velWorld, -1, M_PI_2);
     _physicsController->addObstacle(wiz);
     _projectiles.push_back(wiz);
     if (_aboveWaterLayer && wiz->getNode()) {
@@ -993,7 +998,7 @@ void GameplayController::spawnWave(int wave)
             type = Enemy::EAGLE;
         else
             throw runtime_error("No corrisponding type");
-        enemy->init(type, _screenSize, PHYSICS_SCALE, _shipTexture);
+        enemy->init(type, _screenSize, PHYSICS_SCALE, _basicEnemyTexture);
         Vec2 at = clampSpawnToWorld(Vec2(spawn.posx, spawn.posy), _worldSize, 2.5f);
         enemy->spawn(at, Vec2::ZERO);
         enemy->setMoveSpeed(1.0f); // TODO: change the hard code

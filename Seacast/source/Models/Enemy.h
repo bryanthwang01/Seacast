@@ -17,10 +17,20 @@ private:
     float PHYSICS_SCALE;
 
     /** Visual node */
-    std::shared_ptr<cugl::scene2::SceneNode> _node;
+    std::shared_ptr<cugl::scene2::SpriteNode> _node;
+    
 
     /** Texture used to draw the enemy */
     std::shared_ptr<cugl::graphics::Texture> _texture;
+    float _animationSpeed;
+    float _currFrame;
+    // The number of frames of one angle (columns)
+    float _numFrames;
+    // The number of angles (rows)
+    float _numAngles;
+    int _currDirection;
+    //True if the previous direction was westish
+    bool _prevWest;
 
     /** Default movement speed */
     float _moveSpeed;

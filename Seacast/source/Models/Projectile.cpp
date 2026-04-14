@@ -25,6 +25,7 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
             setDensity(0.35f);
             setLinearDamping(2.5f);
             setAngularDamping(4.0f);
+            setFixedRotation(true);
         } else {
             setDensity(1.0f);
             setLinearDamping(0.0f);

@@ -29,6 +29,7 @@ public:
 private:
 
     const float PHYSICS_SCALE;
+    const Vec2 HIT_VELOCITY = Vec2(1,1);
 
     shared_ptr<physics2::ObstacleWorld> _world;
     vector<shared_ptr<physics2::BoxObstacle>> walls;

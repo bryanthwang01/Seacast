@@ -10,18 +10,21 @@ using namespace std;
 class Wizard {
 private:
     
-    std::shared_ptr<scene2::SpriteNode> _node;
+    
     Poly2 _body;
     Vec2 _pos;
     float _radius;
-    std::shared_ptr<cugl::graphics::Texture> _texture;
+    std::shared_ptr<scene2::SpriteNode> _node;
+    float _animationSpeed;
+    float _currFrame;
+    float _numFrames;
 
 
 public:
 
     Wizard() {};
 
-    bool init(std::shared_ptr<cugl::graphics::Texture> texture, Vec2 pos, float radius);
+    bool init(std::shared_ptr<cugl::graphics::Texture> texture, Vec2 pos, float radius, float currFrame);
     
     void update(float dt);
     

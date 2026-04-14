@@ -167,13 +167,18 @@ private:
     std::shared_ptr<DeckController> _deckController;
 
     std::shared_ptr<cugl::graphics::Texture> _shipTexture;
+    std::shared_ptr<cugl::graphics::Texture> _playerShipTexture;
+    std::shared_ptr<cugl::graphics::Texture> _basicEnemyTexture;
     /** 2x2 sprite sheets for wind / ice fields (see assets.json "wind field temp", "ice field temp"). */
     std::shared_ptr<cugl::graphics::Texture> _windFieldTexture;
     std::shared_ptr<cugl::graphics::Texture> _iceFieldTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanCardTexture;
+    std::shared_ptr<cugl::graphics::Texture> _shadowTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _deckTexture;
+    std::shared_ptr<cugl::graphics::Texture> _deckTopTexture;
+    std::shared_ptr<cugl::graphics::Texture> _swimmingWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _obstacleTexture;
     std::shared_ptr<cugl::graphics::Texture> _projectileTexture;
 

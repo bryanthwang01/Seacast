@@ -21,20 +21,36 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     PHYSICS_SCALE = physics_scale;
     _type = type;
     _texture = texture;
-    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
-    _node->setAnchor(Vec2::ANCHOR_CENTER);
+
 
     // BASIC keeps original size, ROWBOAT is smaller
     float w = 4.0f;
     if (_type == ROWBOAT) {
         w = 2.5f;
+        //Change whenever sprite changes!
+        _numFrames = 1;
+        _numAngles = 1;
+    }else{
+        //Change whenever sprite changes!
+        _numFrames = 1;
+        _numAngles = 6;
     }
+    
 
     float h = w / 2.0f;
     cugl::Rect r = cugl::Rect(-w/2, -h/2, w, h);
+    
+    
+    
+    _node = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _animationSpeed = 0.1f;
+    _currFrame = 0;
+    _node->setFrame(_currFrame);
+    _prevWest = true;
 
     // Scale node to match physics units
-    float scale = w * PHYSICS_SCALE / texture->getWidth();
+    float scale = w * PHYSICS_SCALE / texture->getWidth()/_numFrames;
     _node->setScale(scale);
 
     // Initialize physics parameters
@@ -177,7 +193,50 @@ void Enemy::updateNodeAndLogic(float dt) {
 
     if (_body != nullptr && _node != nullptr) {
         _node->setPosition(getPosition() * PHYSICS_SCALE);
-        _node->setAngle(getAngle());
+//        _node->setAngle(getAngle());
         _node->setPriority(_node->getPositionY());
+        
+        
+        //Pick angle
+        float range = 2*M_PI/_numAngles;
+        float a = getAngle();
+        if (a < 0){
+            a += 2*M_PI;
+        }
+        float prevDirection = _currDirection;
+        //bool west = _prevWest;
+        
+        
+        if (_type == BASIC){
+            if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
+                _currDirection = 0;
+            }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
+                _currDirection = 1;
+            }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north west
+                _currDirection = 2;
+            }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 3){ // west
+                _currDirection = 3;
+            }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 4){ // south west
+                _currDirection = 4;
+            }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south east
+                _currDirection = 5;
+            }
+        }
+        
+//        if (_prevWest != west){
+//            _node->setScale(-_node->getScaleX(), _node->getScaleY());
+//        }
+        
+//        _prevWest = west;
+        
+        _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
+        _currFrame += _animationSpeed;
+        if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
+            _currFrame = _currDirection;
+        }
+        
+        //CULog("frame: %f angle: %f", _currFrame, a);
+        
+        _node->setFrame(_currFrame);
     }
 }

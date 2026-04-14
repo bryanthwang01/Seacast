@@ -9,9 +9,22 @@ using namespace cugl;
 class PlayerShip : public physics2::PolygonObstacle {
 private:
     float PHYSICS_SCALE;
-    std::shared_ptr<scene2::SpriteNode> _node;
+    
+    std::shared_ptr<scene2::SceneNode> _node;
+    std::shared_ptr<scene2::SpriteNode> _shadowNode;
+    std::shared_ptr<scene2::SpriteNode> _shipNode;
+    
     //std::shared_ptr<physics2::PolygonObstacle> _body;
     std::shared_ptr<graphics::Texture> _texture;
+    float _animationSpeed;
+    float _currFrame;
+    // The number of frames of one angle (columns)
+    float _numFrames;
+    // The number of angles (rows)
+    float _numAngles;
+    int _currDirection;
+    //True if the previous direction was westish
+    bool _prevWest;
 
     // True if the ship was damaged on this frame
     bool _wasHit;
@@ -27,10 +40,10 @@ private:
 public:
     PlayerShip();
 
-    bool init(Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
+    bool init(Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<cugl::graphics::Texture> shadow);
 
     //std::shared_ptr<scene2::SceneNode> getNode() const;
-    std::shared_ptr<scene2::SpriteNode> getNode() const;
+    std::shared_ptr<scene2::SceneNode> getNode() const;
     //std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
 
     void spawn(const Vec2& pos, const Vec2& velocity, float angle = M_PI_2);

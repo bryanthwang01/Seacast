@@ -4,15 +4,18 @@
 using namespace cugl;
 using namespace std;
 
-bool Wizard::init(std::shared_ptr<cugl::graphics::Texture> texture, Vec2 pos, float radius) {
+bool Wizard::init(std::shared_ptr<cugl::graphics::Texture> texture, Vec2 pos, float radius, float currFrame) {
     
-    _texture = texture;
     _pos = pos;
-    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    _numFrames = 4;
+    _node = scene2::SpriteNode::allocWithSheet(texture, 2, 2);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _animationSpeed = 0.015f;
+    _currFrame = currFrame;
+    _node->setFrame(_currFrame);
     _node->setPosition(_pos);
     float radius_pix = radius;
-    float scale = radius_pix / texture->getSize().width * 2;
+    float scale = radius_pix / (texture->getSize().width/2) * 2;
     _node->setScale(scale);
 
     PolyFactory factory;
@@ -35,6 +38,11 @@ void Wizard::setPosition(const Vec2& position) {
 }
 
 void Wizard::update(float dt) {
+    _currFrame += _animationSpeed;
+    if (_currFrame > _numFrames - 1){
+        _currFrame = 0;
+    }
+    _node->setFrame(_currFrame);
 //    if (_node) {
 //        Vec2 newPos = _node->getPosition() + _velocity * dt;
 //        _node->setPosition(newPos);
