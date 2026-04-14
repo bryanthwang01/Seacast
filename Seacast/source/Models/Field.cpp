@@ -18,6 +18,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         CULog("Field::init failed: texture is null");
         return false;
     }
+    _within.clear();
 
     // Set up animation frames
     int rows = std::max(1, sheetRows);
@@ -45,14 +46,10 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     float h;
     switch (_type) {
         case Type::WIND: {
-            //w = screenSize.height * 0.1f / (2 * PHYSICS_SCALE);
-            //h = screenSize.width * 0.1f / (2 * PHYSICS_SCALE);
             w = h = 3;
             break;
         }
         case Type::WAVE: {
-            //w = screenSize.width * 0.05f / (2 * PHYSICS_SCALE);
-            //h = w;
             w = h = 2;
             break;
         }
@@ -84,6 +81,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     switch (_type) {
     case Type::WIND: {
         setBodyType(b2_kinematicBody);
+        setSensor(true);
         setDensity(1.0f);
         setLinearDamping(0.0f);
         setAngle(angle);
@@ -100,8 +98,8 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     }
 
     case Type::WAVE: {
-        // Iceberg: keep as FIELD category so PhysicsController casts to Field*
-        setBodyType(b2_staticBody);
+        setBodyType(b2_dynamicBody);
+        setSensor(true);
         setDensity(10.0f);
         setLinearDamping(0.0f);
         setFixedRotation(true);
@@ -130,6 +128,59 @@ Field::Type Field::getType() const {
     return _type;
 }
 
+cugl::Vec2 Field::getForce() const {
+    Vec2 vel = getLinearVelocity();
+    if (vel == Vec2::ZERO) return Vec2::ZERO;
+    Vec2 velDir = vel.normalize();
+    return Vec2(_magnitude * velDir.x, _magnitude * velDir.y);
+}
+
+void Field::exertForces() {
+    // Make sure that the within vector only involves non-destroyed entities
+    if (isDestroyed()) {
+        _within.clear();
+        return;
+    }
+
+    Vec2 force = getForce();
+
+    //for (auto it = _within.begin(); it != _within.end(); ) {
+    //    // .lock() creates a temporary shared_ptr if the object still exists
+    //    if (std::shared_ptr<cugl::physics2::Obstacle> obj = it->lock()) {
+    //        obj->getBody()->ApplyForceToCenter(b2Vec2(force.x, force.y), true);
+    //        ++it;
+    //    }
+    //    else {
+    //        // The object was destroyed externally. Erase the expired weak_ptr.
+    //        it = _within.erase(it);
+    //    }
+    //}
+
+    for (cugl::physics2::Obstacle* obs : _within) {
+        if (obs->getBody() != nullptr) {
+            obs->getBody()->ApplyForceToCenter(b2Vec2(force.x, force.y), true);
+        }
+    }
+}
+
+void Field::addToWithin(cugl::physics2::Obstacle* obs) {
+    // Prevent duplicates just in case Box2D fires multiple contacts for multi-fixture bodies
+    if (std::find(_within.begin(), _within.end(), obs) == _within.end()) {
+        _within.push_back(obs);
+    }
+}
+
+void Field::removeFromWithin(cugl::physics2::Obstacle* obs) {
+    //_within.erase(std::remove_if(_within.begin(), _within.end(),
+    //    [obs](const std::weak_ptr<cugl::physics2::Obstacle>& weakObj) {
+    //        if (auto shared = weakObj.lock()) {
+    //            return shared.get() == obs; // Delete this object if it matches
+    //        }
+    //        return true; // Also prune dead pointers while we're here
+    //    }), _within.end());
+    _within.erase(std::remove(_within.begin(), _within.end(), obs), _within.end());
+}
+
 void Field::spawn(const Vec2& pos, const Vec2& velocity, float magnitude, float lifetime, float angle) {
     setPosition(pos);
     setLinearVelocity(velocity);
@@ -147,7 +198,19 @@ void Field::updateNodeAndLogic(float dt) {
     if (_lifetime == 0 || max_lifetime == 0) _isDestroyed = true;
     else if (_lifetime > 0) {
         // This should only be the case if max_lifetime != 0
-        _lifetime--;
-        _magnitude -= max_magnitude / max_lifetime;
+        //_lifetime--;
+        //_magnitude -= max_magnitude / max_lifetime;
+
+        _lifetime = std::max(0.0f, _lifetime - dt); // Lifetime goes to 0 - MIGHT HAVE FLOATING PT ERROR
+        // Calculate relative magnitude (times 1.0 at start, 0.0 at end)
+        float progress = std::max(0.0f, _lifetime / max_lifetime);
+        _magnitude = max_magnitude * progress;
+
+        // Fade visibility (Alpha)
+        if (_node) {
+            Color4 tint = _node->getColor();
+            tint.a = static_cast<unsigned char>(255 * progress);
+            _node->setColor(tint);
+        }
     }
 }

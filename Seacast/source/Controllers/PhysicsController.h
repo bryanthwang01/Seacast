@@ -60,6 +60,9 @@ public:
     // Analyzes object types and then delegates collision resolution to another method
     void detectCollision(b2Contact* contact);
 
+    // Used when an object leaves a field
+    void detectExit(b2Contact* contact);
+
     // Run first if either object is a projectile
     void projectileCollision(Projectile* proj, physics2::Obstacle* other);
 

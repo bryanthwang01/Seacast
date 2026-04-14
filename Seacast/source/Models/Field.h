@@ -18,12 +18,15 @@ private:
     std::shared_ptr<scene2::SpriteNode> _node;
     std::shared_ptr<graphics::Texture> _texture;
     Type _type;
-    int _lifetime; // -1 means lives forever
+    float _lifetime; // -1 means lives forever
     bool _isDestroyed;
     // Unlike projectiles, fields cannot be influenced by forces and gradually grow weaker until gone
     float _magnitude;
     float max_magnitude;
-    int max_lifetime;
+    float max_lifetime;
+
+    // Each field stores all objects inside it that it exerts a force on each frame
+    std::vector<cugl::physics2::Obstacle*> _within;
 
 public:
     Field();
@@ -39,7 +42,19 @@ public:
 
     Type getType() const;
 
+    // Add an object to this field
+    void addToWithin(cugl::physics2::Obstacle* obs);
+
+    // Remove an object from this field
+    void removeFromWithin(cugl::physics2::Obstacle* obs);
+
     float getMagnitude() const { return _magnitude; }
+
+    // The force this field exerts is the magnitude in the direction of the velocity
+    cugl::Vec2 getForce() const;
+
+    // Exert its force on all contained objects
+    void exertForces();
 
     bool isDestroyed() const { return _isDestroyed; }
 

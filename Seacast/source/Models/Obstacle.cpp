@@ -39,7 +39,7 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     switch (_type) {
     case Type::ROCK: {
         // Rocks should never move
-        // As is, rokcs will not collide with dynamic bodies (wind)
+        // As is, rocks will not collide with dynamic bodies (wind)
         setBodyType(b2_staticBody);
         //setDensity(10.0f);
         //setLinearDamping(1.0f);

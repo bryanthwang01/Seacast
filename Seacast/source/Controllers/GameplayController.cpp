@@ -169,7 +169,12 @@ void GameplayController::reset()
 
     // Clear all controllers
     if (_inputController)   _inputController->dispose();
-    if (_deckController)    _deckController->dispose();
+    if (_deckController) {
+        _deckController->dispose();
+        if (_deckController->getNode()) {
+            _deckController->getNode()->removeFromParent();
+        }
+    }
     if (_physicsController) _physicsController->dispose();
 
     // Clear layered world content so reset can rebuild (pause / restart)
@@ -432,7 +437,7 @@ void GameplayController::update(float dt)
         }
     }
 
-    // Delete dead fields
+    // Delete dead fields, update alive ones
     for (auto it = _fields.begin(); it != _fields.end();)
     {
         auto &field = *it;
@@ -447,6 +452,7 @@ void GameplayController::update(float dt)
         }
         else
         {
+            field->exertForces();
             ++it;
         }
     }
@@ -942,35 +948,6 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
 
 void GameplayController::spawnIceberg(const Vec2 &position)
 {
-    //auto iceberg = std::make_shared<Field>();
-    //bool iceOk = false;
-    //if (_iceFieldTexture != nullptr)
-    //{
-    //    // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
-    //    iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _iceFieldTexture, 1, 1, 0);
-    //}
-    //else
-    //{
-    //    iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _shipTexture);
-    //}
-    //if (iceOk)
-    //{
-    //    float lifetime = 100.0f * _deckController->getSpellNums()[2];
-    //    float magnitude = 1.0f;
-    //    iceberg->spawn(position, Vec2::ZERO, magnitude, lifetime);
-
-    //    _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(iceberg));
-    //    _fields.push_back(iceberg);
-
-    //    if (_inWaterLayer && iceberg->getNode())
-    //    {
-    //        auto node = iceberg->getNode();
-    //        node->setPriority(node->getPositionY());
-    //        _inWaterLayer->addChild(node);
-    //    }
-    //}
-
-
     auto iceberg = std::make_shared<Obstacle>();
     bool iceOk = false;
     if (_iceFieldTexture != nullptr)
@@ -1001,7 +978,7 @@ void GameplayController::spawnWave(int wave)
     if (wave >= _waveSpawn.size())
         throw runtime_error("Too many waves");
     const auto& curwave = _waveSpawn[wave];
-    _enemies.clear();
+    //_enemies.clear();
     for(const auto& spawn: curwave)
     {
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
