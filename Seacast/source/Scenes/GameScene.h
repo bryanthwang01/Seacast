@@ -41,8 +41,7 @@ protected:
 public:
 #pragma mark -
 #pragma mark Constructors
-    GameScene() : cugl::scene2::Scene2(),
-                  _deckIsOpen(false), _isPaused(false), _isOpen(false), _pauseRequested(false) {}
+    GameScene() : cugl::scene2::Scene2(), _isPaused(false), _isOpen(false), _pauseRequested(false) {}
 
     ~GameScene() { dispose(); }
 

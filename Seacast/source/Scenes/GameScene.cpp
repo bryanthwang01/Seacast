@@ -100,9 +100,8 @@ void GameScene::dispose()
 {
     _world = nullptr;
     _hud = nullptr;
+    _ui = nullptr;
     _assets = nullptr;
-    _deckButton = nullptr;
-    _oceanButton = nullptr;
     _pauseButton = nullptr;
     _winMessage = nullptr;
     _loseMessage = nullptr;
@@ -116,24 +115,12 @@ void GameScene::pauseGame()
 {
     _isPaused = true;
     _pauseRequested = false;
-    _deckIsOpen = false;
-    _gameplayController.setDeck(false);
 
     if (_pauseButton != nullptr)
     {
         _pauseButton->deactivate();
         _pauseButton->setDown(false);
         _pauseButton->setVisible(false);
-    }
-    if (_deckButton != nullptr)
-    {
-        _deckButton->deactivate();
-        _deckButton->setDown(false);
-    }
-    if (_oceanButton != nullptr)
-    {
-        _oceanButton->deactivate();
-        _oceanButton->setDown(false);
     }
 }
 
@@ -146,16 +133,6 @@ void GameScene::resume()
         _pauseButton->activate();
         _pauseButton->setDown(false);
         _pauseButton->setVisible(true);
-    }
-    if (!_deckIsOpen)
-    {
-        if (_deckButton != nullptr)
-            _deckButton->activate();
-    }
-    else
-    {
-        if (_oceanButton != nullptr)
-            _oceanButton->activate();
     }
 }
 
@@ -200,10 +177,10 @@ void GameScene::postUpdate(float remain)
 
     _gameplayController.postUpdate(remain);
 
-    Vec2 playerPos = _gameplayController.getPlayerPos() * GameplayController::PHYSICS_SCALE;
-    Vec2 center(getSize().width / 2.0f, getSize().height / 2.0f);
-    Vec2 offset = center - playerPos;
-    _world->setPosition(offset);
+//    Vec2 playerPos = _gameplayController.getPlayerPos() * GameplayController::PHYSICS_SCALE;
+//    Vec2 center(getSize().width / 2.0f, getSize().height / 2.0f);
+//    Vec2 offset = center - playerPos;
+//    _world->setPosition(offset);
 }
 
 void GameScene::render()

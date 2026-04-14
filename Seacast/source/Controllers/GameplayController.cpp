@@ -390,7 +390,7 @@ void GameplayController::update(float dt)
     // Don't just return if player has no wizards - this needs to initiate game over!
     if (_inputController == nullptr || _deckController == nullptr || _physicsController == nullptr || _aiController == nullptr)
         return;
-
+    
     if (getGameState() == 0)
     {
         // Open or close deck
@@ -411,12 +411,12 @@ void GameplayController::update(float dt)
         int numWind = spells[1];
         int numIce = spells[2];
         int numTime = spells[3];
-
+        
         float timeScale = 1.0f;
         if (numTime > 0)
             timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
         float simDt = dt * timeScale;
-
+        
         // Should any new enemies be spawned?
         if (_canspawn == true)
         {
@@ -428,7 +428,7 @@ void GameplayController::update(float dt)
                 _canspawn = false;
             }
         }
-
+        
         // Delete dead enemies, update alive ones
         for (auto it = _enemies.begin(); it != _enemies.end();)
         {
@@ -439,7 +439,7 @@ void GameplayController::update(float dt)
             }
             ++it;
         }
-
+        
         // If no more enemies, enter next wave
         if (_enemies.size() == 0)
         {
@@ -447,10 +447,10 @@ void GameplayController::update(float dt)
             _wavetimer = 0.0f;
             _canspawn = true;
         }
-
+        
         // Apply force on player ship
         _playerShip->applyForwardForce(num);
-
+        
         // Delete dead projectiles
         for (auto it = _projectiles.begin(); it != _projectiles.end();)
         {
@@ -469,7 +469,7 @@ void GameplayController::update(float dt)
                 ++it;
             }
         }
-
+        
         // Delete dead enemies, update alive ones
         for (auto it = _enemies.begin(); it != _enemies.end();)
         {
@@ -491,7 +491,7 @@ void GameplayController::update(float dt)
             else
             {
                 _aiController->updateEnemy(enemy, _playerShip, simDt);
-
+                
                 if (_aiController->shouldShoot(enemy, _playerShip))
                 {
                     spawnEnemyProjectile(enemy, _playerShip);
@@ -499,7 +499,7 @@ void GameplayController::update(float dt)
                 ++it;
             }
         }
-
+        
         // If no more enemies, enter next wave
         if (_enemies.size() == 0)
         {
@@ -507,10 +507,10 @@ void GameplayController::update(float dt)
             _wavetimer = 0.0f;
             _canspawn = true;
         }
-
+        
         // Apply force on player ship
         _playerShip->applyForwardForce(num);
-
+        
         // Delete dead projectiles
         for (auto it = _projectiles.begin(); it != _projectiles.end();)
         {
@@ -529,7 +529,7 @@ void GameplayController::update(float dt)
                 ++it;
             }
         }
-
+        
         // Delete dead fields, update alive ones
         for (auto it = _fields.begin(); it != _fields.end();)
         {
@@ -549,7 +549,7 @@ void GameplayController::update(float dt)
                 ++it;
             }
         }
-
+        
         // Delete dead obstacles
         for (auto it = _obstacles.begin(); it != _obstacles.end();)
         {
@@ -568,7 +568,7 @@ void GameplayController::update(float dt)
                 ++it;
             }
         }
-
+        
         // Update ocean card movement logic
         for (auto &card : _oceanCards)
         {
@@ -578,7 +578,7 @@ void GameplayController::update(float dt)
             while (phase > 2 * M_PI)
                 phase -= 2 * M_PI; // Ensure phase within range
         }
-
+        
         // Spawn pending icebergs whose timers have elapsed
         for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
         {
@@ -593,14 +593,14 @@ void GameplayController::update(float dt)
                 ++it;
             }
         }
-
+        
         // Update physics world, get collision reports
         vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
-
+        
         if (_playerShip->wasHit())
         {
             _deckController->removeWizard(1);
-
+            
             Vec2 src;
             CULog("was hit!!");
             if (_playerShip->consumePendingHitSource(src))
@@ -619,34 +619,34 @@ void GameplayController::update(float dt)
                 spawnSwimmingWizard(p + away * 5.0f, away * 10.0f);
             }
         }
-
+        
         // Do collision resolutions (add things)
         for (auto it = toAdd.begin(); it != toAdd.end();)
         {
             switch ((*it)->getFilterData().categoryBits)
             {
-            case PhysicsController::CollisionCategory::ENEMY:
-                _enemies.push_back(std::dynamic_pointer_cast<Enemy>(*it));
-                break;
-            case PhysicsController::CollisionCategory::FIELD:
-                break;
-            case PhysicsController::CollisionCategory::OBSTACLE:
-                break;
-            case PhysicsController::CollisionCategory::PROJECTILE:
-                break;
-            default:
-                break;
+                case PhysicsController::CollisionCategory::ENEMY:
+                    _enemies.push_back(std::dynamic_pointer_cast<Enemy>(*it));
+                    break;
+                case PhysicsController::CollisionCategory::FIELD:
+                    break;
+                case PhysicsController::CollisionCategory::OBSTACLE:
+                    break;
+                case PhysicsController::CollisionCategory::PROJECTILE:
+                    break;
+                default:
+                    break;
             }
             it++;
         }
-
+        
         // Test for game over states
-
+        
         // Get player input
         _inputController->update();
-
+        
         // Get button presses (if needed)
-
+        
         // Update transition state value (move it toward 0 or 1 based on whether deck should be open or not)
         if (_deckIsOpen)
         {
@@ -666,19 +666,19 @@ void GameplayController::update(float dt)
                     transitionState = 0.0f;
             }
         }
-
+        
         // Apply zoom for transition
         float maxZoom = 4.0f;                                           // Max zoom intensity in transition
         float currentScale = 1.0f + (maxZoom - 1.0f) * transitionState; // Current zoom
         _world->setScale(currentScale);
-
+        
         // Calculate the offset to keep the ship centered
         // Ship position in pixels (Physics -> Screen)
         Vec2 shipPos = getPlayerPos() * PHYSICS_SCALE;
         Vec2 screenCenter = _screenSize / 2.0f;
         Vec2 worldPos = screenCenter - (shipPos * currentScale);
         _world->setPosition(worldPos);
-
+        
         // Manage deck visibility
         if (_deckController->getNode())
         {
@@ -686,19 +686,19 @@ void GameplayController::update(float dt)
             // Fade in the deck as we zoom
             _deckController->getNode()->setColor(Color4(255, 255, 255, (Uint8)(255 * transitionState)));
         }
-
+        
         // If fully on deck state, then only update deck stuff
         if (transitionState >= 1.0f)
         {
             _deckController->preUpdate(dt);
             return;
         }
-
+        
         // All ocean player inputs here
         // Apply a rotational force based on joystick direction
         Vec2 dir = _inputController->getLeftStick().getNormalization();
         _playerShip->applyRotationalForce(dir, num / 4);
-
+        
         /* Wind spell: swipe on ocean spawns a moving wind field
          *
          * Important: joystick drags also end with a release, which can look like
@@ -722,7 +722,7 @@ void GameplayController::update(float dt)
                     swipe.normalize();
                     // Convert screen Y-down swipe to physics Y-up direction
                     swipe.y = -swipe.y;
-
+                    
                     auto field = std::make_shared<Field>();
                     int windFrame = numWind - 1;
                     if (windFrame < 0)
@@ -748,15 +748,15 @@ void GameplayController::update(float dt)
                         float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
                         float lifetime = 40.0f;
                         float magnitude = 0.1f * static_cast<float>(numWind);
-
+                        
                         Vec2 pos = origin + swipe * 5;
                         Vec2 vel = swipe * speed;
                         float angle = atan2(vel.y, vel.x);
                         field->spawn(pos, vel, magnitude, lifetime, angle);
-
+                        
                         _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
                         _fields.push_back(field);
-
+                        
                         if (_topLayer && field->getNode())
                         {
                             _topLayer->addChild(field->getNode());
@@ -765,14 +765,14 @@ void GameplayController::update(float dt)
                 }
             }
         }
-
+        
         // Player tap
-
+        
         if (_inputController->didTap())
         {
             Vec2 tap = _inputController->getTapPos();
             // cannot place too close to the ship (middle box of screen)
-
+            
             const bool rescued = tryRescueSwimmingWizardWithTap(tap);
             if (!rescued && numIce > 0 && !inSafeArea(tap))
             {
@@ -796,6 +796,7 @@ void GameplayController::update(float dt)
             }
         }
     }
+}
 
     void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)
     {

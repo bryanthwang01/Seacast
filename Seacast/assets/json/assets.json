@@ -53,7 +53,14 @@
     },
     "obstacle": {
       "file": "textures/obstacle.png"
+    },
+    "pause icon": {
+            "file": "textures/pause.png"
+          },
+          "resume icon": {
+            "file": "textures/resume.png"
     }
+          
   },
   "fonts": {
     "trade windsRegular150": {
