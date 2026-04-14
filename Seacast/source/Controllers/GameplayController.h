@@ -151,7 +151,7 @@ private:
 
     float _wave;
     float _wavetimer;
-    float _canspawn;
+    bool _canspawn;
 
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;

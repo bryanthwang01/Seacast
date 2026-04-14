@@ -45,6 +45,7 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     _node = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
     _animationSpeed = 0.1f;
+    _currDirection = 0; // TEMPORARY - how to initialize?
     _currFrame = 0;
     _node->setFrame(_currFrame);
     _prevWest = true;
