@@ -3,10 +3,10 @@
 using namespace cugl;
 
 AIController::AIController()
-: _stopDistance(6.0f),
+: _stopDistance(10.0f),
   _moveSpeed(2.0f),
   _distanceTolerance(1.0f),
-  _shootRange(12.0f) {
+  _shootRange(20.0f) {
 }
 
 void AIController::updateEnemy(const std::shared_ptr<Enemy>& enemy,
@@ -19,39 +19,40 @@ void AIController::updateEnemy(const std::shared_ptr<Enemy>& enemy,
     Vec2 toPlayer  = playerPos - enemyPos;
     float dist     = toPlayer.length();
 
+    float speed = enemy->getMoveSpeed();
+
     if (enemy->getType() == Enemy::ROWBOAT) {
-        float chargeTriggerRange = 8.0f;
-        float chargeAbandonRange = 20.0f;
+        float chargeTriggerRange = 12.0f;
+        float chargeAbandonRange = 30.0f;
 
         if (enemy->isCharging()) {
             if (dist > chargeAbandonRange) {
                 enemy->setCharging(false);
                 enemy->stop();
             } else {
-                enemy->moveInDirection(enemy->getChargeDirection(), enemy->getMoveSpeed());
+                enemy->moveInDirection(enemy->getChargeDirection(), speed);
             }
         } else {
             enemy->faceTowards(playerPos);
-
             if (dist <= chargeTriggerRange) {
                 Vec2 chargeDir = toPlayer;
                 chargeDir.normalize();
                 enemy->setChargeDirection(chargeDir);
                 enemy->setCharging(true);
             } else {
-                enemy->moveTowards(playerPos, enemy->getMoveSpeed() * 0.5f);
+                enemy->moveTowards(playerPos, speed * 0.5f);
             }
         }
         return;
     }
 
-    // BASIC logic
+    // BASIC
     enemy->faceTowards(playerPos);
 
     if (dist > _stopDistance + _distanceTolerance) {
-        enemy->moveTowards(playerPos, _moveSpeed);
+        enemy->moveTowards(playerPos, speed);
     } else if (dist < _stopDistance - _distanceTolerance) {
-        enemy->moveInDirection(enemyPos - playerPos, _moveSpeed * 0.7f);
+        enemy->moveInDirection(enemyPos - playerPos, speed * 0.7f);
     } else {
         enemy->stop();
     }
@@ -60,18 +61,14 @@ void AIController::updateEnemy(const std::shared_ptr<Enemy>& enemy,
 bool AIController::shouldShoot(const std::shared_ptr<Enemy>& enemy,
                                const std::shared_ptr<PlayerShip>& player) {
     if (enemy == nullptr || player == nullptr) return false;
-
     if (enemy->getType() == Enemy::ROWBOAT) return false;
 
-    Vec2 playerPos = player->getPosition();
-    Vec2 enemyPos  = enemy->getPosition();
-    float dist     = (playerPos - enemyPos).length();
+    float dist = (player->getPosition() - enemy->getPosition()).length();
 
     if (dist <= _shootRange && enemy->canShoot()) {
         enemy->resetShootTimer();
         return true;
     }
-
     return false;
 }
 

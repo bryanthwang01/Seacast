@@ -153,7 +153,7 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
 void GameplayController::reset()
 {
     _deckIsOpen = false;
-    _canspawn = true;
+    _canspawn = false;
     _wave = 0;
     _wavetimer = 0;
 
@@ -307,7 +307,7 @@ void GameplayController::startGameplay()
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
         enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
         enemy->spawn(_enemySpawnPositions[i], Vec2::ZERO);
-        enemy->setMoveSpeed(1.0f);
+        enemy->setMoveSpeed(4.0f);
         enemy->setShootCooldown(5.0f);
         _enemies.push_back(enemy);
         _physicsController->addObstacle(enemy);
@@ -879,44 +879,29 @@ bool GameplayController::tryRescueSwimmingWizardWithTap(const Vec2 &tapScreen)
 void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enemy,
                                               const std::shared_ptr<PlayerShip> &player)
 {
-    if (enemy == nullptr || player == nullptr)
-    {
-        return;
-    }
+    if (enemy == nullptr || player == nullptr) return;
+    if (_physicsController == nullptr || _projectileTexture == nullptr) return;
 
-    if (_physicsController == nullptr || _projectileTexture == nullptr)
-    {
-        return;
-    }
-
-    // Box2D units
     cugl::Vec2 enemyPos = enemy->getPosition();
     cugl::Vec2 playerPos = player->getPosition();
 
-    // Use the enemy's current facing direction
     float enemyAngle = enemy->getAngle();
-    cugl::Vec2 forward = cugl::Vec2(std::cos(enemyAngle), std::sin(enemyAngle)); // Unit vector
+    cugl::Vec2 forward = cugl::Vec2(std::cos(enemyAngle), std::sin(enemyAngle));
 
-    // Spawn the projectile from the front of the enemy ship
-    float muzzleOffset = 2.5; // Put x meters in front of the enemy
+    float muzzleOffset = 3.5f;
     cugl::Vec2 spawnPos = enemyPos + forward * muzzleOffset;
-    float projectileSpeed = 2.0f;
+    float projectileSpeed = 8.0f;
 
-    // Aim from the muzzle position to the player position for better accuracy
     cugl::Vec2 aimDir = playerPos - spawnPos;
-    if (aimDir.lengthSquared() <= 0.0001f)
-    {
-        return;
-    }
+    if (aimDir.lengthSquared() <= 0.0001f) return;
     aimDir.normalize();
     float angle = std::atan2(aimDir.y, aimDir.x);
 
     spawnPos = clampSpawnToWorld(spawnPos, _worldSize, 0.5f);
 
-    // TODO: use projectile init and then spawn methods for this
     std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>();
     projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _projectileTexture);
-    projectile->spawn(spawnPos, aimDir * projectileSpeed, -1, angle);
+    projectile->spawn(spawnPos, aimDir * projectileSpeed, 300, angle);
 
     _physicsController->addObstacle(projectile);
     _projectiles.push_back(projectile);
@@ -1005,7 +990,7 @@ void GameplayController::spawnWave(int wave)
         enemy->init(type, _screenSize, PHYSICS_SCALE, _shipTexture);
         Vec2 at = clampSpawnToWorld(Vec2(spawn.posx, spawn.posy), _worldSize, 2.5f);
         enemy->spawn(at, Vec2::ZERO);
-        enemy->setMoveSpeed(1.0f); // TODO: change the hard code
+        enemy->setMoveSpeed(4.0f); 
         enemy->setShootCooldown(5.0f);
         _enemies.push_back(enemy);
         _physicsController->addObstacle(enemy);
