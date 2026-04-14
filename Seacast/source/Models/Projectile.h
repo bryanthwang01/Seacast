@@ -15,8 +15,19 @@ public:
 
 private:
     float PHYSICS_SCALE;
-    std::shared_ptr<scene2::SpriteNode> _node;
-    std::shared_ptr<graphics::Texture> _texture;
+    
+    std::shared_ptr<scene2::SceneNode> _node;
+    std::shared_ptr<scene2::SpriteNode> _shadowNode;
+    std::shared_ptr<scene2::SpriteNode> _projectileNode;
+    
+    float _animationSpeed;
+    float _currFrame;
+    // The number of frames of one angle (columns)
+    float _numFrames;
+    // The number of angles (rows)
+    float _numAngles;
+    int _currDirection;
+    
     Type _type;
     int _lifetime; // -1 means lives forever
     bool _isDestroyed;
@@ -24,9 +35,9 @@ private:
 public:
     Projectile();
 
-    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
+    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow);
 
-    std::shared_ptr<cugl::scene2::SpriteNode> getNode() const;
+    std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
 
     Type getType() const;
 
