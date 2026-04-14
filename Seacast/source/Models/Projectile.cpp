@@ -12,7 +12,8 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
     float h = 0;
     switch (_type) {
         case CANNONBALL:
-            w = h = 1.0f;
+            w = 1.0f;
+            h = w/2.0f;
             _numFrames = 1;
             _numAngles = 1;
             break;
@@ -40,7 +41,7 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
     _animationSpeed = 0.1f;
     _currFrame = 0;
     
-    float scale = w * PHYSICS_SCALE / (texture->getWidth()/_numFrames);
+    float scale = (w+0.5) * PHYSICS_SCALE / (texture->getWidth()/_numFrames);
     _projectileNode->setScale(scale);
     
     _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, 2*(h*PHYSICS_SCALE+_projectileNode->getHeight()/_numAngles));

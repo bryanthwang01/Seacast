@@ -183,7 +183,7 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _deckTopTexture;
     std::shared_ptr<cugl::graphics::Texture> _swimmingWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _obstacleTexture;
-    std::shared_ptr<cugl::graphics::Texture> _projectileTexture;
+    std::shared_ptr<cugl::graphics::Texture> _cannonballTexture;
 
     cugl::Size _worldSize; // Physics units
     std::vector<cugl::Vec2> _obstaclePositions;

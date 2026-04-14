@@ -49,7 +49,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _deckTopTexture = assets->get<cugl::graphics::Texture>("deck top");
     _swimmingWizardTexture = assets->get<cugl::graphics::Texture>("swimming wizard");
     _obstacleTexture = assets->get<cugl::graphics::Texture>("obstacle");
-    _projectileTexture = assets->get<cugl::graphics::Texture>("projectile");
+    _cannonballTexture = assets->get<cugl::graphics::Texture>("cannonball");
 
     _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
@@ -996,7 +996,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
         return;
     }
 
-    if (_physicsController == nullptr || _projectileTexture == nullptr)
+    if (_physicsController == nullptr || _cannonballTexture == nullptr)
     {
         return;
     }
@@ -1027,7 +1027,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
 
     // TODO: use projectile init and then spawn methods for this
     std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>();
-    projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _projectileTexture, _shadowTexture);
+    projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _cannonballTexture, _shadowTexture);
     projectile->spawn(spawnPos, aimDir * projectileSpeed, -1, angle);
 
     _physicsController->addObstacle(projectile);

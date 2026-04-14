@@ -48,11 +48,8 @@
         "ice field temp": {
             "file": "textures/iceberg.png"
         },
-        "cannonball temp": {
+        "cannonball": {
             "file": "textures/cannonball.png"
-        },
-        "projectile": {
-            "file": "textures/cannonball_temp.png"
         },
         "obstacle": {
             "file": "textures/obstacle.png"
