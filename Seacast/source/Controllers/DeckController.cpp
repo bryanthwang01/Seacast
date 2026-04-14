@@ -97,6 +97,7 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
  */
 void DeckController::dispose(){
     _wizards.clear();
+    
 }
 
 void DeckController::setBounds(Size bound) {
@@ -354,7 +355,7 @@ void DeckController::addWizard(){
 
     shared_ptr<Wizard> newWizard = make_shared<Wizard>();
     float randomFrame = rand() % 3;
-    CULog("frame: %f", randomFrame);
+//    CULog("frame: %f", randomFrame);
     newWizard->init(_wizardTexture, pos, _wizardRadius, randomFrame);
     _wizards.push_back(newWizard);
     if (newWizard->getNode()) {

@@ -16,6 +16,8 @@
 
 class GameplayController
 {
+private:
+    bool inSafeArea(Vec2 tap);
 public:
 #pragma mark Constructors
     
@@ -196,6 +198,9 @@ private:
 
     // Storage for ocean tiles
     std::vector<OceanCard> _oceanCards;
+    
+    //Safe area for tapping the ship
+    Size _safeArea;
 };
 
 #endif

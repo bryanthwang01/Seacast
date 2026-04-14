@@ -23,15 +23,16 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     
     _assets = assets;
 
-    _deckIsOpen = false;
     _isOpen = false;
     _isPaused = false;
 
     // Initialize scene nodes
     _world = scene2::SceneNode::allocWithBounds(getSize()); // Make these the same size as screen
     _hud = scene2::SceneNode::allocWithBounds(getSize());
+    _ui = scene2::SceneNode::allocWithBounds(getSize());
     addChild(_world);
     addChild(_hud);
+    addChild(_ui);
 
     // Initialize gameplay controller - IMPORTANT TO DO THIS BEFORE BUTTON INIT (deck drawn below buttons)
     _gameplayController = GameplayController();
@@ -45,50 +46,22 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets, const st
     buildGeometry();
 
     // Initialize UI elements
-    std::shared_ptr<scene2::SceneNode> oceanScene = _assets->get<scene2::SceneNode>("ocean");
-    oceanScene->setContentSize(getSize());
-    oceanScene->doLayout();
-    _hud->addChild(oceanScene);
-
-    std::shared_ptr<scene2::SceneNode> deckScene = _assets->get<scene2::SceneNode>("deck");
-    deckScene->setContentSize(getSize());
-    deckScene->doLayout();
-    _hud->addChild(deckScene);
-
     std::shared_ptr<scene2::SceneNode> pauseScene = _assets->get<scene2::SceneNode>("pause");
     pauseScene->setContentSize(getSize());
     pauseScene->doLayout();
-    _hud->addChild(pauseScene);
+    _ui->addChild(pauseScene);
 
     std::shared_ptr<scene2::SceneNode> gameoverScene = _assets->get<scene2::SceneNode>("game over");
     gameoverScene->setContentSize(getSize());
     gameoverScene->doLayout();
-    _hud->addChild(gameoverScene);
+    _ui->addChild(gameoverScene);
 
-    // Initialize game buttons
-    _deckButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("ocean.deck button"));
-    _deckButton->addListener([this](const std::string &name, bool down)
-    {
-        if (down) {
-            _deckIsOpen = true;
-            _gameplayController.setDeck(true);
-        }
-    });
-
-    _oceanButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("deck.ocean button"));
-    _oceanButton->addListener([this](const std::string &name, bool down)
-    {
-        if (down) {
-            _deckIsOpen = false;
-            _gameplayController.setDeck(false);
-        }
-    });
+    // Initialize ui buttons
 
     _pauseButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("pause.pause button"));
     _pauseButton->addListener([this](const std::string &name, bool down)
     {
         if (down) {
-            _deckIsOpen = false;
             _gameplayController.reset();
             _gameplayController.startGameplay();
             _winMessage->setVisible(false);
@@ -115,34 +88,22 @@ void GameScene::dispose()
 
 void GameScene::preUpdate(float dt)
 {
-    if (_deckIsOpen)
-    {
+    if (!_pauseButton->isActive()){
         _pauseButton->activate();
-        _oceanButton->activate();
-        _deckButton->deactivate();
-        _deckButton->setDown(false);
     }
-    else
-    {
-        _pauseButton->activate();
-        _deckButton->activate();
-        _oceanButton->deactivate();
-        _oceanButton->setDown(false);
+    if (_pauseButton->isDown()){
+        _pauseButton->setDown(false);
     }
-
-    _deckButton->setVisible(!_deckIsOpen);
-    _oceanButton->setVisible(_deckIsOpen);
-    _pauseButton->setDown(false);
 
     _gameplayController.update(dt);
     
     if (_gameplayController.getGameState() == 1){
-        CULog("lose");
+        //CULog("lose");
         if (!_loseMessage->isVisible()){
             _loseMessage->setVisible(true);
         }
     }else if(_gameplayController.getGameState() == 2){
-        CULog("win");
+        //CULog("win");
         if (!_winMessage->isVisible()){
             _winMessage->setVisible(true);
         }
@@ -159,18 +120,12 @@ void GameScene::postUpdate(float remain)
 {
     // Reserved for interpolation / visual sync later if needed
     _gameplayController.postUpdate(remain);
-
-    // Link camera to playerPos
-    //Vec2 playerPos = _gameplayController.getPlayerPos() * GameplayController::PHYSICS_SCALE;
-    //Vec2 center(getSize().width / 2.0f, getSize().height / 2.0f);
-    //Vec2 offset = center - playerPos;
-    //_world->setPosition(offset);
 }
 
 void GameScene::render() {
     // Draw all scene children
     Scene2::render();
-    // Deck wizards + joystick still use SpriteBatch until moved into the graph
+    // Joystick still uses SpriteBatch until moved into the graph
     if (_batch != nullptr) {
         if (_batch->isDrawing()) {
             _batch->end();
@@ -178,17 +133,6 @@ void GameScene::render() {
         _batch->setPerspective(getCamera()->getCombined());
         _batch->begin();
         _gameplayController.drawInteractiveOverlays(_batch);
-        
-        // Draw ocean and pause buttons on top of the deck controller.
-        if (_deckIsOpen && _oceanButton)
-        {
-            _oceanButton->render(_batch);
-        }
-        if (_pauseButton)
-        {
-            _pauseButton->render(_batch);
-        }
-        
         
         _batch->end();
     }

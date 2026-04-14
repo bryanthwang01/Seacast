@@ -149,6 +149,7 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
                                 const std::shared_ptr<cugl::scene2::SceneNode> &HUDNode)
 {
     _screenSize = screenSize;
+    _safeArea = Size(500,500);
     _joystickOuterSize = _screenSize.height * 0.3f;
     _joystickInnerSize = _joystickOuterSize / 3.0f;
     setWorldNode(worldNode);
@@ -158,6 +159,7 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
 
 void GameplayController::reset()
 {
+    _hud->removeAllChildren();
     _deckIsOpen = false;
     transitionState = 0;
     transitionRate = 1;
@@ -177,6 +179,9 @@ void GameplayController::reset()
     if (_inputController)   _inputController->dispose();
     if (_deckController)    _deckController->dispose();
     if (_physicsController) _physicsController->dispose();
+//    _inputController = nullptr;
+//    _deckController = nullptr;
+//    _physicsController = nullptr;
 
     // Clear layered world content so reset can rebuild (pause / restart)
     if (_backgroundLayer)   _backgroundLayer->removeAllChildren();
@@ -203,6 +208,15 @@ void GameplayController::reset()
     _deckController->setBounds(cugl::Size(_screenSize.width / 2.8, _screenSize.height / 2.45f));
     _deckController->preUpdate(0);
     _hud->addChild(_deckController->getNode());
+    
+//    //DEBUGGING FOR SHIP SAFE AREA
+//    Poly2 boundsPoly(Rect(0, 0, _safeArea.width, _safeArea.height));
+//    Color4 boundsColor(0, 0, 0, 50); // Semi-transparent black
+//    auto safeArea = scene2::PolygonNode::allocWithPoly(boundsPoly);
+//    safeArea->setAnchor(Vec2::ANCHOR_CENTER);
+//    safeArea->setColor(boundsColor);
+//    safeArea->setPosition(_screenSize.width/2, _screenSize.height/2);
+//    _hud->addChild(safeArea);
 
     // This will eventually be removed
     if (_backgroundLayer && _oceanTexture)
@@ -355,6 +369,16 @@ void GameplayController::update(float dt)
 {
     // Don't just return if player has no wizards - this needs to initiate game over!
     if (_inputController == nullptr || _deckController == nullptr || _physicsController == nullptr || _aiController == nullptr) return;
+    
+    //Open or close deck
+    if (_inputController->didDoubleTap()){
+        if (inSafeArea(_inputController->getDoubleTapPos()) && !_deckIsOpen){//ocean scene
+            _deckIsOpen = true;
+        }else if (_deckIsOpen){//deck scene
+            _deckIsOpen = false;
+        }
+    }
+    
     // Get player spell info
     std::vector<int> spells = _deckController->getSpellNums();
     float num = static_cast<float>(spells[0]) * 12.0f;
@@ -661,14 +685,16 @@ void GameplayController::update(float dt)
     }
 
     // Player tap
+ 
     if (_inputController->didTap())
     {
         Vec2 tap = _inputController->getTapPos();
+        //cannot place too close to the ship (middle box of screen)
+        
         const bool rescued = tryRescueSwimmingWizardWithTap(tap);
-        if (!rescued && numIce > 0)
+        if (!rescued && numIce > 0 && !inSafeArea(tap))
         {
-            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-                tap.y >= _screenSize.height * 0.5f);
+            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f); //ignore if in the joystick area
             if (!ignoreTap)
             {
                 Vec2 tapW = tap;
@@ -1012,6 +1038,7 @@ void GameplayController::spawnWave(int wave)
     if (wave >= _waveSpawn.size())
         throw runtime_error("Too many waves");
     const auto& curwave = _waveSpawn[wave];
+    
     _enemies.clear();
     for(const auto& spawn: curwave)
     {
@@ -1041,4 +1068,11 @@ void GameplayController::spawnWave(int wave)
             _inWaterLayer->addChild(node);
         }
     }
+}
+
+bool GameplayController::inSafeArea(Vec2 tap){
+    //cannot place too close to the ship (middle box of screen)
+    bool horizontalShipBounds = tap.x >= _screenSize.width/2 - _safeArea.width/2 && tap.x <= _screenSize.width/2 + _safeArea.width/2; //In horizontal middle 5th of screen
+    bool verticalShipBounds = tap.y >= _screenSize.height/2 - _safeArea.height/2 && tap.y <= _screenSize.height/2 + _safeArea.height/2; //In verticle middle 5th of screen
+    return horizontalShipBounds && verticalShipBounds; //In middle ship box
 }
