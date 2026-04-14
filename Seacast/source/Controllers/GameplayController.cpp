@@ -342,324 +342,326 @@ void GameplayController::update(float dt)
     // Don't just return if player has no wizards - this needs to initiate game over!
     if (_inputController == nullptr || _deckController == nullptr || _physicsController == nullptr || _aiController == nullptr) return;
 
-    // Get player spell info
-    std::vector<int> spells = _deckController->getSpellNums();
-    float num = static_cast<float>(spells[0]) * 12.0f;
-    int numWind = spells[1];
-    int numIce = spells[2];
-    int numTime = spells[3];
-
-    float timeScale = 1.0f;
-    if (numTime > 0)
-        timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
-    float simDt = dt * timeScale;
-
-    // Should any new enemies be spawned?
-    if (_canspawn == true)
-    {
-        _wavetimer += simDt;
-        if (_wavetimer >= 10.0f) // after some cooldown
+    if (getGameState() == 0){
+        // Get player spell info
+        std::vector<int> spells = _deckController->getSpellNums();
+        float num = static_cast<float>(spells[0]) * 12.0f;
+        int numWind = spells[1];
+        int numIce = spells[2];
+        int numTime = spells[3];
+        
+        float timeScale = 1.0f;
+        if (numTime > 0)
+            timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
+        float simDt = dt * timeScale;
+        
+        // Should any new enemies be spawned?
+        if (_canspawn == true)
         {
-            // put enemies into _enemies
-            spawnWave(_wave);
-            _canspawn = false;
-        }
-    }
-
-    // Delete dead enemies, update alive ones
-    for (auto it = _enemies.begin(); it != _enemies.end();)
-    {
-        auto &enemy = *it;
-        if (enemy->isDestroyed())
-        {
-            Enemy::Type et = enemy->getType();
-            if (et == Enemy::BASIC || et == Enemy::ROWBOAT) {
-                spawnSwimmingWizard(enemy->getPosition(), Vec2::ZERO);
-            }
-            _physicsController->removeObstacle(enemy);
-            if (enemy->getNode())
+            _wavetimer += simDt;
+            if (_wavetimer >= 10.0f) // after some cooldown
             {
-                enemy->getNode()->removeFromParent();
-                it = _enemies.erase(it);
+                // put enemies into _enemies
+                spawnWave(_wave);
+                _canspawn = false;
             }
         }
-        else
+        
+        // Delete dead enemies, update alive ones
+        for (auto it = _enemies.begin(); it != _enemies.end();)
         {
-            _aiController->updateEnemy(enemy, _playerShip, simDt);
-
-            if (_aiController->shouldShoot(enemy, _playerShip))
+            auto &enemy = *it;
+            if (enemy->isDestroyed())
             {
-                spawnEnemyProjectile(enemy, _playerShip);
-            }
-            ++it;
-        }
-    }
-
-    // If no more enemies, enter next wave
-    if (_enemies.size() == 0)
-    {
-        _wave += 1;
-        _wavetimer = 0.0f;
-        _canspawn = true;
-    }
-
-    // Apply force on player ship
-    _playerShip->applyForwardForce(num);
-
-    // Delete dead projectiles
-    for (auto it = _projectiles.begin(); it != _projectiles.end();)
-    {
-        auto &proj = *it;
-        if (proj->isDestroyed())
-        {
-            _physicsController->removeObstacle(proj);
-            if (proj->getNode())
-            {
-                proj->getNode()->removeFromParent();
-            }
-            it = _projectiles.erase(it);
-        }
-        else
-        {
-            ++it;
-        }
-    }
-
-    // Delete dead fields
-    for (auto it = _fields.begin(); it != _fields.end();)
-    {
-        auto &field = *it;
-        if (field->isDestroyed())
-        {
-            _physicsController->removeObstacle(field);
-            if (field->getNode())
-            {
-                field->getNode()->removeFromParent();
-            }
-            it = _fields.erase(it);
-        }
-        else
-        {
-            ++it;
-        }
-    }
-
-    // Delete dead obstacles
-    for (auto it = _obstacles.begin(); it != _obstacles.end();)
-    {
-        auto &obs = *it;
-        if (obs->isDestroyed())
-        {
-            _physicsController->removeObstacle(obs);
-            if (obs->getNode())
-            {
-                obs->getNode()->removeFromParent();
-            }
-            it = _obstacles.erase(it);
-        }
-        else
-        {
-            ++it;
-        }
-    }
-
-    // Update ocean card movement logic
-    for (auto& card : _oceanCards) {
-        tuple<float, float, float>& values = card.sineParams;
-        float& phase = get<2>(values);
-        phase += simDt * get<1>(values);
-        while (phase > 2 * M_PI) phase -= 2 * M_PI; // Ensure phase within range
-    }
-    
-    //// Iceberg spell: tap on ocean to place an iceberg obstacle.
-    //if (numIce > 0 && _inputController->didTap())
-    //{
-    //    Vec2 tap = _inputController->getTapPos();
-    //    bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-    //                      tap.y >= _screenSize.height * 0.5f);
-    //    if (!ignoreTap)
-    //    {
-    //        tap.y = _screenSize.height - tap.y;
-    //        Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
-
-    //        // Delay placing multiple icebergs based on the number of ice wizards.
-    //        float delayBetween = 0.15f; // seconds
-    //        for (int i = 0; i < numIce; i++)
-    //        {
-    //            PendingIceberg p;
-    //            p.position = tapWorld;
-    //            p.timer = static_cast<float>(i) * delayBetween;
-    //            _pendingIcebergs.push_back(p);
-    //        }
-    //    }
-    //}
-
-    // Spawn pending icebergs whose timers have elapsed
-    for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
-    {
-        it->timer -= simDt;
-        if (it->timer <= 0.0f)
-        {
-            spawnIceberg(it->position);
-            it = _pendingIcebergs.erase(it);
-        }
-        else
-        {
-            ++it;
-        }
-    }
-
-    // Update physics world, get collision reports
-    vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
-
-    if (_playerShip->wasHit())
-    {
-        CULog("OW I WAS HIT");
-        _deckController->removeWizard(1);
-
-        Vec2 src;
-        if (_playerShip->consumePendingHitSource(src))
-        {
-            Vec2 p = _playerShip->getPosition();
-            Vec2 away = p - src;
-            if (away.lengthSquared() < 1e-4f) {
-                away.set(1.0f, 0.0f);
-            } else {
-                away.normalize();
-            }
-            spawnSwimmingWizard(p + away * 2.0f, away * 7.0f);
-        }
-    }
-
-    // Do collision resolutions (add things)
-    for (auto it = toAdd.begin(); it != toAdd.end();)
-    {
-        switch ((*it)->getFilterData().categoryBits)
-        {
-        case PhysicsController::CollisionCategory::ENEMY:
-            _enemies.push_back(std::dynamic_pointer_cast<Enemy>(*it));
-            break;
-        case PhysicsController::CollisionCategory::FIELD:
-            break;
-        case PhysicsController::CollisionCategory::OBSTACLE:
-            break;
-        case PhysicsController::CollisionCategory::PROJECTILE:
-            break;
-        default:
-            break;
-        }
-        it++;
-    }
-
-    // Test for game over states
-
-    // Get player input
-    _inputController->update();
-
-    // Get button presses (if needed)
-
-    // Update deck/spell cast as needed (based on player input)
-    if (_deckIsOpen)
-    {
-        // All deck player inputs here
-        _deckController->preUpdate(dt);
-    }
-    else
-    {
-        // All ocean player inputs here
-        // Apply a rotational force based on joystick direction
-        Vec2 dir = _inputController->getLeftStick().getNormalization();
-        _playerShip->applyRotationalForce(dir, num/4);
-
-        /* Wind spell: swipe on ocean spawns a moving wind field
-         *
-         * Important: joystick drags also end with a release, which can look like
-         * a swipe. Ignore swipes that start inside the left-joystick region.
-         */
-        if (numWind > 0 && _inputController->didSwipe())
-        {
-            Vec2 swipe = _inputController->getSwipeDelta();
-            Vec2 tap = _inputController->getTapPos();
-            if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
-            {
-                CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",
-                      tap.x, tap.y, swipe.x, swipe.y);
+                Enemy::Type et = enemy->getType();
+                if (et == Enemy::BASIC || et == Enemy::ROWBOAT) {
+                    spawnSwimmingWizard(enemy->getPosition(), Vec2::ZERO);
+                }
+                _physicsController->removeObstacle(enemy);
+                if (enemy->getNode())
+                {
+                    enemy->getNode()->removeFromParent();
+                    it = _enemies.erase(it);
+                }
             }
             else
             {
-                CULog("Wind swipe detected: numWind=%d swipe=(%f,%f) swipeLen2=%f",
-                      numWind, swipe.x, swipe.y, swipe.lengthSquared());
-                if (swipe.lengthSquared() > 1.0f)
+                _aiController->updateEnemy(enemy, _playerShip, simDt);
+                
+                if (_aiController->shouldShoot(enemy, _playerShip))
                 {
-                    swipe.normalize();
-                    // Convert screen Y-down swipe to physics Y-up direction
-                    swipe.y = -swipe.y;
-
-                    auto field = std::make_shared<Field>();
-                    int windFrame = numWind - 1;
-                    if (windFrame < 0)
+                    spawnEnemyProjectile(enemy, _playerShip);
+                }
+                ++it;
+            }
+        }
+        
+        // If no more enemies, enter next wave
+        if (_enemies.size() == 0)
+        {
+            _wave += 1;
+            _wavetimer = 0.0f;
+            _canspawn = true;
+        }
+        
+        // Apply force on player ship
+        _playerShip->applyForwardForce(num);
+        
+        // Delete dead projectiles
+        for (auto it = _projectiles.begin(); it != _projectiles.end();)
+        {
+            auto &proj = *it;
+            if (proj->isDestroyed())
+            {
+                _physicsController->removeObstacle(proj);
+                if (proj->getNode())
+                {
+                    proj->getNode()->removeFromParent();
+                }
+                it = _projectiles.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+        
+        // Delete dead fields
+        for (auto it = _fields.begin(); it != _fields.end();)
+        {
+            auto &field = *it;
+            if (field->isDestroyed())
+            {
+                _physicsController->removeObstacle(field);
+                if (field->getNode())
+                {
+                    field->getNode()->removeFromParent();
+                }
+                it = _fields.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+        
+        // Delete dead obstacles
+        for (auto it = _obstacles.begin(); it != _obstacles.end();)
+        {
+            auto &obs = *it;
+            if (obs->isDestroyed())
+            {
+                _physicsController->removeObstacle(obs);
+                if (obs->getNode())
+                {
+                    obs->getNode()->removeFromParent();
+                }
+                it = _obstacles.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+        
+        // Update ocean card movement logic
+        for (auto& card : _oceanCards) {
+            tuple<float, float, float>& values = card.sineParams;
+            float& phase = get<2>(values);
+            phase += simDt * get<1>(values);
+            while (phase > 2 * M_PI) phase -= 2 * M_PI; // Ensure phase within range
+        }
+        
+        //// Iceberg spell: tap on ocean to place an iceberg obstacle.
+        //if (numIce > 0 && _inputController->didTap())
+        //{
+        //    Vec2 tap = _inputController->getTapPos();
+        //    bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+        //                      tap.y >= _screenSize.height * 0.5f);
+        //    if (!ignoreTap)
+        //    {
+        //        tap.y = _screenSize.height - tap.y;
+        //        Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
+        
+        //        // Delay placing multiple icebergs based on the number of ice wizards.
+        //        float delayBetween = 0.15f; // seconds
+        //        for (int i = 0; i < numIce; i++)
+        //        {
+        //            PendingIceberg p;
+        //            p.position = tapWorld;
+        //            p.timer = static_cast<float>(i) * delayBetween;
+        //            _pendingIcebergs.push_back(p);
+        //        }
+        //    }
+        //}
+        
+        // Spawn pending icebergs whose timers have elapsed
+        for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
+        {
+            it->timer -= simDt;
+            if (it->timer <= 0.0f)
+            {
+                spawnIceberg(it->position);
+                it = _pendingIcebergs.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+        
+        // Update physics world, get collision reports
+        vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
+        
+        if (_playerShip->wasHit())
+        {
+            CULog("OW I WAS HIT");
+            _deckController->removeWizard(1);
+            
+            Vec2 src;
+            if (_playerShip->consumePendingHitSource(src))
+            {
+                Vec2 p = _playerShip->getPosition();
+                Vec2 away = p - src;
+                if (away.lengthSquared() < 1e-4f) {
+                    away.set(1.0f, 0.0f);
+                } else {
+                    away.normalize();
+                }
+                spawnSwimmingWizard(p + away * 2.0f, away * 7.0f);
+            }
+        }
+        
+        // Do collision resolutions (add things)
+        for (auto it = toAdd.begin(); it != toAdd.end();)
+        {
+            switch ((*it)->getFilterData().categoryBits)
+            {
+                case PhysicsController::CollisionCategory::ENEMY:
+                    _enemies.push_back(std::dynamic_pointer_cast<Enemy>(*it));
+                    break;
+                case PhysicsController::CollisionCategory::FIELD:
+                    break;
+                case PhysicsController::CollisionCategory::OBSTACLE:
+                    break;
+                case PhysicsController::CollisionCategory::PROJECTILE:
+                    break;
+                default:
+                    break;
+            }
+            it++;
+        }
+        
+        // Test for game over states
+        
+        // Get player input
+        _inputController->update();
+        
+        // Get button presses (if needed)
+        
+        // Update deck/spell cast as needed (based on player input)
+        if (_deckIsOpen)
+        {
+            // All deck player inputs here
+            _deckController->preUpdate(dt);
+        }
+        else
+        {
+            // All ocean player inputs here
+            // Apply a rotational force based on joystick direction
+            Vec2 dir = _inputController->getLeftStick().getNormalization();
+            _playerShip->applyRotationalForce(dir, num/4);
+            
+            /* Wind spell: swipe on ocean spawns a moving wind field
+             *
+             * Important: joystick drags also end with a release, which can look like
+             * a swipe. Ignore swipes that start inside the left-joystick region.
+             */
+            if (numWind > 0 && _inputController->didSwipe())
+            {
+                Vec2 swipe = _inputController->getSwipeDelta();
+                Vec2 tap = _inputController->getTapPos();
+                if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
+                {
+                    CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",
+                          tap.x, tap.y, swipe.x, swipe.y);
+                }
+                else
+                {
+                    CULog("Wind swipe detected: numWind=%d swipe=(%f,%f) swipeLen2=%f",
+                          numWind, swipe.x, swipe.y, swipe.lengthSquared());
+                    if (swipe.lengthSquared() > 1.0f)
                     {
-                        windFrame = 0;
-                    }
-                    if (windFrame > 3)
-                    {
-                        windFrame = 3;
-                    }
-                    bool windOk = false;
-                    if (_windFieldTexture != nullptr)
-                    {
-                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 1, 1, windFrame);
-                    }
-                    else
-                    {
-                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture);
-                    }
-                    if (windOk)
-                    {
-                        Vec2 origin = _playerShip->getPosition();
-                        float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
-                        float lifetime = 40.0f;
-                        float magnitude = 0.1f * static_cast<float>(numWind);
-
-                        Vec2 pos = origin + swipe * 5;
-                        Vec2 vel = swipe * speed;
-                        float angle = atan2(vel.y, vel.x);
-                        field->spawn(pos, vel, magnitude, lifetime, angle);
-
-                        _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
-                        _fields.push_back(field);
-
-                        if (_topLayer && field->getNode())
+                        swipe.normalize();
+                        // Convert screen Y-down swipe to physics Y-up direction
+                        swipe.y = -swipe.y;
+                        
+                        auto field = std::make_shared<Field>();
+                        int windFrame = numWind - 1;
+                        if (windFrame < 0)
                         {
-                            _topLayer->addChild(field->getNode());
+                            windFrame = 0;
+                        }
+                        if (windFrame > 3)
+                        {
+                            windFrame = 3;
+                        }
+                        bool windOk = false;
+                        if (_windFieldTexture != nullptr)
+                        {
+                            windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 1, 1, windFrame);
+                        }
+                        else
+                        {
+                            windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture);
+                        }
+                        if (windOk)
+                        {
+                            Vec2 origin = _playerShip->getPosition();
+                            float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
+                            float lifetime = 40.0f;
+                            float magnitude = 0.1f * static_cast<float>(numWind);
+                            
+                            Vec2 pos = origin + swipe * 5;
+                            Vec2 vel = swipe * speed;
+                            float angle = atan2(vel.y, vel.x);
+                            field->spawn(pos, vel, magnitude, lifetime, angle);
+                            
+                            _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
+                            _fields.push_back(field);
+                            
+                            if (_topLayer && field->getNode())
+                            {
+                                _topLayer->addChild(field->getNode());
+                            }
                         }
                     }
                 }
             }
-        }
-
-        if (_inputController->didTap())
-        {
-            Vec2 tap = _inputController->getTapPos();
-            const bool rescued = tryRescueSwimmingWizardWithTap(tap);
-            if (!rescued && numIce > 0)
+            
+            if (_inputController->didTap())
             {
-                bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
-                                  tap.y >= _screenSize.height * 0.5f);
-                if (!ignoreTap)
+                Vec2 tap = _inputController->getTapPos();
+                const bool rescued = tryRescueSwimmingWizardWithTap(tap);
+                if (!rescued && numIce > 0)
                 {
-                    Vec2 tapW = tap;
-                    tapW.y = _screenSize.height - tapW.y;
-                    Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
-                    Vec2 offsetFromCenter = tapW - screenCenter;
-                    Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE);
-                    float delayBetween = 0.15f;
-                    for (int i = 0; i < numIce; i++)
+                    bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+                                      tap.y >= _screenSize.height * 0.5f);
+                    if (!ignoreTap)
                     {
-                        PendingIceberg p;
-                        p.position = tapWorld;
-                        p.timer = static_cast<float>(i) * delayBetween;
-                        _pendingIcebergs.push_back(p);
+                        Vec2 tapW = tap;
+                        tapW.y = _screenSize.height - tapW.y;
+                        Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+                        Vec2 offsetFromCenter = tapW - screenCenter;
+                        Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE);
+                        float delayBetween = 0.15f;
+                        for (int i = 0; i < numIce; i++)
+                        {
+                            PendingIceberg p;
+                            p.position = tapWorld;
+                            p.timer = static_cast<float>(i) * delayBetween;
+                            _pendingIcebergs.push_back(p);
+                        }
                     }
                 }
             }
