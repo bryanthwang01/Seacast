@@ -15,8 +15,19 @@ public:
 
 private:
     float PHYSICS_SCALE;
-    std::shared_ptr<scene2::SpriteNode> _node;
-    std::shared_ptr<graphics::Texture> _texture;
+    
+    std::shared_ptr<scene2::SceneNode> _node;
+    std::shared_ptr<scene2::SpriteNode> _shadowNode;
+    std::shared_ptr<scene2::SpriteNode> _fieldNode;
+    
+    float _animationSpeed;
+    float _currFrame;
+    // The number of frames of one angle (columns)
+    float _numFrames;
+    // The number of angles (rows)
+    float _numAngles;
+    int _currDirection;
+    
     Type _type;
     int _lifetime; // -1 means lives forever
     bool _isDestroyed;
@@ -32,10 +43,10 @@ public:
      * @param sheetRows/cols  Sprite sheet grid (e.g. 2x2). Use 1,1 for a single-frame texture.
      * @param frameIndex      Initial frame in the sheet (0 = top-left, row-major).
      */
-    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture,
+    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow,
               int sheetRows = 1, int sheetCols = 1, int frameIndex = 0, float angle = 0.0f);
 
-    std::shared_ptr<cugl::scene2::SpriteNode> getNode() const;
+    std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
 
     Type getType() const;
 

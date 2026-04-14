@@ -9,77 +9,76 @@ using namespace cugl;
 Field::Field() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::WIND), _isDestroyed(false),
                     _magnitude(0), max_magnitude(0), _lifetime(0), max_lifetime(0) {}
 
-bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture,
+bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow,
                  int sheetRows, int sheetCols, int frameIndex, float angle) {
     PHYSICS_SCALE = physics_scale;
     _type = type;
-    _texture = texture;
     if (texture == nullptr) {
         CULog("Field::init failed: texture is null");
         return false;
     }
 
-    // Set up animation frames
-    int rows = std::max(1, sheetRows);
-    int cols = std::max(1, sheetCols);
-    _node = scene2::SpriteNode::allocWithSheet(texture, rows, cols);
-    if (_node == nullptr) {
-        CULog("Field::init failed: node alloc failed");
-        return false;
-    }
-    _node->setAnchor(Vec2::ANCHOR_CENTER);
-    int maxFrame = rows * cols - 1;
-    if (frameIndex < 0) {
-        frameIndex = 0;
-    }
-    if (frameIndex > maxFrame) {
-        frameIndex = maxFrame;
-    }
-    _node->setFrame(frameIndex);
-
-    // Define a simple rectangle for the field physics
-    PolyFactory factory;
-    
-    // Set up physics body
-    float w;
-    float h;
+    float w = 0;
+    float h = 0;
     switch (_type) {
-        case Type::WIND: {
-            //w = screenSize.height * 0.1f / (2 * PHYSICS_SCALE);
-            //h = screenSize.width * 0.1f / (2 * PHYSICS_SCALE);
-            w = h = 3;
+        case WIND:
+            h = 3.0f;
+            w = h/2.0f;
+            _numFrames = 1;
+            _numAngles = 1;
             break;
-        }
-        case Type::WAVE: {
-            //w = screenSize.width * 0.05f / (2 * PHYSICS_SCALE);
-            //h = w;
-            w = h = 2;
+        case WAVE:
+            w = 2.0f;
+            h = w/2.0f;
+            _numFrames = 1;
+            _numAngles = 1;
             break;
-        }
+            
         default:
             break;
     }
-
-    Poly2 rectPoly = factory.makeRect(-w/2.0f, -h/2.0f, w, h);
-
-    // Scale node to match physics units (one cell of the sprite sheet)
-    float w_pix = w * PHYSICS_SCALE;
-    float texW = static_cast<float>(texture->getSize().width);
-    if (texW <= 0.0f) {
-        CULog("Field::init failed: texture width invalid (%f)", texW);
-        return false;
+        
+    // Define a simple circle for the ship shadow
+    PolyFactory factory;
+    Poly2 shadowPoly = factory.makeEllipse(0,0,w,h);
+    
+    _shadowNode = scene2::SpriteNode::allocWithSheet(shadow, 1, 1);
+    _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
+    _shadowNode->setScale(w*PHYSICS_SCALE/shadow->getWidth(), h*PHYSICS_SCALE/shadow->getHeight());
+    
+    _fieldNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
+    _fieldNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
+    _animationSpeed = 0.1f;
+    _currFrame = 0;
+    
+    float scale = h * PHYSICS_SCALE / texture->getHeight();
+    _fieldNode->setScale(scale);
+    
+    _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, 2*(h*PHYSICS_SCALE+_fieldNode->getHeight()/_numAngles));
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
+    _node->addChild(_shadowNode);
+    _node->addChild(_fieldNode);
+    _shadowNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+    
+    switch (_type) {
+        case WIND:
+            _fieldNode->setPosition(_node->getWidth()/2, 3*_node->getHeight()/5);
+            break;
+        case WAVE:
+            _fieldNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+            break;
+            
+        default:
+            break;
     }
-    float cellW = texW / static_cast<float>(cols);
-    float scale = (w_pix) / cellW;
-    _node->setScale(scale);
-    _node->setAngle(angle);
-
-    bool ok = physics2::PolygonObstacle::init(rectPoly);
+    
+    
+    bool ok = physics2::PolygonObstacle::init(shadowPoly);
     if (!ok) {
         CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
         return false;
     }
-
+    
     // Set up physics parameters
     switch (_type) {
     case Type::WIND: {
@@ -121,7 +120,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     return true;
 }
 
-std::shared_ptr<cugl::scene2::SpriteNode> Field::getNode() const {
+std::shared_ptr<cugl::scene2::SceneNode> Field::getNode() const {
     return _node;
 }
 
@@ -141,8 +140,66 @@ void Field::spawn(const Vec2& pos, const Vec2& velocity, float magnitude, float 
 
 void Field::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
+       // _node->setPosition(getPosition() * PHYSICS_SCALE);
+        //_node->setAngle(getAngle());
+        
+        //Pick angle
+        float range = 2*M_PI/_numAngles;
+        float a = getAngle();
+        while (a < 0) a += 2.0f * M_PI;
+        while (a > 2*M_PI) a -= 2.0f * M_PI;
+        float prevDirection = _currDirection;
+        
+        if (_type == WIND){
+            if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
+                _currDirection = 0;
+                _shadowNode->setAngle(0);
+            }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
+                _currDirection = 1;
+                _shadowNode->setAngle(M_PI/6);
+            }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north
+                _currDirection = 2;
+                _shadowNode->setAngle(M_PI_2);
+            }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 3){ // north west
+                _currDirection = 3;
+                _shadowNode->setAngle(5*M_PI/6);
+            }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 4){ // west
+                _currDirection = 4;
+                _shadowNode->setAngle(0);
+            }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south west
+                _currDirection = 5;
+                _shadowNode->setAngle(7*M_PI/6);
+            }else if (a >= range/2 + 5*range && a < range/2 + 6*range && _currDirection != 6){ // south
+                _currDirection = 6;
+                _shadowNode->setAngle(3*M_PI_2);
+            }else if (a >= range/2 + 6*range && a < range/2 + 7*range && _currDirection != 7){ // south east
+                _currDirection = 7;
+                _shadowNode->setAngle(11*M_PI/6);
+            }
+        } else if(_type == WAVE){
+            if (_currDirection != 0){ //east
+                
+            }else if (_currDirection != 1){ //west
+               
+            }
+        }
+        
+        _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
+        _currFrame += _animationSpeed;
+        if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
+            _currFrame = _currDirection;
+           
+        }
+        
+        _currFrame = 0; //TEMPORARY
+        _fieldNode->setFrame(_currFrame);
+        
         _node->setPosition(getPosition() * PHYSICS_SCALE);
-        _node->setAngle(getAngle());
+        
+        _node->setPriority(_node->getPositionY());
+        _shadowNode->setPriority(_node->getPositionY());
+        _fieldNode->setPriority(_node->getPositionY());
+        
     }
     if (_lifetime == 0 || max_lifetime == 0) _isDestroyed = true;
     else if (_lifetime > 0) {

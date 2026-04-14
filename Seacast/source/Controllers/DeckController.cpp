@@ -109,26 +109,30 @@ void DeckController::setBounds(Size bound) {
 
     // Bottom Left (Time)
     auto blNode = scene2::PolygonNode::allocWithPoly(boundsPoly);
+    blNode->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
     blNode->setColor(boundsColor);
     blNode->setPosition(0, 0);
     _node->addChild(blNode);
 
     // Bottom Right (Ice)
     auto brNode = scene2::PolygonNode::allocWithPoly(boundsPoly);
+    brNode->setAnchor(Vec2::ANCHOR_BOTTOM_RIGHT);
     brNode->setColor(boundsColor);
-    brNode->setPosition(_screenSize.width - _bounds.width, 0);
+    brNode->setPosition(_screenSize.width, 0);
     _node->addChild(brNode);
 
     // Top Left (Speed)
     auto tlNode = scene2::PolygonNode::allocWithPoly(boundsPoly);
+    tlNode->setAnchor(Vec2::ANCHOR_TOP_LEFT);
     tlNode->setColor(boundsColor);
-    tlNode->setPosition(0, _screenSize.height - _bounds.height);
+    tlNode->setPosition(0, _screenSize.height);
     _node->addChild(tlNode);
 
     // Top Right (Wind)
     auto trNode = scene2::PolygonNode::allocWithPoly(boundsPoly);
+    trNode->setAnchor(Vec2::ANCHOR_TOP_RIGHT);
     trNode->setColor(boundsColor);
-    trNode->setPosition(_screenSize.width - _bounds.width, _screenSize.height - _bounds.height);
+    trNode->setPosition(_screenSize.width, _screenSize.height);
     _node->addChild(trNode);
 }
 
@@ -326,7 +330,7 @@ void DeckController::addWizard(){
     Vec2 center = Vec2(_node->getSize().width / 2, _node->getSize().height / 2);
     // TODO: create a spawn buffer size, add the wizard to the closest position to the center not within spawn buffer of another wizard
     Vec2 pos = center;
-    float buffer = _wizardRadius * 2.5f; // Safe distance between wizards
+    float buffer = _wizardRadius * 1.5f; // Safe distance between wizards
 
     // Spiral search to find an empty spot
     bool spotFound = false;

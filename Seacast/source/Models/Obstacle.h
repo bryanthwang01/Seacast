@@ -15,17 +15,21 @@ public:
 
 private:
     float PHYSICS_SCALE;
-    std::shared_ptr<cugl::scene2::SceneNode> _node;
-    //std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
-    std::shared_ptr<cugl::graphics::Texture> _texture;
+    
+    std::shared_ptr<scene2::SceneNode> _node;
+    std::shared_ptr<scene2::SpriteNode> _shadowNode;
+    std::shared_ptr<scene2::SpriteNode> _obstacleNode;
+    
     Type _type;
+    int _maxLifetime;
     int _lifetime; // -1 means lives forever
+    float _alpha;
     bool _isDestroyed;
 
 public:
     Obstacle();
 
-    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
+    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow);
 
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
 

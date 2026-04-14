@@ -40,7 +40,8 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _shipTexture = assets->get<cugl::graphics::Texture>("ship");
     _playerShipTexture = assets->get<cugl::graphics::Texture>("player ship");
     _basicEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
-    _windFieldTexture = assets->get<cugl::graphics::Texture>("wind field temp");
+    _rowboatEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
+    _forceFieldTexture = assets->get<cugl::graphics::Texture>("force field");
     _iceFieldTexture = assets->get<cugl::graphics::Texture>("ice field temp");
     _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
     _deckTexture = assets->get<cugl::graphics::Texture>("deck");
@@ -199,7 +200,8 @@ void GameplayController::reset()
 
     _deckController = std::make_shared<DeckController>();
     _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture, _deckTopTexture);
-    _deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
+    _deckController->setBounds(cugl::Size(_screenSize.width / 2.8, _screenSize.height / 2.45f));
+    _deckController->preUpdate(0);
     _hud->addChild(_deckController->getNode());
 
     // This will eventually be removed
@@ -295,7 +297,7 @@ void GameplayController::startGameplay()
     // Initialize one ROWBOAT enemy near the player for testing
     {
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
-        enemy->init(Enemy::ROWBOAT, _screenSize, PHYSICS_SCALE, _shipTexture);
+        enemy->init(Enemy::ROWBOAT, _screenSize, PHYSICS_SCALE, _rowboatEnemyTexture, _shadowTexture);
 
         cugl::Vec2 rowboatSpawnPos = _playerSpawnPosition + cugl::Vec2(9.0f, 0.0f);
 
@@ -317,7 +319,7 @@ void GameplayController::startGameplay()
     for (int i = 0; i < _enemySpawnPositions.size(); i++)
     {
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
-        enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _basicEnemyTexture);
+        enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _basicEnemyTexture, _shadowTexture);
         enemy->spawn(_enemySpawnPositions[i], Vec2::ZERO);
         enemy->setMoveSpeed(1.0f);
         enemy->setShootCooldown(5.0f);
@@ -336,7 +338,7 @@ void GameplayController::startGameplay()
     {
         std::printf("Obstacle");
         std::shared_ptr<Obstacle> obstacle = std::make_shared<Obstacle>();
-        obstacle->init(Obstacle::ROCK, _screenSize, PHYSICS_SCALE, _obstacleTexture);
+        obstacle->init(Obstacle::ROCK, _screenSize, PHYSICS_SCALE, _obstacleTexture, _shadowTexture);
         obstacle->spawn(_obstaclePositions[i]);
         _obstacles.emplace_back(obstacle);
         _physicsController->addObstacle(obstacle);
@@ -505,6 +507,7 @@ void GameplayController::update(float dt)
         _deckController->removeWizard(1);
 
         Vec2 src;
+        CULog("was hit!!");
         if (_playerShip->consumePendingHitSource(src))
         {
             Vec2 p = _playerShip->getPosition();
@@ -514,7 +517,8 @@ void GameplayController::update(float dt)
             } else {
                 away.normalize();
             }
-            spawnSwimmingWizard(p + away * 2.0f, away * 7.0f);
+            CULog("spawn wiz!");
+            spawnSwimmingWizard(p + away * 5.0f, away * 10.0f);
         }
     }
 
@@ -624,13 +628,13 @@ void GameplayController::update(float dt)
                     windFrame = 3;
                 }
                 bool windOk = false;
-                if (_windFieldTexture != nullptr)
+                if (_forceFieldTexture != nullptr)
                 {
-                    windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 1, 1, windFrame);
+                    windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _forceFieldTexture, _shadowTexture, 1, 1, windFrame);
                 }
                 else
                 {
-                    windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture);
+                    windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture, _shadowTexture);
                 }
                 if (windOk)
                 {
@@ -841,10 +845,12 @@ void GameplayController::spawnSwimmingWizard(const Vec2 &worldPos, const Vec2 &v
     if (_physicsController == nullptr || _swimmingWizardTexture == nullptr) {
         return;
     }
+    CULog("try spawn swimming wizard");
     auto wiz = std::make_shared<Projectile>();
-    if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _swimmingWizardTexture)) {
+    if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _swimmingWizardTexture, _shadowTexture)) {
         return;
     }
+    CULog("spawn swimming wizard");
     float ang = M_PI_2;
     if (velWorld.lengthSquared() > 1e-6f) {
         ang = std::atan2(velWorld.y, velWorld.x);
@@ -934,7 +940,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
 
     // TODO: use projectile init and then spawn methods for this
     std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>();
-    projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _projectileTexture);
+    projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _projectileTexture, _shadowTexture);
     projectile->spawn(spawnPos, aimDir * projectileSpeed, -1, angle);
 
     _physicsController->addObstacle(projectile);
@@ -981,7 +987,7 @@ void GameplayController::spawnIceberg(const Vec2 &position)
     if (_iceFieldTexture != nullptr)
     {
         // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
-        iceOk = iceberg->init(Obstacle::Type::ICEBERG, _screenSize, PHYSICS_SCALE, _iceFieldTexture);
+        iceOk = iceberg->init(Obstacle::Type::ICEBERG, _screenSize, PHYSICS_SCALE, _iceFieldTexture, _shadowTexture);
     }
     if (iceOk) {
         CULog("spawn iceberg");
@@ -1021,7 +1027,7 @@ void GameplayController::spawnWave(int wave)
             type = Enemy::EAGLE;
         else
             throw runtime_error("No corrisponding type");
-        enemy->init(type, _screenSize, PHYSICS_SCALE, _basicEnemyTexture);
+        enemy->init(type, _screenSize, PHYSICS_SCALE, _basicEnemyTexture,_shadowTexture);
         Vec2 at = clampSpawnToWorld(Vec2(spawn.posx, spawn.posy), _worldSize, 2.5f);
         enemy->spawn(at, Vec2::ZERO);
         enemy->setMoveSpeed(1.0f); // TODO: change the hard code

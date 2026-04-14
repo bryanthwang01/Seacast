@@ -138,7 +138,7 @@ bool PlayerShip::hit() {
         _hitCooldown = _hitCooldownMax;
         return true;
     }
-    _hasPendingHitSource = false;
+    //_hasPendingHitSource = false;
     return false;
 }
 
@@ -163,40 +163,40 @@ void PlayerShip::updateNodeAndLogic(float dt) {
         float prevDirection = _currDirection;
         bool west = _prevWest;
 
-        if ((a < range/2 || a >= 2*M_PI - range/2)){ //east
+        if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
             _currDirection = 0;
             west = false;
             _shadowNode->setAngle(0);
             _shipNode->setPosition(_node->getWidth()/2,_node->getHeight()/2);
-        }else if (a >= range/2 && a < range/2 + range){ //north east
+        }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
             _currDirection = 1;
             west = false;
             _shadowNode->setAngle(M_PI/6);
             _shipNode->setPosition(_node->getWidth()/2, _node->getHeight()/2+1);
-        }else if (a >= range/2 + range && a < range/2 + 2*range){ // north
+        }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north
             _currDirection = 2;
             _shadowNode->setAngle(M_PI_2);
             _shipNode->setPosition(_node->getWidth()/2 - 12, _node->getHeight()/2 -_node->getHeight()/8);
-        }else if (a >= range/2 + 2*range && a < range/2 + 3*range){ // north west
+        }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 1){ // north west
             _currDirection = 1;
             west = true;
             _shadowNode->setAngle(5*M_PI/6);
             _shipNode->setPosition(_node->getWidth()/2, _node->getHeight()/2+1);
-        }else if (a >= range/2 + 3*range && a < range/2 + 4*range){ // west
+        }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 0){ // west
             _currDirection = 0;
             west = true;
             _shadowNode->setAngle(M_PI);
-            _shipNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-        }else if (a >= range/2 + 4*range && a < range/2 + 5*range){ // south west
+            _shipNode->setPosition(_node->getWidth()/2, _node->getHeight()/3);
+        }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south west
             _currDirection = 3;
             west = true;
             _shadowNode->setAngle(7*M_PI/6 - 0.05);
-            _shipNode->setPosition(_node->getWidth()/2 - 10, _node->getHeight()/2);
+            _shipNode->setPosition(_node->getWidth()/2 - 10, _node->getHeight()/4);
         }else if (a >= range/2 + 5*range && a < range/2 + 6*range){ // south
             _currDirection = 4;
             _shadowNode->setAngle(3*M_PI_2);
             _shipNode->setPosition(_node->getWidth()/2 - 12,_node->getHeight()/2 -_node->getHeight()/8);
-        }else if (a >= range/2 + 6*range && a < range/2 + 7*range){ // south east
+        }else if (a >= range/2 + 6*range && a < range/2 + 7*range && _currDirection != 3){ // south east
             _currDirection = 3;
             west = false;
             _shadowNode->setAngle(11*M_PI/6 + 0.05);
@@ -240,4 +240,5 @@ void PlayerShip::updateNodeAndLogic(float dt) {
         _wasHit = false;
         if (onHitCooldown()) _hitCooldown--;
     }
+    
 }

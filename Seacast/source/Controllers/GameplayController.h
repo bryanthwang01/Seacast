@@ -169,8 +169,9 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _shipTexture;
     std::shared_ptr<cugl::graphics::Texture> _playerShipTexture;
     std::shared_ptr<cugl::graphics::Texture> _basicEnemyTexture;
+    std::shared_ptr<cugl::graphics::Texture> _rowboatEnemyTexture;
     /** 2x2 sprite sheets for wind / ice fields (see assets.json "wind field temp", "ice field temp"). */
-    std::shared_ptr<cugl::graphics::Texture> _windFieldTexture;
+    std::shared_ptr<cugl::graphics::Texture> _forceFieldTexture;
     std::shared_ptr<cugl::graphics::Texture> _iceFieldTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanCardTexture;
