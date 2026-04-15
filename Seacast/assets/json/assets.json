@@ -94,6 +94,13 @@
             "size": 50
         }
     },
+    "sounds" : {
+        "game track 1" : {
+            "type": "sample",
+            "file": "sounds/game1.ogg",
+            "stream": true
+        }
+    },
     "widgets": {
         "uibutton": "widgets/button.json",
         "textbutton": "widgets/textbutton.json",

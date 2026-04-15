@@ -1,8 +1,12 @@
 #include "SCApp.h"
+#include <stdio.h>
+#include <cugl/audio/CUAudioEngine.h>
+#include <cugl/audio/CUAudioQueue.h>
 
 using namespace cugl;
 using namespace cugl::graphics;
 using namespace cugl::scene2;
+using namespace audio;
 
 #define GAME_WIDTH  1280
 #define GAME_HEIGHT 720
@@ -41,6 +45,7 @@ void SeacastApp::onStartup() {
     _assets->attach<JsonValue>(JsonLoader::alloc()->getHook());
     _assets->attach<WidgetValue>(WidgetLoader::alloc()->getHook());
     _assets->attach<scene2::SceneNode>(Scene2Loader::alloc()->getHook());
+    _assets->attach<Sound>(SoundLoader::alloc()->getHook());
     _assets->loadDirectory("json/loading.json");
 
     _level = JsonReader::alloc("json/Ocean Map 1.json")->readJson();
@@ -51,7 +56,11 @@ void SeacastApp::onStartup() {
     _loading.init(_assets, "json/assets.json");
     _loading.setSpriteBatch(_batch);
     _loading.start();
-
+    AudioEngine::start();
+    AudioEngine::get()->getMusicQueue()->setListener([this](const std::string id, bool succes) {
+            });
+            AudioEngine::get()->setListener([this](const std::string key, bool succes) {
+            });
     Application::onStartup();
 }
 
@@ -65,16 +74,16 @@ void SeacastApp::onShutdown() {
     _batch  = nullptr;
 
     Input::deactivate<Mouse>();
-
+    AudioEngine::stop();
     Application::onShutdown();
 }
 
-void SeacastApp::onSuspend() {}
-void SeacastApp::onResume()  {}
+void SeacastApp::onSuspend() {AudioEngine::get()->pause();}
+void SeacastApp::onResume()  {AudioEngine::get()->resume();}
 
 void SeacastApp::update(float dt) {
     if (!_loaded && _loading.isActive()) {
-        CULog("loading");
+        CULog("loading %f", _loading.getProgress());
         _loading.update(dt);
 
     } else if (!_loaded) {
@@ -171,6 +180,8 @@ void SeacastApp::update(float dt) {
                             _game.setActive(false);
                             _game.dispose();
                             setDeterministic(false);
+                            
+                            AudioEngine::get()->pause();
 
                             _scene = MENU;
                             _menu.init(_assets);

@@ -1,11 +1,14 @@
 #include "GameplayController.h"
 #include <cmath>
 #include <cstdlib>
+#include <cugl/audio/CUAudioEngine.h>
+#include <cugl/audio/CUAudioQueue.h>
 
 namespace
 {
 
     using namespace cugl;
+using namespace audio;
 
     /**
      * Physics world is Rect(Vec2::ZERO, worldSize) — same as PhysicsController::init.
@@ -63,6 +66,8 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
 
     _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
+    
+    _buffer.push_back(assets->get<Sound>("game track 1"));
 }
 
 void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level)
@@ -266,6 +271,11 @@ void GameplayController::reset()
     }
 
     initializeOceanCards();
+    //Start music
+    //AudioEngine::get()->pause();
+    AudioEngine::get()->getMusicQueue()->enqueue(_buffer[0]);
+    //AudioEngine::get()->play("game track 1",_buffer[0],false,1.0,true);
+    AudioEngine::get()->resume();
 }
 
 void GameplayController::initializeOceanCards()

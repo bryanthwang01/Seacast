@@ -227,6 +227,9 @@ private:
     
     //Safe area for tapping the ship
     Size _safeArea;
+    
+    /** The audio buffers*/
+        std::vector<std::shared_ptr<cugl::audio::Sound>> _buffer;
 };
 
 #endif

@@ -7,8 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5107EF502F8FA80300B67DAD /* libcugl-audio.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EBAD58392C3CAC1700B77A34 /* libcugl-audio.a */; };
 		AB1ECF72041B5B548912DAFD /* json in Resources */ = {isa = PBXBuildFile; fileRef = AAA65345A24E57179F4BB2EB /* json */; };
 		AB42CD73D8735ECFA7B7FFCA /* widgets in Resources */ = {isa = PBXBuildFile; fileRef = AAC9BCB2A6545CD49505E5C1 /* widgets */; };
+		AB51D264B14C5CF5A54C34AE /* sounds in Resources */ = {isa = PBXBuildFile; fileRef = AA6281555ACE5DC983CD17DE /* sounds */; };
 		ABA1B5035A0551B989009EBC /* fonts in Resources */ = {isa = PBXBuildFile; fileRef = AA498C90E97456928DBCE579 /* fonts */; };
 		ABF9657C72E255AE843B7659 /* textures in Resources */ = {isa = PBXBuildFile; fileRef = AA29F770BBE7550BB7E91663 /* textures */; };
 		BB02883D95A551B48210AA9F /* Enemy.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA37EDDE821F5F7AAAAFCE0B /* Enemy.cpp */; };
@@ -150,6 +152,7 @@
 /* Begin PBXFileReference section */
 		AA29F770BBE7550BB7E91663 /* textures */ = {isa = PBXFileReference; lastKnownFileType = folder; path = textures; sourceTree = "<group>"; };
 		AA498C90E97456928DBCE579 /* fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = fonts; sourceTree = "<group>"; };
+		AA6281555ACE5DC983CD17DE /* sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = sounds; sourceTree = "<group>"; };
 		AAA65345A24E57179F4BB2EB /* json */ = {isa = PBXFileReference; lastKnownFileType = folder; path = json; sourceTree = "<group>"; };
 		AAC9BCB2A6545CD49505E5C1 /* widgets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = widgets; sourceTree = "<group>"; };
 		BA01EEC30A4B5B14A0AE2517 /* DeckController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = DeckController.cpp; sourceTree = "<group>"; };
@@ -230,6 +233,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5107EF502F8FA80300B67DAD /* libcugl-audio.a in Frameworks */,
 				EBAD58472C3CAC2700B77A34 /* libcugl-core.a in Frameworks */,
 				EBAD58492C3CAC2700B77A34 /* libcugl-graphics.a in Frameworks */,
 				EBAD584C2C3CAC2700B77A34 /* libcugl-scene2.a in Frameworks */,
@@ -424,6 +428,7 @@
 			isa = PBXGroup;
 			children = (
 				AA29F770BBE7550BB7E91663 /* textures */,
+				AA6281555ACE5DC983CD17DE /* sounds */,
 				AAA65345A24E57179F4BB2EB /* json */,
 				AA498C90E97456928DBCE579 /* fonts */,
 				AAC9BCB2A6545CD49505E5C1 /* widgets */,
@@ -576,6 +581,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				ABF9657C72E255AE843B7659 /* textures in Resources */,
+				AB51D264B14C5CF5A54C34AE /* sounds in Resources */,
 				AB1ECF72041B5B548912DAFD /* json in Resources */,
 				ABA1B5035A0551B989009EBC /* fonts in Resources */,
 				AB42CD73D8735ECFA7B7FFCA /* widgets in Resources */,
