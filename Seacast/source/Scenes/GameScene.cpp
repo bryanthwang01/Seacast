@@ -98,11 +98,21 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
                 _pauseRequested = true;
             } });
         
-        _wizardUI = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.left.wizards"));
-        if (_wizardUI != nullptr){
-            _wizardUI->setVisible(true);
+        _totalWizards = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("game ui.left.number"));
+        if (_totalWizards != nullptr){
+            _totalWizards->setVisible(true);
             CULog("Wizard UI good");
+        }else{
+            CULog("Wizard UI BAD");
         }
+        _wizardIcon = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.left.wizards"));
+        if (_wizardIcon != nullptr){
+            _wizardIcon->setVisible(true);
+            CULog("Wizard UI good");
+        }else{
+            CULog("Wizard UI BAD");
+        }
+        
         
     }
 
@@ -190,7 +200,8 @@ void GameScene::preUpdate(float dt)
         if (_enemiesRemaining->isVisible()){
             _enemiesRemaining->setVisible(false);
         }
-        _wizardUI->setVisible(false);
+        _totalWizards->setVisible(false);
+        _wizardIcon->setVisible(false);
     }else{
         if (!_wave->isVisible()){
             _wave->setVisible(true);
@@ -200,8 +211,9 @@ void GameScene::preUpdate(float dt)
             _enemiesRemaining->setVisible(true);
         }
         _enemiesRemaining->setText("Enemies: " + to_string(_gameplayController.getEnemiesRemaining()));
-        _wizardUI->setVisible(true);
-        updateWizardUI();
+        _totalWizards->setVisible(true);
+        _wizardIcon->setVisible(true);
+        _totalWizards->setText("x" + to_string(_gameplayController.getWizardNum()));
     }
     
     

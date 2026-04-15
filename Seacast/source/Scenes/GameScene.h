@@ -30,7 +30,8 @@ protected:
     
     std::shared_ptr<cugl::scene2::Label> _wave;
     std::shared_ptr<cugl::scene2::Label> _enemiesRemaining;
-    std::shared_ptr<cugl::scene2::SceneNode> _wizardUI;
+    std::shared_ptr<cugl::scene2::Label> _totalWizards;
+    std::shared_ptr<cugl::scene2::SceneNode> _wizardIcon;
 
     /**Whether the game is paused */
     bool _isPaused;

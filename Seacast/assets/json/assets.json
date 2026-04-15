@@ -566,7 +566,6 @@
             "type": "Node",
             "format": {
                 "type": "Float",
-                "orientation": "horizontal",
                 "x_alignment": "center",
                 "y_alignment": "middle"
             },
@@ -590,20 +589,37 @@
                         "wizards": {
                             "type": "Widget",
                             "data": {
-                                "key": "wizard row",
+                                "key": "wizard",
                                 "variables": {
                                 }
                             },
-                            "layout" : {
-                                "x_anchor": "center",
-                                "y_anchor": "middle",
-                                "padding": [30, 0, 0, 30]                        
+                            "layout": {
+                                "priority": 0,
+                                "padding": [40, 0, 0, 40]
+                            }
+                        },
+                        "number": {
+                            "type": "Label",
+                            "data": {
+                                "anchor": [0, 1],
+                                "size": [200, 150],
+                                "position": [0, 0],
+                                "angle": 0,
+                                "visible": true,
+                                "font": "trade windsRegular95",
+                                "text": "",
+                                "foreground": "#ffffff",
+                                "background": "#000000aa",
+                                "padding": [0, 0, 0, 0],
+                                "valign": "middle",
+                                "halign": "center"
+                            },
+                            "children": {},
+                            "layout": {
+                                "priority": 0,
+                                "padding": [1, 0, 0, 40]
                             }
                         }
-                    },
-                    "layout": {
-                        "priority": 0,
-                        "padding": [40, 40, 0, 0]
                     }
                 },
                 "middle": {

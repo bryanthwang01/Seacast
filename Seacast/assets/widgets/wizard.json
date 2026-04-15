@@ -1,22 +1,57 @@
-{
+{ 
     "variables" : {
     },
     "contents": {
-        "type": "Image",
+        "type": "Node",
+        "format": {
+            "type": "Anchored"
+        },
         "data": {
-            "texture": "wizard ui",
             "anchor": [0, 1],
-            "size": [150, 126],
+            "size": [150, 150],
             "angle": 0,
             "position": [0, 0],
             "visible": true
         },
-        "layout": {
-            "x_anchor": "center",
-            "y_anchor": "middle",
-            "absolute": false,
-            "x_offset": 0,
-            "y_offset": 0
+        "children": {
+            "back": {
+                "type": "Polygon",
+                "data": {
+                    "anchor": [0.5, 0.5],
+                    "size": [150, 150],
+                    "angle": 0,
+                    "position": [0, 0],
+                    "visible": true,
+                    "color": "#000000aa"
+                },
+                "layout": {
+                    "x_anchor": "center",
+                    "y_anchor": "middle",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": 0
+                }
+                
+            },
+            "wiz": {
+                "type": "Image",
+                "data": {
+                    "texture": "wizard ui",
+                    "anchor": [0.5, 0.5],
+                    "size": [150, 126],
+                    "angle": 0,
+                    "position": [0, 0],
+                    "visible": true
+                },
+                "layout": {
+                    "x_anchor": "center",
+                    "y_anchor": "middle",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": 0
+                }
+                
+            }
         }
     }
 }
