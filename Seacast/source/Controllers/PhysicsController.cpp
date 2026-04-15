@@ -233,10 +233,17 @@ void PhysicsController::enemyCollision(
         break;
     }
     case CollisionCategory::OBSTACLE:
-    case CollisionCategory::WALL:
-    case CollisionCategory::ENEMY:
         enemy->setDestroyed(true);
         break;
+    case CollisionCategory::WALL:
+        enemy->setDestroyed(true);
+        break;
+    case CollisionCategory::ENEMY: {
+        Enemy* enemy2 = dynamic_cast<Enemy*>(other);
+        enemy->setDestroyed(true);
+        enemy2->setDestroyed(true);
+        break;
+    }
     default:
         break;
     }
