@@ -122,14 +122,11 @@ void SeacastApp::update(float dt) {
                     _game.setActive(true);
                     _game.open();
                     _scene = GAME;
-                    // Start deterministic loop immediately
                     setDeterministic(true);
                 }
                 break;
 
             case GAME:
-                // When paused, update() handles pause/settings logic
-                // (deterministic loop is off when paused)
                 if (_game.isOpen() && _game.isPaused()) {
                     CULog("game paused");
 
@@ -147,14 +144,42 @@ void SeacastApp::update(float dt) {
                     } else {
                         _pause.update(dt);
 
+                        // Resume
                         if (!_pause.isOpen()) {
-                            // Resume: re-enable game, restart deterministic loop
                             _game.resume();
                             setDeterministic(true);
                         }
+
+                        // Restart
+                        if (_pause.isRestartRequested()) {
+                            _pause.clearRestartRequest();
+                            _pause.close();
+                            _game.setActive(false);
+                            _game.dispose();
+
+                            _game.init(_assets, _level, _wave);
+                            _game.setSpriteBatch(_batch);
+                            _game.setActive(true);
+                            _game.open();
+                            setDeterministic(true);
+                        }
+
+                        // Exit to menu
+                        if (_pause.isExitRequested()) {
+                            _pause.clearExitRequest();
+                            _pause.close();
+                            _game.setActive(false);
+                            _game.dispose();
+                            setDeterministic(false);
+
+                            _scene = MENU;
+                            _menu.init(_assets);
+                            _menu.setSpriteBatch(_batch);
+                            _menu.setActive(true);
+                            _menu.open();
+                        }
                     }
                 } else if (!_game.isOpen()) {
-                    // Game exited — back to menu
                     _game.setActive(false);
                     _game.dispose();
                     setDeterministic(false);
@@ -172,22 +197,17 @@ void SeacastApp::update(float dt) {
     }
 }
 
-/**
- * preUpdate runs inside the deterministic loop, AFTER input is polled.
- * Button callbacks fire before this, so _pauseRequested is already set here.
- */
 void SeacastApp::preUpdate(float dt) {
     if (_scene != GAME || !_game.isOpen()) {
         setDeterministic(false);
         return;
     }
 
-    // Pause button was pressed this frame — handle it before game logic
     if (_game.isPauseRequested()) {
         CULog("game paused");
         _game.pauseGame();
         _pause.open();
-        setDeterministic(false);  // stop deterministic loop while paused
+        setDeterministic(false);
         return;
     }
 
