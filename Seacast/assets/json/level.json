@@ -1,40 +1,31 @@
 {
-    "levels":[
-                [
-                    {
-                        "x": 100,
-                        "y": 200,
-                        "type": "RowBoat"
-                    },
-                    {
-                        "x": 200,
-                        "y": 300,
-                        "type": "RowBoat"
-                    }
-                ],
-                [
-                    {
-                        "x": 100,
-                        "y": 200,
-                        "type": "RowBoat"
-                    },
-                    {
-                        "x": 200,
-                        "y": 300,
-                        "type": "RowBoat"
-                    }
-                ],
-                [
-                    {
-                        "x": 100,
-                        "y": 200,
-                        "type": "RowBoat"
-                    },
-                    {
-                        "x": 200,
-                        "y": 300,
-                        "type": "RowBoat"
-                    }
-                ]
-            ]
+  "waves": [
+    [
+      { "type": "rowboat" },
+      { "type": "rowboat" },
+      { "type": "rowboat" },
+      { "type": "rowboat" }
+    ],
+    [
+      { "type": "basic" },
+      { "type": "basic" },
+      { "type": "basic" }
+    ],
+    [
+      { "type": "rowboat" },
+      { "type": "rowboat" },
+      { "type": "rowboat" },
+      { "type": "basic" },
+      { "type": "basic" }
+    ],
+    [
+      { "type": "rowboat" },
+      { "type": "rowboat" },
+      { "type": "rowboat" },
+      { "type": "rowboat" },
+      { "type": "basic" },
+      { "type": "basic" },
+      { "type": "basic" }
+    ]
+  ]
 }

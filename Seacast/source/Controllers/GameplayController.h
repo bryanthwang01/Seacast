@@ -32,7 +32,7 @@ public:
     void loadLevel(const std::shared_ptr<cugl::JsonValue>& level);
 
     // Get all the info of waves
-    void loadWave(const std::shared_ptr<cugl::JsonValue>& wave);
+    void loadWaveData(const std::shared_ptr<cugl::JsonValue>& wave, int waveIdx=0);
 
     // Initialize the controller
     void init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode>& worldNode,
@@ -74,7 +74,7 @@ public:
      *  1 -> lose
      *  2 -> win
      */
-    int getGameState(){return _deckController->getWizardsNum() == 0 ? 1 : (_enemies.size() == 0 ? 2 : 0); };
+    int getGameState() const;
     
     
 private:
@@ -148,23 +148,38 @@ private:
         float yValue = 0;
     };
 
-    struct EnemySpawn {
-        std::string type;
-        float posx;
-        float posy;
-    };
+
     
     float _oceanGridHeight;
     float _oceanGridWidth;
 
-    float _wave;
-    float _wavetimer;
-    bool _canspawn;
+    // Wave progress info
+    int _wave; // What wave the game is currently on
+    std::vector<std::shared_ptr<Enemy>> _enemyQueue; // List of unspawned enemies for this wave
+
+    float _spawnTimer; // How much time between spawns at each spawn point
+    std::shared_ptr<cugl::JsonValue> _waveData;
+
+    // A point where enemies will spawn in the game
+    struct EnemySpawnPoint {
+        cugl::Vec2 pos; // In physics units
+        float cooldown; // How much time until next enemy can spawn here
+        bool active; // Can this spawn point currently spawn anything?
+    };
+    // Storage of all spawn points in game
+    std::vector<EnemySpawnPoint> _spawnPoints;
+
+    std::vector<cugl::Vec2> _obstaclePositions; // Where obstacles should spawn in a new level
+    std::vector<cugl::Vec2> _enemySpawnPositions; // Where enemy spawn points should be
+    std::vector<cugl::Vec2> _borderPositions; // Where border blocks should spawn in a new level (ignored for now)
+    cugl::Vec2 _playerSpawnPosition; // Where the player should spawn in a new level
+    //std::vector<std::vector<EnemySpawn>> _waveSpawn;
 
     /** Placeholder: periodic incoming waves until level spawn is wired (seconds). */
     float _incomingWaveTimer;
     bool _incomingWaveNextFromLeft;
 
+    // Currently existing game objects
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;
     std::vector<std::shared_ptr<Field>> _fields;
@@ -198,11 +213,6 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _cannonballTexture;
 
     cugl::Size _worldSize; // Physics units
-    std::vector<cugl::Vec2> _obstaclePositions;
-    std::vector<cugl::Vec2> _enemySpawnPositions;
-    std::vector<cugl::Vec2> _borderPositions;
-    cugl::Vec2 _playerSpawnPosition;
-    std::vector<std::vector<EnemySpawn>> _waveSpawn;
 
     // Joystick textures
     std::shared_ptr<cugl::graphics::Texture> _joystickInside;

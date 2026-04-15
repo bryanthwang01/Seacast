@@ -38,10 +38,10 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
     addChild(_ui);
 
     // Initialize gameplay controller - IMPORTANT TO DO THIS BEFORE BUTTON INIT (deck drawn below buttons)
-    _gameplayController = GameplayController();
+    //_gameplayController = GameplayController();
     _gameplayController.loadAssets(assets);
     _gameplayController.loadLevel(level);
-    _gameplayController.loadWave(wave);
+    _gameplayController.loadWaveData(wave);
     _gameplayController.init(getSize(), _world, _hud);
     _gameplayController.startGameplay();
 
