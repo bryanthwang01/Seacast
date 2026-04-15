@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <cugl/cugl.h>
+#include <cmath>
 #include <box2d/box2d.h>
 #include "../Models/Obstacle.h"
 #include "../Models/Projectile.h"
@@ -29,7 +30,7 @@ public:
 private:
 
     const float PHYSICS_SCALE;
-    const Vec2 HIT_VELOCITY = Vec2(1,1);
+    const float HIT_VELOCITY = 4;
 
     shared_ptr<physics2::ObstacleWorld> _world;
     vector<shared_ptr<physics2::BoxObstacle>> walls;
@@ -75,6 +76,9 @@ public:
 
     // Run if either object is an obstacle (no projectiles, fields, or enemies)
     void obstacleCollision(Obstacle* obs, physics2::Obstacle* other);
+    
+    // Run if either object is an obstacle (no projectiles, fields, or enemies)
+    void wallCollision(cugl::physics2::BoxObstacle* wall, physics2::Obstacle* other);
     
     bool testForCollision(b2Fixture* a, b2Fixture* b);
     

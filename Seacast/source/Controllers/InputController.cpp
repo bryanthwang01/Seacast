@@ -222,7 +222,7 @@ void InputController::update() {
         }
         
         if (_tapPos.y >= 2*_screenSize.height/3) {
-            if (_tapPos.x <= _screenSize.width/3.5 && _tapPos.x >= _joystickRadius){
+            if (_tapPos.x <= _screenSize.width/3 && _tapPos.x >= _joystickRadius){
 #ifdef CU_TOUCH_SCREEN
                 _leftStickFinger = _touchID1;
 #else

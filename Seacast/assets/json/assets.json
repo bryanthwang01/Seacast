@@ -27,9 +27,6 @@
         "swimming wizard": {
             "file": "textures/swimming_wizard.png"
         },
-        "ship": {
-            "file": "textures/ship.png"
-        },
         "player ship": {
             "file": "textures/player_ship.png"
         },

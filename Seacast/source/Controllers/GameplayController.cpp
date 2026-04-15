@@ -807,13 +807,10 @@ void GameplayController::update(float dt)
                 Vec2 offsetFromCenter = tapW - screenCenter;
                 Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE / currentScale);
                 float delayBetween = 0.15f;
-                for (int i = 0; i < numIce; i++)
-                {
-                    PendingIceberg p;
-                    p.position = tapWorld;
-                    p.timer = static_cast<float>(i) * delayBetween;
-                    _pendingIcebergs.push_back(p);
-                }
+                PendingIceberg p;
+                p.position = tapWorld;
+                p.timer = static_cast<float>(0) * delayBetween;
+                _pendingIcebergs.push_back(p);
             }
         }
     }

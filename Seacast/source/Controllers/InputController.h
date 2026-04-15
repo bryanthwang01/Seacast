@@ -89,9 +89,9 @@ protected:
     
     //Double tap logic
     /** The largest distance between taps accepted for a double tap in pixels*/
-    static constexpr float DOUBLETAPDIST = 30;
+    static constexpr float DOUBLETAPDIST = 50;
     /** The longest time between taps accepted for a double tap in milliseconds*/
-    static constexpr float DOUBLETAPTIME = 500;
+    static constexpr float DOUBLETAPTIME = 1000;
     /** True if a double tap was detected this frame */
     bool _doubleTap;
     /** Position of the double tap detected this frame */
