@@ -64,13 +64,13 @@
             "file": "textures/resume.png"
         },
         "settings icon": {
-            "file": "textures/resume.png"
+            "file": "textures/settings.png"
         },
         "restart icon": {
-            "file": "textures/resume.png"
+            "file": "textures/restart.png"
         },
         "exit icon": {
-            "file": "textures/resume.png"
+            "file": "textures/exit.png"
         },
         "wizard ui": {
             "file": "textures/wizard_UI.png"

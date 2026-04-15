@@ -68,6 +68,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
     
     _buffer.push_back(assets->get<Sound>("game track 1"));
+    AudioEngine::get()->getMusicQueue()->enqueue(_buffer[0]);
 }
 
 void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level)
@@ -273,7 +274,6 @@ void GameplayController::reset()
     initializeOceanCards();
     //Start music
     //AudioEngine::get()->pause();
-    AudioEngine::get()->getMusicQueue()->enqueue(_buffer[0]);
     //AudioEngine::get()->play("game track 1",_buffer[0],false,1.0,true);
     AudioEngine::get()->resume();
 }

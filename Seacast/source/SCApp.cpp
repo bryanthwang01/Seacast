@@ -181,7 +181,7 @@ void SeacastApp::update(float dt) {
                             _game.dispose();
                             setDeterministic(false);
                             
-                            AudioEngine::get()->pause();
+                            //AudioEngine::get()->pause();
 
                             _scene = MENU;
                             _menu.init(_assets);
