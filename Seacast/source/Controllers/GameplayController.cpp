@@ -189,7 +189,7 @@ void GameplayController::reset()
     _hud->removeAllChildren();
     _deckIsOpen = false;
     transitionState = 0;
-    transitionRate = 1;
+    transitionRate = 2;
     _wave = 0;
     _spawnTimer = 5;
     _incomingWaveTimer = 0.0f;
