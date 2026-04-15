@@ -28,6 +28,12 @@ namespace
         return Vec2(std::fmin(std::fmax(p.x, minX), maxX), std::fmin(std::fmax(p.y, minY), maxY));
     }
 
+    /** Straight-line wave speed (physics units/sec), push strength, edge inset, test interval. */
+    static constexpr float kIncomingWaveSpeed = 9.0f;
+    static constexpr float kIncomingWaveMagnitude = 0.12f;
+    static constexpr float kIncomingWaveEdgeInset = 2.5f;
+    static constexpr float kIncomingWaveTestInterval = 22.0f;
+
 } // namespace
 
 #pragma mark Constructors
@@ -170,6 +176,8 @@ void GameplayController::reset()
     _canspawn = true;
     _wave = 0;
     _wavetimer = 0;
+    _incomingWaveTimer = 0.0f;
+    _incomingWaveNextFromLeft = true;
 
     // Clear all storage
     _obstacles.clear();
@@ -591,6 +599,18 @@ void GameplayController::update(float dt)
             else
             {
                 ++it;
+            }
+        }
+
+        // Placeholder incoming waves (straight across the map); remove or gate when level spawns land.
+        if (!_deckIsOpen && _playerShip)
+        {
+            _incomingWaveTimer += simDt;
+            if (_incomingWaveTimer >= kIncomingWaveTestInterval)
+            {
+                _incomingWaveTimer = 0.0f;
+                spawnIncomingWaterWave(_incomingWaveNextFromLeft);
+                _incomingWaveNextFromLeft = !_incomingWaveNextFromLeft;
             }
         }
         
@@ -1028,6 +1048,52 @@ void GameplayController::update(float dt)
             return true;
         }
         return false;
+    }
+
+    void GameplayController::spawnIncomingWaterWave(bool fromLeft)
+    {
+        if (_physicsController == nullptr || _playerShip == nullptr)
+            return;
+
+        auto field = std::make_shared<Field>();
+        bool ok = false;
+        if (_forceFieldTexture != nullptr)
+        {
+            ok = field->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _forceFieldTexture, _shadowTexture, 1, 1, 0);
+        }
+        else if (_shipTexture != nullptr)
+        {
+            ok = field->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _shipTexture, _shadowTexture, 1, 1, 0);
+        }
+        if (!ok)
+            return;
+
+        const float py = _playerShip->getPosition().y;
+        cugl::Vec2 pos;
+        cugl::Vec2 vel;
+        float angle = 0.0f;
+        if (fromLeft)
+        {
+            pos = cugl::Vec2(kIncomingWaveEdgeInset, py);
+            vel = cugl::Vec2(kIncomingWaveSpeed, 0.0f);
+            angle = 0.0f;
+        }
+        else
+        {
+            pos = cugl::Vec2(_worldSize.width - kIncomingWaveEdgeInset, py);
+            vel = cugl::Vec2(-kIncomingWaveSpeed, 0.0f);
+            angle = static_cast<float>(M_PI);
+        }
+        pos = clampSpawnToWorld(pos, _worldSize, kIncomingWaveEdgeInset);
+
+        field->spawn(pos, vel, kIncomingWaveMagnitude, -1.0f, angle);
+
+        _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
+        _fields.push_back(field);
+        if (_topLayer && field->getNode())
+        {
+            _topLayer->addChild(field->getNode());
+        }
     }
 
     // TODO: actual object creation happens in physics controller, here we should just add it to the game logic

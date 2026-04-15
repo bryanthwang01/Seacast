@@ -62,6 +62,12 @@ public:
 
     // Return player position in physics units
     cugl::Vec2 getPlayerPos();
+
+    /**
+     * Horizontal incoming wave (straight line across the map). Placeholder art: force field texture.
+     * @param fromLeft  true = left edge → right; false = right edge → left
+     */
+    void spawnIncomingWaterWave(bool fromLeft);
     
     /**Returns the current game state.
      *  0 -> in progress
@@ -154,6 +160,10 @@ private:
     float _wave;
     float _wavetimer;
     bool _canspawn;
+
+    /** Placeholder: periodic incoming waves until level spawn is wired (seconds). */
+    float _incomingWaveTimer;
+    bool _incomingWaveNextFromLeft;
 
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;
