@@ -10,6 +10,7 @@ class PauseScene : public cugl::scene2::Scene2 {
 protected:
     std::shared_ptr<cugl::AssetManager> _assets;
     std::shared_ptr<scene2::Button> _resumeButton;
+    std::shared_ptr<cugl::scene2::Button> _menuButton;
 
     bool _isOpen;
     bool _settingsOn;
