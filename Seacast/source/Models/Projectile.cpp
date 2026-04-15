@@ -15,7 +15,7 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
             w = 1.0f;
             h = w/2.0f;
             _numFrames = 1;
-            _numAngles = 1;
+            _numAngles = 8;
             break;
         case SWIMMING_WIZARD:
             w = 1.5f;
@@ -160,7 +160,7 @@ void Projectile::updateNodeAndLogic(float dt) {
            
         }
         
-        _currFrame = 0; //TEMPORARY
+        //_currFrame = 0; //TEMPORARY
         _projectileNode->setFrame(_currFrame);
         
         _node->setPosition(getPosition() * PHYSICS_SCALE);

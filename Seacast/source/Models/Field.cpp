@@ -30,7 +30,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         h = 3.0f;
         w = h / 2.0f;
         _numFrames = 1;
-        _numAngles = 1;
+        _numAngles = 8;
         break;
     case WAVE:
         w = 4.0f;
@@ -56,7 +56,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     _animationSpeed = 0.1f;
     _currFrame = 0;
 
-    float scale = h * PHYSICS_SCALE / texture->getHeight();
+    float scale = h * PHYSICS_SCALE / (texture->getHeight()/_numAngles);
     _fieldNode->setScale(scale);
 
     _node = scene2::SceneNode::allocWithBounds(w * PHYSICS_SCALE, 2 * (h * PHYSICS_SCALE + _fieldNode->getHeight() / _numAngles));
@@ -300,7 +300,7 @@ void Field::updateNodeAndLogic(float dt)
             _currFrame = _currDirection;
         }
 
-        _currFrame = 0; // TEMPORARY
+        //_currFrame = 0; // TEMPORARY
         _fieldNode->setFrame(_currFrame);
 
         _node->setPosition(getPosition() * PHYSICS_SCALE);
