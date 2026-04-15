@@ -23,84 +23,52 @@ bool PauseScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     _resumeRequested = false;
     _restartRequested = false;
     _exitRequested = false;
+    
+    Size dimen = getSize();
 
-    PolyFactory factory;
-    Poly2 rect = factory.makeRect(0, 0, SCENE_WIDTH, SCENE_HEIGHT);
-    auto dim = scene2::PolygonNode::allocWithPoly(rect);
-    dim->setColor(Color4(0, 0, 0, 170));
-    addChild(dim);
-
-    auto resumeTex = assets->get<graphics::Texture>("resume icon");
-    auto menuTex   = assets->get<graphics::Texture>("menu icon");
-
-    float centerX = SCENE_WIDTH  / 2.0f;
-    float centerY = SCENE_HEIGHT / 2.0f;
-    float half    = (BTN_SIZE + BTN_GAP) / 2.0f;
-
-    Vec2 topLeftPos     (centerX - half, centerY + half);
-    Vec2 topRightPos    (centerX + half, centerY + half);
-    Vec2 bottomLeftPos  (centerX - half, centerY - half);
-    Vec2 bottomRightPos (centerX + half, centerY - half);
-
-    // 左上 resume
-    if (resumeTex != nullptr) {
-        auto img = scene2::PolygonNode::allocWithTexture(resumeTex);
-        img->setContentSize(Size(BTN_SIZE, BTN_SIZE));
-        img->setAnchor(Vec2::ANCHOR_CENTER);
-
-        _resumeButton = scene2::Button::alloc(img);
-        _resumeButton->setAnchor(Vec2::ANCHOR_CENTER);
-        _resumeButton->setPosition(topLeftPos);
-        _resumeButton->deactivate();
-        _resumeButton->addListener([this](const std::string& name, bool down) {
-            if (!down) _resumeRequested = true;
-        });
-        addChild(_resumeButton);
-    }
-
-    // 右上 restart
-    if (resumeTex != nullptr) {
-        auto img = scene2::PolygonNode::allocWithTexture(resumeTex);
-        img->setContentSize(Size(BTN_SIZE, BTN_SIZE));
-        img->setAnchor(Vec2::ANCHOR_CENTER);
-
-        _restartButton = scene2::Button::alloc(img);
-        _restartButton->setAnchor(Vec2::ANCHOR_CENTER);
-        _restartButton->setPosition(topRightPos);
-        _restartButton->deactivate();
-        _restartButton->addListener([this](const std::string& name, bool down) {
-            if (!down) _restartRequested = true;
-        });
-        addChild(_restartButton);
-    }
-
-    // 左下 menu
-    if (menuTex != nullptr) {
-        auto img = scene2::PolygonNode::allocWithTexture(menuTex);
-        img->setContentSize(Size(BTN_SIZE, BTN_SIZE));
-        img->setAnchor(Vec2::ANCHOR_CENTER);
-
-        _menuButton = scene2::Button::alloc(img);
-        _menuButton->setAnchor(Vec2::ANCHOR_CENTER);
-        _menuButton->setPosition(bottomLeftPos);
-        _menuButton->deactivate();
-        addChild(_menuButton);
-    }
-
-    // 右下 exit
-    if (menuTex != nullptr) {
-        auto img = scene2::PolygonNode::allocWithTexture(menuTex);
-        img->setContentSize(Size(BTN_SIZE, BTN_SIZE));
-        img->setAnchor(Vec2::ANCHOR_CENTER);
-
-        _exitButton = scene2::Button::alloc(img);
-        _exitButton->setAnchor(Vec2::ANCHOR_CENTER);
-        _exitButton->setPosition(bottomRightPos);
-        _exitButton->deactivate();
-        _exitButton->addListener([this](const std::string& name, bool down) {
-            if (!down) _exitRequested = true;
-        });
-        addChild(_exitButton);
+    std::shared_ptr<scene2::SceneNode> pauseScene = _assets->get<scene2::SceneNode>("pause");
+    if (pauseScene != nullptr)
+    {
+        pauseScene->setContentSize(dimen);
+        pauseScene->doLayout();
+        addChild(pauseScene);
+        
+        (std::dynamic_pointer_cast<scene2::PolygonNode>(_assets->get<scene2::SceneNode>("pause.dim")))->setContentSize(dimen);
+              
+        
+        _resumeButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("pause.buttons.resume"));
+        if (_resumeButton != nullptr){
+            _resumeButton->setVisible(true);
+            
+            _resumeButton->addListener([this](const std::string &name, bool down){
+                if (!down) _resumeRequested = true;
+            });
+        }
+        _restartButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("pause.buttons.restart"));
+        if (_restartButton != nullptr){
+            _restartButton->setVisible(true);
+            
+            _restartButton->addListener([this](const std::string &name, bool down){
+                if (!down) _restartRequested = true;
+            });
+        }
+        _menuButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("pause.buttons.settings"));
+        if (_menuButton != nullptr){
+            _menuButton->setVisible(true);
+            
+            _menuButton->addListener([this](const std::string &name, bool down){
+                
+            });
+        }
+        _exitButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("pause.buttons.exit"));
+        if (_exitButton != nullptr){
+            _exitButton->setVisible(true);
+            
+            _exitButton->addListener([this](const std::string &name, bool down){
+                if (!down) _exitRequested = true;
+            });
+        }
+        
     }
 
     return true;

@@ -2,7 +2,7 @@
     "variables" : {
         "size"   : ["data", "size"],
         "anchor" : ["data", "anchor"],
-        "color"  : ["children","up","data","color"]
+        "texture"  : ["children","up","data","texture"]
     },
     "contents": {
         "type"   : "Button",
@@ -18,10 +18,9 @@
             "up" : {
                 "type" : "NinePatch",
                 "data": {
-                    "texture":  "button",
+                    "texture":  "pause",
                     "anchor"   : [0.5, 0.5],
-                    "interior" : [33,40,62,55],
-                    "color"    : "#ffffff"
+                    "interior" : [0,0,0,0]
                 },
                 "layout" : {
                     "x_anchor" : "fill",

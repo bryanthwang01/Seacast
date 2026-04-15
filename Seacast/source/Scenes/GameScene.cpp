@@ -49,32 +49,6 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
 
     Size dimen = getSize();
 
-    std::shared_ptr<cugl::graphics::Texture> pauseTex =
-        _assets->get<cugl::graphics::Texture>("pause icon");
-    if (pauseTex != nullptr)
-    {
-        auto pauseImage = scene2::PolygonNode::allocWithTexture(pauseTex);
-        pauseImage->setContentSize(Size(80, 80));
-        pauseImage->setAnchor(Vec2::ANCHOR_CENTER);
-
-        _pauseButton = scene2::Button::alloc(pauseImage);
-        _pauseButton->setName("hud pause button");
-        _pauseButton->setAnchor(Vec2::ANCHOR_TOP_LEFT);
-        _pauseButton->setPosition(Vec2(20, _hud->getContentSize().height - 20));
-        _pauseButton->activate();
-        _pauseButton->setVisible(true);
-
-        // Listener only sets the flag — SCApp reads it and calls pauseGame()
-        _pauseButton->addListener([this](const std::string &name, bool down)
-                                  {
-            CULog("pause button pressed: down=%d", down);
-            if (!down && !_isPaused) {
-                _pauseRequested = true;
-            } });
-
-        _ui->addChild(_pauseButton);
-    }
-
     std::shared_ptr<scene2::SceneNode> gameoverScene = _assets->get<scene2::SceneNode>("game over");
     if (gameoverScene != nullptr)
     {
@@ -100,18 +74,36 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
         uiScene->doLayout();
         addChild(uiScene);
 
-        _wave = std::dynamic_pointer_cast<scene2::Label>(
-            uiScene->getChildByName("waves"));
+        _wave = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("game ui.middle.wave"));
         if (_wave != nullptr){
             _wave->setVisible(true);
         }
         
 
-        _enemiesRemaining = std::dynamic_pointer_cast<scene2::Label>(
-            uiScene->getChildByName("enemies"));
-        if (_loseMessage != nullptr){
+        _enemiesRemaining = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("game ui.middle.enemies"));
+        if (_enemiesRemaining != nullptr){
             _enemiesRemaining->setVisible(true);
         }
+        
+        
+        _pauseButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("game ui.right.pause"));
+        if (_pauseButton != nullptr){
+            _pauseButton->setVisible(true);
+        }
+        // Listener only sets the flag — SCApp reads it and calls pauseGame()
+        _pauseButton->addListener([this](const std::string &name, bool down)
+                                  {
+            CULog("pause button pressed: down=%d", down);
+            if (!down && !_isPaused) {
+                _pauseRequested = true;
+            } });
+        
+        _wizardUI = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.left.wizards"));
+        if (_wizardUI != nullptr){
+            _wizardUI->setVisible(true);
+            CULog("Wizard UI good");
+        }
+        
     }
 
     return true;
@@ -198,6 +190,7 @@ void GameScene::preUpdate(float dt)
         if (_enemiesRemaining->isVisible()){
             _enemiesRemaining->setVisible(false);
         }
+        _wizardUI->setVisible(false);
     }else{
         if (!_wave->isVisible()){
             _wave->setVisible(true);
@@ -207,7 +200,11 @@ void GameScene::preUpdate(float dt)
             _enemiesRemaining->setVisible(true);
         }
         _enemiesRemaining->setText("Enemies: " + to_string(_gameplayController.getEnemiesRemaining()));
+        _wizardUI->setVisible(true);
+        updateWizardUI();
     }
+    
+    
 }
 
 void GameScene::fixedUpdate(Uint64 step) {}
@@ -242,6 +239,19 @@ void GameScene::render()
 
         _batch->end();
     }
+}
+
+void GameScene::updateWizardUI(){
+    int numWizards = _gameplayController.getWizardNum();
+    if (numWizards <= 10){ // max 10 wizards
+        for (int i = 0; i < numWizards; i++){
+            (std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.left.wizards." + to_string(i))))->setVisible(true);
+        }
+        for (int i = numWizards; i < 10; i++){
+            (std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.left.wizards." + to_string(i))))->setVisible(false);
+        }
+    }
+    
 }
 
 void GameScene::buildGeometry() {}

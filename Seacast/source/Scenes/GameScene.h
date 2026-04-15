@@ -30,6 +30,7 @@ protected:
     
     std::shared_ptr<cugl::scene2::Label> _wave;
     std::shared_ptr<cugl::scene2::Label> _enemiesRemaining;
+    std::shared_ptr<cugl::scene2::SceneNode> _wizardUI;
 
     /**Whether the game is paused */
     bool _isPaused;
@@ -73,6 +74,7 @@ public:
 
     bool isOpen() const { return _isOpen; }
     void open() { _isOpen = true; }
+    void updateWizardUI();
 };
 
 #endif /* __SC_GAME_SCENE_H__ */

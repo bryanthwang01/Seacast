@@ -78,6 +78,7 @@ public:
     
     int getWave() {return _wave;};
     int getEnemiesRemaining() {return int(_enemies.size());};
+    int getWizardNum() {return int(_deckController->getWizardsNum());};
     
     
 private:
