@@ -185,8 +185,12 @@ void PhysicsController::fieldCollision(
         Obstacle *obstacle = dynamic_cast<Obstacle *>(other);
         if (obstacle->getType() == Obstacle::ROCK)
         {
+            // Rocks stay fixed: never addToWithin so exertForces does not push them.
+            // Incoming water waves break when they hit a rock (same idea as walls below).
             if (field->getType() == Field::WAVE)
+            {
                 field->setDestroyed(true);
+            }
             return;
         }
         field->addToWithin(obstacle);

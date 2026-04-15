@@ -64,7 +64,7 @@ public:
     cugl::Vec2 getPlayerPos();
 
     /**
-     * Horizontal incoming wave (straight line across the map). Placeholder art: force field texture.
+     * Horizontal incoming wave (straight line across the map). Uses huge_wave.png (see assets "huge wave").
      * @param fromLeft  true = left edge → right; false = right edge → left
      */
     void spawnIncomingWaterWave(bool fromLeft);
@@ -184,6 +184,8 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _rowboatEnemyTexture;
     /** 2x2 sprite sheets for wind / ice fields (see assets.json "wind field temp", "ice field temp"). */
     std::shared_ptr<cugl::graphics::Texture> _forceFieldTexture;
+    /** Incoming wave field art (see assets.json "huge wave"). */
+    std::shared_ptr<cugl::graphics::Texture> _incomingWaveTexture;
     std::shared_ptr<cugl::graphics::Texture> _iceFieldTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanCardTexture;

@@ -28,11 +28,14 @@ namespace
         return Vec2(std::fmin(std::fmax(p.x, minX), maxX), std::fmin(std::fmax(p.y, minY), maxY));
     }
 
-    /** Straight-line wave speed (physics units/sec), push strength, edge inset, test interval. */
-    static constexpr float kIncomingWaveSpeed = 9.0f;
+    // Must match Field.cpp WAVE w and h (ellipse semi-axes in physics units).
+    static constexpr float kIncomingWaveFieldExtent = 4.0f;
+    static constexpr float kIncomingWaveEdgeInset = kIncomingWaveFieldExtent + 2.0f;
+
+    /** Straight-line wave speed */
+    static constexpr float kIncomingWaveSpeed = 6.5f;
     static constexpr float kIncomingWaveMagnitude = 0.12f;
-    static constexpr float kIncomingWaveEdgeInset = 2.5f;
-    static constexpr float kIncomingWaveTestInterval = 22.0f;
+    static constexpr float kIncomingWaveTestInterval = 6.0f;
 
 } // namespace
 
@@ -49,6 +52,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _basicEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
     _rowboatEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
     _forceFieldTexture = assets->get<cugl::graphics::Texture>("force field");
+    _incomingWaveTexture = assets->get<cugl::graphics::Texture>("huge wave");
     _iceFieldTexture = assets->get<cugl::graphics::Texture>("ice field temp");
     _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
     _deckTexture = assets->get<cugl::graphics::Texture>("deck");
@@ -602,7 +606,7 @@ void GameplayController::update(float dt)
             }
         }
 
-        // Placeholder incoming waves (straight across the map); remove or gate when level spawns land.
+        //incoming waves
         if (!_deckIsOpen && _playerShip)
         {
             _incomingWaveTimer += simDt;
@@ -1057,7 +1061,11 @@ void GameplayController::update(float dt)
 
         auto field = std::make_shared<Field>();
         bool ok = false;
-        if (_forceFieldTexture != nullptr)
+        if (_incomingWaveTexture != nullptr)
+        {
+            ok = field->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _incomingWaveTexture, _shadowTexture, 1, 1, 0);
+        }
+        else if (_forceFieldTexture != nullptr)
         {
             ok = field->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _forceFieldTexture, _shadowTexture, 1, 1, 0);
         }
@@ -1087,6 +1095,7 @@ void GameplayController::update(float dt)
         pos = clampSpawnToWorld(pos, _worldSize, kIncomingWaveEdgeInset);
 
         field->spawn(pos, vel, kIncomingWaveMagnitude, -1.0f, angle);
+        field->setWaveSpriteFlipForRightToLeftTravel(!fromLeft);
 
         _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
         _fields.push_back(field);

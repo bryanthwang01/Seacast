@@ -3,6 +3,7 @@
 #include "Field.h"
 
 #include <algorithm>
+#include <cmath>
 
 using namespace cugl;
 
@@ -32,8 +33,8 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         _numAngles = 1;
         break;
     case WAVE:
-        w = 2.0f;
-        h = w / 2.0f;
+        w = 4.0f;
+        h = 4.0f;
         _numFrames = 1;
         _numAngles = 1;
         break;
@@ -209,6 +210,17 @@ void Field::spawn(const Vec2 &pos, const Vec2 &velocity, float magnitude, float 
     max_lifetime = _lifetime = lifetime;
     max_magnitude = _magnitude = magnitude;
     _isDestroyed = false;
+}
+
+void Field::setWaveSpriteFlipForRightToLeftTravel(bool travelingLeftward)
+{
+    if (_type != WAVE || _fieldNode == nullptr)
+    {
+        return;
+    }
+    const float sy = _fieldNode->getScaleY();
+    const float sx = std::fabs(_fieldNode->getScaleX());
+    _fieldNode->setScale(travelingLeftward ? -sx : sx, sy);
 }
 
 void Field::updateNodeAndLogic(float dt)

@@ -73,6 +73,9 @@ public:
 
     void spawn(const Vec2& pos, const Vec2& velocity, float magnitude, float lifetime = -1, float angle = M_PI_2);
 
+    /** WAVE only: mirror wave art when traveling right→left (default art faces left→right). */
+    void setWaveSpriteFlipForRightToLeftTravel(bool travelingLeftward);
+
     void updateNodeAndLogic(float dt);
 };
 

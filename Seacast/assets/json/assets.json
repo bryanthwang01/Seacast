@@ -45,6 +45,9 @@
       "force field": {
         "file": "textures/force.png"
       },
+      "huge wave": {
+        "file": "textures/huge_wave.png"
+      },
       "ice field temp": {
         "file": "textures/iceberg.png"
       },
