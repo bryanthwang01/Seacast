@@ -176,6 +176,7 @@ void Field::exertForces()
     {
         if (obs->getBody() != nullptr)
         {
+            CULog("applying force %d", force.x);
             obs->getBody()->ApplyForceToCenter(b2Vec2(force.x, force.y), true);
         }
     }
