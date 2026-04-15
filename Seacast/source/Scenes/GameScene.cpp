@@ -92,6 +92,27 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
         if (_loseMessage != nullptr)
             _loseMessage->setVisible(false);
     }
+    
+    std::shared_ptr<scene2::SceneNode> uiScene = _assets->get<scene2::SceneNode>("game ui");
+    if (uiScene != nullptr)
+    {
+        uiScene->setContentSize(dimen);
+        uiScene->doLayout();
+        addChild(uiScene);
+
+        _wave = std::dynamic_pointer_cast<scene2::Label>(
+            uiScene->getChildByName("waves"));
+        if (_wave != nullptr){
+            _wave->setVisible(true);
+        }
+        
+
+        _enemiesRemaining = std::dynamic_pointer_cast<scene2::Label>(
+            uiScene->getChildByName("enemies"));
+        if (_loseMessage != nullptr){
+            _enemiesRemaining->setVisible(true);
+        }
+    }
 
     return true;
 }
@@ -141,6 +162,9 @@ void GameScene::resume()
 
 void GameScene::preUpdate(float dt)
 {
+    _gameplayController.update(dt);
+
+    //Pause button
     if (!_pauseButton->isActive())
     {
         _pauseButton->activate();
@@ -150,8 +174,7 @@ void GameScene::preUpdate(float dt)
         _pauseButton->setDown(false);
     }
 
-    _gameplayController.update(dt);
-
+    //Game over states
     if (_gameplayController.getGameState() == 1)
     {
         if (!_loseMessage->isVisible())
@@ -165,6 +188,25 @@ void GameScene::preUpdate(float dt)
         {
             _winMessage->setVisible(true);
         }
+    }
+    
+    //UI
+    if (_gameplayController.deckIsOpen()){
+        if (_wave->isVisible()){
+            _wave->setVisible(false);
+        }
+        if (_enemiesRemaining->isVisible()){
+            _enemiesRemaining->setVisible(false);
+        }
+    }else{
+        if (!_wave->isVisible()){
+            _wave->setVisible(true);
+        }
+        _wave->setText("Wave " + to_string(_gameplayController.getWave()+1));
+        if (!_enemiesRemaining->isVisible()){
+            _enemiesRemaining->setVisible(true);
+        }
+        _enemiesRemaining->setText("Enemies: " + to_string(_gameplayController.getEnemiesRemaining()));
     }
 }
 

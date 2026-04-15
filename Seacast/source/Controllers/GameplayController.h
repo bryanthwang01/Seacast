@@ -55,7 +55,7 @@ public:
      */
     void drawInteractiveOverlays(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
-    void setDeck(bool isOpen) { _deckIsOpen = isOpen; }
+    bool deckIsOpen() { return _deckIsOpen; };
 
     // Updates all game entity nodes to match physics body
     void postUpdate(float dt);
@@ -75,6 +75,9 @@ public:
      *  2 -> win
      */
     int getGameState() const;
+    
+    int getWave() {return _wave;};
+    int getEnemiesRemaining() {return int(_enemies.size());};
     
     
 private:

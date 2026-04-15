@@ -27,6 +27,9 @@ protected:
 
     std::shared_ptr<cugl::scene2::Label> _winMessage;
     std::shared_ptr<cugl::scene2::Label> _loseMessage;
+    
+    std::shared_ptr<cugl::scene2::Label> _wave;
+    std::shared_ptr<cugl::scene2::Label> _enemiesRemaining;
 
     /**Whether the game is paused */
     bool _isPaused;

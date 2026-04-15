@@ -58,13 +58,22 @@
         "file": "textures/obstacle.png"
       },
       "pause icon": {
-        "file": "textures/pause.png"
+          "file": "textures/pause.png"
       },
       "resume icon": {
-        "file": "textures/resume.png"
+          "file": "textures/resume.png"
       },
-      "menu icon": {
-        "file": "textures/menu.png"
+      "settings icon": {
+          "file": "textures/resume.png"
+      },
+      "restart icon": {
+          "file": "textures/resume.png"
+      },
+      "exit icon": {
+          "file": "textures/resume.png"
+      },
+      "wizard ui": {
+          "file": "textures/wizard_UI.png"
       }
     },
     "fonts": {
@@ -79,6 +88,10 @@
       "trade windsRegular95": {
         "file": "fonts/TradeWinds-Regular.ttf",
         "size": 95
+      },
+      "trade windsRegular50": {
+        "file": "fonts/TradeWinds-Regular.ttf",
+        "size": 50
       }
     },
     "widgets": {
@@ -387,122 +400,122 @@
         }
       },
       "pause": {
-  "type": "Node",
-  "format": {
-    "type": "Anchored"
-  },
-  "data": {
-    "anchor": [0, 0],
-    "size": [1280, 720],
-    "angle": 0,
-    "position": [0, 0],
-    "visible": true
-  },
-  "children": {
-    "dim": {
-      "type": "Polygon",
-      "data": {
-        "anchor": [0, 0],
-        "size": [1280, 720],
-        "angle": 0,
-        "position": [0, 0],
-        "visible": true,
-        "fillcolor": "#000000aa"
-      },
-      "layout": {
-        "x_anchor": "fill",
-        "y_anchor": "fill",
-        "absolute": false,
-        "x_offset": 0,
-        "y_offset": 0
-      }
-    },
-    "resume button": {
-      "type": "Button",
-      "format": {
-        "type": "Anchored"
-      },
-      "data": {
-        "anchor": [1, 1],
-        "size": [120, 120],
-        "angle": 0,
-        "position": [1260, 700],
-        "visible": true,
-        "upnode": "up"
-      },
-      "children": {
-        "up": {
           "type": "Node",
           "format": {
             "type": "Anchored"
           },
           "data": {
-            "anchor": [0.5, 0.5],
-            "size": [120, 120],
+            "anchor": [0, 0],
+            "size": [1280, 720],
             "angle": 0,
-            "position": [60, 60],
+            "position": [0, 0],
             "visible": true
           },
           "children": {
-            "icon": {
-              "type": "Image",
+            "dim": {
+              "type": "Polygon",
               "data": {
-                "texture": "resume icon",
-                "anchor": [0.5, 0.5],
-                "size": [120, 120],
+                "anchor": [0, 0],
+                "size": [1280, 720],
                 "angle": 0,
                 "position": [0, 0],
-                "visible": true
+                "visible": true,
+                "fillcolor": "#000000aa"
+              },
+              "layout": {
+                "x_anchor": "fill",
+                "y_anchor": "fill",
+                "absolute": false,
+                "x_offset": 0,
+                "y_offset": 0
+              }
+            },
+            "resume button": {
+              "type": "Button",
+              "format": {
+                "type": "Anchored"
+              },
+              "data": {
+                "anchor": [1, 1],
+                "size": [120, 120],
+                "angle": 0,
+                "position": [1260, 700],
+                "visible": true,
+                "upnode": "up"
+              },
+              "children": {
+                "up": {
+                  "type": "Node",
+                  "format": {
+                    "type": "Anchored"
+                  },
+                  "data": {
+                    "anchor": [0.5, 0.5],
+                    "size": [120, 120],
+                    "angle": 0,
+                    "position": [60, 60],
+                    "visible": true
+                  },
+                  "children": {
+                    "icon": {
+                      "type": "Image",
+                      "data": {
+                        "texture": "resume icon",
+                        "anchor": [0.5, 0.5],
+                        "size": [120, 120],
+                        "angle": 0,
+                        "position": [0, 0],
+                        "visible": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "menu button": {
+              "type": "Button",
+              "format": {
+                "type": "Anchored"
+              },
+              "data": {
+                "anchor": [1, 0],
+                "size": [120, 120],
+                "angle": 0,
+                "position": [1260, 20],
+                "visible": true,
+                "upnode": "up"
+              },
+              "children": {
+                "up": {
+                  "type": "Node",
+                  "format": {
+                    "type": "Anchored"
+                  },
+                  "data": {
+                    "anchor": [0.5, 0.5],
+                    "size": [120, 120],
+                    "angle": 0,
+                    "position": [60, 60],
+                    "visible": true
+                  },
+                  "children": {
+                    "icon": {
+                      "type": "Image",
+                      "data": {
+                        "texture": "resume icon",
+                        "anchor": [0.5, 0.5],
+                        "size": [120, 120],
+                        "angle": 0,
+                        "position": [0, 0],
+                        "visible": true
+                      }
+                    }
+                  }
+                }
               }
             }
           }
-        }
-      }
-    },
-    "menu button": {
-      "type": "Button",
-      "format": {
-        "type": "Anchored"
       },
-      "data": {
-        "anchor": [1, 0],
-        "size": [120, 120],
-        "angle": 0,
-        "position": [1260, 20],
-        "visible": true,
-        "upnode": "up"
-      },
-      "children": {
-        "up": {
-          "type": "Node",
-          "format": {
-            "type": "Anchored"
-          },
-          "data": {
-            "anchor": [0.5, 0.5],
-            "size": [120, 120],
-            "angle": 0,
-            "position": [60, 60],
-            "visible": true
-          },
-          "children": {
-            "icon": {
-              "type": "Image",
-              "data": {
-                "texture": "resume icon",
-                "anchor": [0.5, 0.5],
-                "size": [120, 120],
-                "angle": 0,
-                "position": [0, 0],
-                "visible": true
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-},
       "deck": {
         "type": "Node",
         "format": {
@@ -582,6 +595,68 @@
             }
           }
         }
+      },
+      "game ui": {
+          "type": "Node",
+          "format": {
+              "type": "Float",
+              "orientation": "horizontal",
+              "x_alignment": "center",
+              "y_alignment": "top"
+          },
+          "data": {
+            "anchor": [0, 0],
+            "size": [1280, 720],
+            "angle": 0,
+            "position": [0, 0],
+            "visible": true
+          },
+          "children": {
+              "waves": {
+                  "type": "Label",
+                  "data": {
+                      "anchor": [0.5, 1],
+                      "size": [300, 100],
+                      "position": [0, 0],
+                      "angle": 0,
+                      "visible": true,
+                      "font": "trade windsRegular50",
+                      "text": "",
+                      "foreground": "#ffffff",
+                      "background": "#000000",
+                      "padding": [0, 0, 0, 10],
+                      "valign": "top",
+                      "halign": "center"
+                  },
+                  "children": {},
+                  "layout": {
+                      "priority": 0,
+                      "padding": [0, 0, 10, 0]
+                  }
+              },
+              "enemies": {
+                  "type": "Label",
+                  "data": {
+                      "anchor": [0.5, 1],
+                      "size": [350, 100],
+                      "position": [0, 0],
+                      "angle": 0,
+                      "visible": true,
+                      "font": "trade windsRegular50",
+                      "text": "",
+                      "foreground": "#ff0000",
+                      "background": "#000000",
+                      "padding": [0, 0, 0, 10],
+                      "valign": "top",
+                      "halign": "center"
+                  },
+                  "children": {},
+                  "layout": {
+                      "priority": 0,
+                      "padding": [10, 0, 0, 0]
+                  }
+              }
+          }
       }
     }
   }
