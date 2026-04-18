@@ -162,6 +162,8 @@ private:
 
     float _spawnTimer; // How much time between spawns at each spawn point
     std::shared_ptr<cugl::JsonValue> _waveData;
+    
+    float _icebergCooldown;
 
     // A point where enemies will spawn in the game
     struct EnemySpawnPoint {
