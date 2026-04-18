@@ -13,11 +13,10 @@ using namespace audio;
 
 CU_ROOTCLASS(SeacastApp)
 
-SeacastApp::SeacastApp() : Application(),
-_loaded(false) {
-    setName("Seacast");
-    setOrganization("GDIAC");
-    setAppId("edu.cornell.gdiac.code2");
+SeacastApp::SeacastApp() : Application(), _loaded(false){
+    setName("Seacast2");
+    setOrganization("Cloud9");
+    setAppId("edu.cornell.gdiac.cloud9.seacast.A87957CMJY");
 
     setHighDPI(true);
     setResizable(false);
@@ -30,6 +29,7 @@ _loaded(false) {
 }
 
 void SeacastApp::onStartup() {
+    
     _assets = AssetManager::alloc();
     _batch  = SpriteBatch::alloc();
     auto cam = OrthographicCamera::alloc(getDisplaySize());
@@ -53,14 +53,15 @@ void SeacastApp::onStartup() {
 
     _scene  = State::LOADING;
     _loaded = false;
-    _loading.init(_assets, "json/assets.json");
     _loading.setSpriteBatch(_batch);
-    _loading.start();
-    AudioEngine::start();
-    AudioEngine::get()->getMusicQueue()->setListener([this](const std::string id, bool succes) {
-            });
-            AudioEngine::get()->setListener([this](const std::string key, bool succes) {
-            });
+    _loading.init(_assets, "json/assets.json");
+    
+//    AudioEngine::start();
+//    AudioEngine::get()->getMusicQueue()->setListener([this](const std::string id, bool succes) {
+//            });
+//            AudioEngine::get()->setListener([this](const std::string key, bool succes) {
+//            });
+    
     Application::onStartup();
 }
 
@@ -74,16 +75,15 @@ void SeacastApp::onShutdown() {
     _batch  = nullptr;
 
     Input::deactivate<Mouse>();
-    AudioEngine::stop();
+    //AudioEngine::stop();
     Application::onShutdown();
 }
 
-void SeacastApp::onSuspend() {AudioEngine::get()->pause();}
-void SeacastApp::onResume()  {AudioEngine::get()->resume();}
+void SeacastApp::onSuspend() {}//AudioEngine::get()->pause();}
+void SeacastApp::onResume()  {}//AudioEngine::get()->resume();}
 
 void SeacastApp::update(float dt) {
-    if (!_loaded && _loading.isActive()) {
-        CULog("loading %f", _loading.getProgress());
+    if (!_loading.isComplete()) {
         _loading.update(dt);
 
     } else if (!_loaded) {
@@ -106,7 +106,6 @@ void SeacastApp::update(float dt) {
         switch (_scene) {
 
             case MENU:
-                CULog("menu");
                 if (_menu.isOpen()) {
                     _menu.update(dt);
 

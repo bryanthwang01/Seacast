@@ -68,7 +68,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
     
     _buffer.push_back(assets->get<Sound>("game track 1"));
-    AudioEngine::get()->getMusicQueue()->enqueue(_buffer[0]);
+    //AudioEngine::get()->getMusicQueue()->enqueue(_buffer[0]);
 }
 
 void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level)
@@ -168,6 +168,7 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
         enemy->init(type, _screenSize, PHYSICS_SCALE, _basicEnemyTexture, _shadowTexture);
         enemy->setMoveSpeed(4.0f);
         enemy->setShootCooldown(3.0f); // TODO: handle these parameters in ship construction based on type
+
         _enemyQueue.push_back(enemy);
     }
 }
@@ -246,7 +247,6 @@ void GameplayController::reset()
 
     _deckController = std::make_shared<DeckController>();
     _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture, _deckTopTexture);
-    _deckController->setBounds(cugl::Size(_screenSize.width / 2.8, _screenSize.height / 2.45f));
     _deckController->preUpdate(0);
     _hud->addChild(_deckController->getNode());
 
@@ -275,7 +275,7 @@ void GameplayController::reset()
     //Start music
     //AudioEngine::get()->pause();
     //AudioEngine::get()->play("game track 1",_buffer[0],false,1.0,true);
-    AudioEngine::get()->resume();
+    //AudioEngine::get()->resume();
 }
 
 void GameplayController::initializeOceanCards()
@@ -825,7 +825,7 @@ void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatc
     {
         return;
     }
-
+    
     cugl::Vec2 base = _inputController->getTapPos();
     cugl::Vec2 curr = _inputController->getPosition(1);
 
@@ -932,7 +932,6 @@ void GameplayController::updateCamera(float currentScale) {
 
     _world->setPosition(worldPos);
 }
-
 void GameplayController::postUpdate(float dt)
 {
     if (_playerShip)
@@ -990,11 +989,13 @@ void GameplayController::postUpdate(float dt)
 
         // Wrap around any tiles which have gone out of sight
         bool tooLow = (cameraTargetPos.y - card.yValue - cardHeight) > wrapThresholdY;
+
         if (tooLow)
         {
             card.yValue += _oceanGridHeight;
             card.node->setPriority(card.yValue + _screenSize.height * 0.25);
         }
+        
         else
         {
             bool tooHigh = (card.yValue - cameraTargetPos.y) > wrapThresholdY;
@@ -1004,6 +1005,7 @@ void GameplayController::postUpdate(float dt)
                 card.node->setPriority(card.yValue + _screenSize.height * 0.25);
             }
         }
+        
         bool tooLeft = (cameraTargetPos.x - card.node->getPositionX() - cardWidth) > wrapThresholdX;
         if (tooLeft)
         {
@@ -1011,7 +1013,9 @@ void GameplayController::postUpdate(float dt)
         }
         else
         {
+
             bool tooRight = (card.node->getPositionX() - cameraTargetPos.x) > wrapThresholdX;
+
             if (tooRight)
             {
                 card.node->setPositionX(card.node->getPositionX() - _oceanGridWidth);
@@ -1075,11 +1079,13 @@ bool GameplayController::tryRescueSwimmingWizardWithTap(const Vec2 &tapScreen)
         return false;
     }
     tap.y = _screenSize.height - tap.y;
+    
     //Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
     //Vec2 tapWorld = _playerShip->getPosition() + ((tap - screenCenter) / PHYSICS_SCALE);
     float currentScale = _world->getScaleX();
     Vec2 worldPos = _world->getPosition();
     Vec2 tapWorld = (tap - worldPos) / (PHYSICS_SCALE * currentScale);
+
     constexpr float kPick = 2.8f;
     constexpr float kNear = 14.0f;
     Vec2 ppos = _playerShip->getPosition();

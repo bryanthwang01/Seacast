@@ -3,7 +3,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 # set the project name and version
-project(Geometry VERSION 1.0)
+project(Seacast VERSION 1.0)
 
 # Policy to pass options to CUGL
 if(POLICY CMP0077)
@@ -53,7 +53,7 @@ list(APPEND EXTRA_INCLUDES "${WRTC_DIR}/include")
 
 # Link in cugl
 set(CUGL_BACKEND "opengl" CACHE STRING "" FORCE)
-set(CUGL_AUDIO OFF)
+set(CUGL_AUDIO ON)
 set(CUGL_SCENE2 ON)
 set(CUGL_SCENE3 OFF)
 set(CUGL_PHYSICS2 ON)
@@ -120,16 +120,16 @@ file(GLOB SOURCE_FILES
     ${PROJECT_SOURCE_DIR}/../../source/Controllers/*.h)
 
 # Build and link
-add_executable(Geometry ${SOURCE_FILES})
+add_executable(Seacast ${SOURCE_FILES})
 set_target_properties(
-    Geometry
+    Seacast
     PROPERTIES
-        OUTPUT_NAME "Geometry Lab"
+        OUTPUT_NAME "Seacast"
         SUFFIX ".exe"
 )
 
-target_link_libraries(Geometry PUBLIC ${EXTRA_LIBS})
-target_include_directories(Geometry PUBLIC
+target_link_libraries(Seacast PUBLIC ${EXTRA_LIBS})
+target_include_directories(Seacast PUBLIC
                            "${PROJECT_BINARY_DIR}"
                             ${EXTRA_INCLUDES}
                            )

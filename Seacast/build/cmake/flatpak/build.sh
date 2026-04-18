@@ -19,29 +19,29 @@ clean() {
 
 # Create the flatpak installation
 build() {
-    echo "Building edu.cornell.gdiac.code2.flatpak"
+    echo "Building edu.cornell.gdiac.cloud9.seacast.flatpak"
 
     # Create the flatpak
-    flatpak-builder --repo=repo --force-clean cache ${BASEDIR}/edu.cornell.gdiac.code2.yml
-    flatpak build-bundle repo ${BASEDIR}/edu.cornell.gdiac.code2.flatpak edu.cornell.gdiac.code2
+    flatpak-builder --repo=repo --force-clean cache ${BASEDIR}/edu.cornell.gdiac.cloud9.seacast.yml
+    flatpak build-bundle repo ${BASEDIR}/edu.cornell.gdiac.cloud9.seacast.flatpak edu.cornell.gdiac.cloud9.seacast
     rm -rf ${INSTDIR}
     mkdir ${INSTDIR}
-    mv ${BASEDIR}/edu.cornell.gdiac.code2.flatpak ${INSTDIR}/
+    mv ${BASEDIR}/edu.cornell.gdiac.cloud9.seacast.flatpak ${INSTDIR}/
 
     # Create the Steam shortcut
-    echo "#!/bin/sh" >> "${INSTDIR}/GeometryLab.exe"
-    echo "flatpak run edu.cornell.gdiac.code2" >> "${INSTDIR}/GeometryLab.exe"
-    chmod a+x "${INSTDIR}/GeometryLab.exe"
+    echo "#!/bin/sh" >> "${INSTDIR}/Seacast.exe"
+    echo "flatpak run edu.cornell.gdiac.cloud9.seacast" >> "${INSTDIR}/Seacast.exe"
+    chmod a+x "${INSTDIR}/Seacast.exe"
 
     # Create the flatpak installer
     echo "#!/bin/sh" >> ${INSTDIR}/install.sh
     echo "BASEDIR=\$(dirname \$0)" >> ${INSTDIR}/install.sh
-    echo "flatpak install \${BASEDIR}/edu.cornell.gdiac.code2.flatpak " >> ${INSTDIR}/install.sh
+    echo "flatpak install \${BASEDIR}/edu.cornell.gdiac.cloud9.seacast.flatpak " >> ${INSTDIR}/install.sh
     chmod a+x ${INSTDIR}/install.sh
 
     # Create the flatpak uninstaller
     echo "#!/bin/sh" >> ${INSTDIR}/uninstall.sh
-    echo "flatpak uninstall edu.cornell.gdiac.code2 " >> ${INSTDIR}/uninstall.sh
+    echo "flatpak uninstall edu.cornell.gdiac.cloud9.seacast " >> ${INSTDIR}/uninstall.sh
     chmod a+x ${INSTDIR}/uninstall.sh
 
     echo "Files written to ${INSTDIR}"

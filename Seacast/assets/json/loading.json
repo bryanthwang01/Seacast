@@ -1,28 +1,31 @@
 {
-	"textures": {
-        "background": {
-            "file":      "textures/menu/Title_Screen.png",
+    "textures": {
+        "loading background": {
+            "file": "textures/title_background.png"
+        },
+        "logo": {
+            "file":      "textures/cugl-logo.png",
             "wrapS":     "clamp",
             "wrapT":     "clamp",
             "minfilter": "linear",
             "magfilter": "linear"
         },
         "name": {
-            "file":      "textures/menu/cugl-name.png",
+            "file":      "textures/cugl-name.png",
             "wrapS":     "clamp",
             "wrapT":     "clamp",
             "minfilter": "linear",
             "magfilter": "linear"
         },
         "play": {
-            "file":      "textures/menu/cugl-play.png",
+            "file":      "textures/cugl-play.png",
             "wrapS":     "clamp",
             "wrapT":     "clamp",
             "minfilter": "linear",
             "magfilter": "linear"
         },
         "progress": {
-            "file":      "textures/menu/progress.png",
+            "file":      "textures/progress.png",
             "wrapS":     "clamp",
             "wrapT":     "clamp",
             "minfilter": "linear",
@@ -34,7 +37,13 @@
                 "rightcap"   : [296, 45, 320, 90]
             }
         }
-	},
+    },
+    "fonts": {
+        "trade windsRegular100": {
+            "file": "fonts/TradeWinds-Regular.ttf",
+            "size": 100
+        }
+    },
     "scene2s" : {
         "load" : {
             "type"      : "Solid",
@@ -66,16 +75,15 @@
                                 "type" : "Anchored"
                             },
                             "data"   : {
-                                "texture"  : "background",
+                                "texture"  : "logo",
                                 "anchor"   : [0.5,0.5],
-                                "scale"    : 1
+                                "scale"    : 0.75
                             },
                             "layout" : {
-                                "x_anchor": "right",
-                                "y_anchor": "fill",
-                                "absolute": false,
-                                "x_offset": 0,
-                                "y_offset": 0
+                                "x_anchor" : "center",
+                                "y_anchor" : "middle",
+                                "y_offset" : 115,
+                                "absolute" : true
                             }
                         },
                         "name"  : {
@@ -113,16 +121,15 @@
                                 "type" : "Anchored"
                             },
                             "data"   : {
-                                "texture"  : "background",
-                                "anchor"   : [1,0.5],
-                                "scale"    : 1
+                                "texture"  : "logo",
+                                "anchor"   : [0.5,0.5],
+                                "scale"    : 0.75
                             },
                             "layout" : {
-                                "x_anchor" : "right",
-                                "y_anchor" : "fill",
-                                "absolute": false,
-                                "x_offset": 0,
-                                "y_offset": 0
+                                "x_anchor" : "center",
+                                "y_anchor" : "middle",
+                                "y_offset" : 115,
+                                "absolute" : true
                             }
                         }
                     },
@@ -172,6 +179,94 @@
                         "absolute" : true
                     }
                 }
+            }
+        },
+        "new load": {
+            "type": "Node",
+            "format": {
+                "type": "Anchored"
+            },
+            "data": {
+                "anchor": [0, 0],
+                "size": [1280, 720],
+                "angle": 0,
+                "position": [0, 0],
+                "visible": true
+            },
+            "children": {
+                "background": {
+                    "type": "Image",
+                    "data": {
+                        "texture": "loading background",
+                        "anchor": [1, 0.5],
+                        "size": [1280, 720],
+                        "angle": 0,
+                        "position": [0, 0],
+                        "visible": true
+                    },
+                    "layout": {
+                        "x_anchor": "right",
+                        "y_anchor": "fill",
+                        "absolute": false,
+                        "x_offset": 0,
+                        "y_offset": 0
+                    }
+                },
+                "bar": {
+                    "type": "Node",
+                    "format": {
+                        "type": "Float",
+                        "orientation": "horizontal",
+                        "x_alignment": "center",
+                        "y_alignment": "middle",
+                        "anchor": [0.5, 0.5]
+                    },
+                    "children": {
+                        "bar"  : {
+                            "type"   : "Progress",
+                            "data"   : {
+                                "size"       : [500,100],
+                                "anchor"     : [0.5,0.5],
+                                "background" : "progress_background",
+                                "foreground" : "progress_foreground",
+                                "left_cap"   : "progress_leftcap",
+                                "right_cap"  : "progress_rightcap"
+                            },
+                            "layout" : {
+                                "x_anchor" : "center",
+                                "y_anchor" : "middle",
+                                "y_offset" : 0,
+                                "absolute" : true
+                            }
+                        },
+                        "percent": {
+                            "type": "Label",
+                            "data": {
+                                "anchor": [0.5, 0.5],
+                                "size": [600, 300],
+                                "position": [0, 0],
+                                "angle": 0,
+                                "visible": true,
+                                "font": "trade windsRegular100",
+                                "text": "",
+                                "foreground": "#ffffff",
+                                "background": "#00000000",
+                                "padding": [0, 0, 0, 0],
+                                "valign": "middle",
+                                "halign": "center"
+                            },
+                            "children": {},
+                            "layout": {
+                                "priority": 0,
+                                "padding": [0, 0, 10, 0]
+                            }
+                        }
+                    }
+                }
+            },
+            "layout" : {
+                "x_anchor" : "center",
+                "y_anchor" : "middle"
             }
         }
     }

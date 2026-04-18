@@ -110,7 +110,6 @@ private:
     void setWorldNode(const std::shared_ptr<scene2::SceneNode>& node);
 
     void setHUDNode(const std::shared_ptr<scene2::SceneNode>& node);
-
     void updateCamera(float currentScale);
 
     /**

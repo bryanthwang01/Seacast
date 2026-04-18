@@ -32,31 +32,13 @@ _numTime(0){
  *
  * This method initializes the starting wizards on the deck and their posiitons.
  *
- * @param assets       The asset manager for the deck.
+ * @param screenSize   The size of the device screen
  * @param input       The input controller.
  * @param num       The number of wizards to start with.
+ * @param wizardTexture       The spritesheet for the wizards.
+ * @param deckTexture       The texture for the deck.
+ * @param deckTopTexture       The spritesheet for the deck stars.
  */
-void DeckController::init(std::shared_ptr<InputController> input, int num, std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture){
-    
-    _wizardTexture = wizardTexture;
-    _deckTexture = deckTexture;
-    _deckTopTexture = deckTopTexture;
-    
-    _input = input;
-    //float x = _screenSize.width/2;
-    //float y = _screenSize.height/2;
-    //float dist = 2.25;
-    //float a = 2 * M_PI/(num-1);
-    //shared_ptr<Wizard> wiz = make_shared<Wizard>(Wizard(Vec2(x,y), Vec2(0,0), _wizardRadius));
-    //wiz->init(_wizardTexture);
-    //_wizards.push_back(wiz);
-    //for (int w = 1; w < num; w++){
-        //float angle = w * a;
-        //shared_ptr<Wizard> wiz = make_shared<Wizard>(Wizard(Vec2(x + dist*_wizardRadius * cos(angle), y + dist*_wizardRadius * sin(angle)), Vec2(0,0), _wizardRadius));
-        //wiz->init(_wizardTexture);
-        //_wizards.push_back(wiz);
-    //}
-}
 
 void DeckController::init(Size screenSize, std::shared_ptr<InputController> input, int num, 
     std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture) {
@@ -73,6 +55,8 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     auto bg = scene2::PolygonNode::allocWithTexture(_deckTexture);
     bg->setContentSize(screenSize);
     _node->addChild(bg);
+    
+    setBounds(Size(screenSize.width / 2.8, screenSize.height / 2.45f));
 
     for (int i = 0; i < num; i++) {
         addWizard();
@@ -81,7 +65,9 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     _numFrames = 1;
     _animationSpeed = 0.015f;
     _currFrame = 0;
+    
     _topNode = scene2::SpriteNode::allocWithSheet(deckTopTexture, 1, 1);
+    
     float w = deckTopTexture->getWidth()/1;
     float h = deckTopTexture->getHeight()/1;
     _topNode->setAnchor(Vec2::ANCHOR_CENTER);
@@ -153,56 +139,8 @@ void DeckController::preUpdate(float dt){
     numFingers = 4;
 #endif
     for (int i = 1; i <= numFingers; i++){
-//        if (_input->didPress(i)) {
-//            Vec2 p = _input->getPosition(i);
-//            p.y = _screenSize.height - p.y;
-//            CULog("DeckController: PRESS at (%f,%f)", p.x, p.y);
-//        }
-        //int idx = i == 1 ? _grabbedIndex : _grabbedIndex2;
-        //if (idx == -1 && _input->didPress(i)) {
-        //    Vec2 p = _input->getPosition(i);
-        //    p.y = _screenSize.height - p.y;
-        //    for (int j = 0; j < (int)_wizards.size(); j++) {
-        //        if (idx == -1){
-        //            if (p.x >= _wizards[j]->getPosition().x - _wizardRadius && p.x <= _wizards[j]->getPosition().x + _wizardRadius && p.y >= _wizards[j]->getPosition().y - _wizardRadius && p.y <= _wizards[j]->getPosition().y + _wizardRadius){
-        //                if ((i == 1 && _grabbedIndex2 != j) || (i == 2 && _grabbedIndex != j)){
-        //                    idx = i;
-        //                    if (i == 1){
-        //                        _grabbedIndex = j;
-        //                    }else{
-        //                        _grabbedIndex2 = j;
-        //                    }
-        //                }
-        //            }
-        //        }
-        //    }
-        //}
 
-        //// Drag: move grabbed wizard by diff
-        //idx = i == 1 ? _grabbedIndex : _grabbedIndex2;
-        //if (idx != -1 && _input->isDown(i)) {
-        //    Vec2 p = _input->getPosition(i);
-        //    p.y = _screenSize.height - p.y;
-        //    Vec2 prev = _input->getPrevious(i);
-        //    prev.y = _screenSize.height - prev.y;
-        //    Vec2 diff;
-        //    if (!_input->didPress(i)){
-        //        diff = p - prev;
-        //    } else {
-        //        diff = Vec2();
-        //    }
-        //    Vec2 wizPos =_wizards[idx]->getPosition();
-        //    _wizards[idx]->setPosition(wizPos + diff);
-        //}
-        //
-        //// Release: drop wizard, clear grab index
-        //if (idx != -1 && _input->didRelease(i)) {
-        //    if (i == 1){
-        //        _grabbedIndex = -1;
-        //    }else{
-        //        _grabbedIndex2 = -1;
-        //    }
-        //}
+        //Animations
         _currFrame += _animationSpeed;
         if (_currFrame > _numFrames - 1){
             _currFrame = 0;
@@ -324,9 +262,6 @@ void DeckController::postUpdate(float remain){
 * Adds one wizard to the deck, at the nearest point to the center where there is no other wizard.
 */
 void DeckController::addWizard(){
-    //shared_ptr<Wizard> newwizard = make_shared<Wizard>(Vec2(0, 0), Vec2(0,0), _wizardRadius);
-    //newwizard->init(_wizardTexture);
-    //_wizards.emplace_back(newwizard);
 
     Vec2 center = Vec2(_node->getSize().width / 2, _node->getSize().height / 2);
     // TODO: create a spawn buffer size, add the wizard to the closest position to the center not within spawn buffer of another wizard
@@ -355,7 +290,6 @@ void DeckController::addWizard(){
 
     shared_ptr<Wizard> newWizard = make_shared<Wizard>();
     float randomFrame = rand() % 3;
-//    CULog("frame: %f", randomFrame);
     newWizard->init(_wizardTexture, pos, _wizardRadius, randomFrame);
     _wizards.push_back(newWizard);
     if (newWizard->getNode()) {
@@ -369,9 +303,11 @@ void DeckController::addWizard(){
 * @param num    The number of wizards to remove.
 */
 void DeckController::removeWizard(int num){
+    
     for(int i = 0; i < num; i++)
     {
-        if (_wizards.empty()) return;
+        if (_wizards.empty()) return; // Don't remove more wizards than there are
+        //Remove wizard at the back of the list
 
         auto w = _wizards.back();
         if (w->getNode()) {
@@ -386,19 +322,6 @@ void DeckController::removeWizard(int num){
 vector<int> DeckController::getSpellNums(){
     vector<int> nums = {0,0,0,0};
     for (auto& w : _wizards){
-        //if (w->getPosition().x > 0 && w->getPosition().x < _bounds.width){
-        //    if (w->getPosition().y > _screenSize.height - _bounds.height && w->getPosition().y < _screenSize.height){ //speed (top left)
-        //        nums[0]++;
-        //    }else if (w->getPosition().y >= 0 && w->getPosition().y < _bounds.height){ // time (bottom left)
-        //        nums[3]++;
-        //    }
-        //}else if (w->getPosition().x > _screenSize.width - _bounds.width && w->getPosition().x < _screenSize.width){
-        //    if (w->getPosition().y > _screenSize.height - _bounds.height && w->getPosition().y < _screenSize.height){ // wind (top right)
-        //        nums[1]++;
-        //    }else if (w->getPosition().y >= 0 && w->getPosition().y < _bounds.height){ // ice (bottom right)
-        //        nums[2]++;
-        //    }
-        //}
 
         Vec2 pos = w->getPosition();
         bool isLeft = pos.x < _bounds.width;
@@ -414,30 +337,3 @@ vector<int> DeckController::getSpellNums(){
     }
     return nums;
 }
-    
-    
-//#pragma mark Visual
-//void DeckController::draw(const shared_ptr<graphics::SpriteBatch>& batch){
-//
-//    //Background
-//    batch->setColor(Color4::WHITE);
-//    batch->draw(_deckTexture, Rect(0, 0, _screenSize.width, _screenSize.height));
-//    
-//    //Temp to show boundaries
-//    batch->setColor(Color4(0,0,0,50));
-//    //top left
-//    batch->fill(Rect(0,_screenSize.height - _bounds.height,_bounds.width,_bounds.height));
-//    //top right
-//    batch->fill(Rect(_screenSize.width - _bounds.width,_screenSize.height - _bounds.height,_bounds.width,_bounds.height));
-//    //bottom right
-//    batch->fill(Rect(_screenSize.width - _bounds.width,0,_bounds.width,_bounds.height));
-//    //bottom left
-//    batch->fill(Rect(0,0,_bounds.width,_bounds.height));
-//    
-//    //Wizards
-//    batch->setColor(Color4::WHITE);
-//    for (shared_ptr<Wizard> w : _wizards){
-//        w->draw(batch);
-//    }
-//}
-

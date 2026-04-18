@@ -17,7 +17,7 @@
 #define __SC_APP_H__
 #include <cugl/cugl.h>
 #include "Scenes/GameScene.h"
-#include "Scenes/LoadingScene.h"
+#include "Scenes/LoadScene.h"
 #include "Scenes/MenuScene.h"
 #include "Scenes/PauseScene.h"
 #include "Scenes/SettingsScene.h"
@@ -58,19 +58,18 @@ protected:
     /** The scene for the game world */
     GameScene _game;
     /** The  scene for the loading screen */
-    cugl::scene2::LoadingScene _loading;
+    LoadScene _loading;
     /** The scene for the menu screen */
     MenuScene _menu;
     /** The scene for the pause screen */
     PauseScene _pause;
     /** The scene for the settings screen */
     SettingsScene _settings;
-
-    /** Whether or not we have finished loading all assets */
-    bool _loaded;
     
     /** The current active scene */
     State _scene;
+    /** Whether all assets are finished loading */
+    bool _loaded;
     
 public:
     /**

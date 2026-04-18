@@ -44,7 +44,6 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     _settingsOn = false;
     
     Size dimen = getSize();
-    CULog("%f, %f", dimen.width, dimen.height);
     
     std::shared_ptr<scene2::SceneNode> scene = assets->get<scene2::SceneNode>("title screen");
     scene->setContentSize(dimen);

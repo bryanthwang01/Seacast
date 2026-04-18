@@ -186,12 +186,12 @@ void PlayerShip::updateNodeAndLogic(float dt) {
             _currDirection = 0;
             west = true;
             _shadowNode->setAngle(M_PI);
-            _shipNode->setPosition(_node->getWidth()/2, _node->getHeight()/3);
+            _shipNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
         }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south west
             _currDirection = 3;
             west = true;
             _shadowNode->setAngle(7*M_PI/6 - 0.05);
-            _shipNode->setPosition(_node->getWidth()/2 - 10, _node->getHeight()/4);
+            _shipNode->setPosition(_node->getWidth()/2 - 10, _node->getHeight()/2);
         }else if (a >= range/2 + 5*range && a < range/2 + 6*range){ // south
             _currDirection = 4;
             _shadowNode->setAngle(3*M_PI_2);
