@@ -125,7 +125,7 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
       <AdditionalOptions>/WHOLEARCHIVE:cugl-main.lib /IGNORE:4099,4098 /NODEFAULTLIB:library %(AdditionalOptions)</AdditionalOptions>
     </Link>
     <PostBuildEvent>
-        <Command>if not exist "$(SolutionDir)output" md "$(SolutionDir)output"
+      <Command>if not exist "$(SolutionDir)output" md "$(SolutionDir)output"
   if not exist "$(SolutionDir)output\licenses" md "$(SolutionDir)output\licenses"
   copy "$(TargetPath)" "$(SolutionDir)output"
   xcopy /y /d  "$(CUGLDir)sdlapp\buildfiles\windows\dlls\x86\*.dll" "$(SolutionDir)output"
@@ -157,7 +157,7 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
       <AdditionalOptions>/WHOLEARCHIVE:cugl-main.lib /IGNORE:4099,4098 /NODEFAULTLIB:library %(AdditionalOptions)</AdditionalOptions>
     </Link>
     <PostBuildEvent>
-        <Command>if not exist "$(SolutionDir)output" md "$(SolutionDir)output"
+      <Command>if not exist "$(SolutionDir)output" md "$(SolutionDir)output"
   if not exist "$(SolutionDir)output\licenses" md "$(SolutionDir)output\licenses"
   copy "$(TargetPath)" "$(SolutionDir)output"
   xcopy /y /d  "$(CUGLDir)sdlapp\buildfiles\windows\dlls\x64\*.dll" "$(SolutionDir)output"
@@ -191,7 +191,7 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
       <AdditionalOptions>/WHOLEARCHIVE:cugl-main.lib /IGNORE:4099,4098 /NODEFAULTLIB:library %(AdditionalOptions)</AdditionalOptions>
     </Link>
     <PostBuildEvent>
-        <Command>if not exist "$(SolutionDir)output" md "$(SolutionDir)output"
+      <Command>if not exist "$(SolutionDir)output" md "$(SolutionDir)output"
   if not exist "$(SolutionDir)output\licenses" md "$(SolutionDir)output\licenses"
   copy "$(TargetPath)" "$(SolutionDir)output"
   xcopy /y /d  "$(CUGLDir)sdlapp\buildfiles\windows\dlls\x86\*.dll" "$(SolutionDir)output"
@@ -225,7 +225,7 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
       <AdditionalOptions>/WHOLEARCHIVE:cugl-main.lib /IGNORE:4099,4098 /NODEFAULTLIB:library %(AdditionalOptions)</AdditionalOptions>
     </Link>
     <PostBuildEvent>
-        <Command>if not exist "$(SolutionDir)output" md "$(SolutionDir)output"
+      <Command>if not exist "$(SolutionDir)output" md "$(SolutionDir)output"
     if not exist "$(SolutionDir)output\licenses" md "$(SolutionDir)output\licenses"
     copy "$(TargetPath)" "$(SolutionDir)output"
     xcopy /y /d  "$(CUGLDir)sdlapp\buildfiles\windows\dlls\x64\*.dll" "$(SolutionDir)output"
@@ -238,82 +238,45 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="resource.h" />
-    <ClInclude Include="..\..\..\source\SCApp.h"/>
-
-    <ClInclude Include="..\..\..\source\BodyData.h"/>
-
-    <ClInclude Include="..\..\..\source\Scenes\GameScene.h"/>
-
-    <ClInclude Include="..\..\..\source\Scenes\PauseScene.h"/>
-
-    <ClInclude Include="..\..\..\source\Scenes\LoadingScene.h"/>
-
-    <ClInclude Include="..\..\..\source\Scenes\MenuScene.h"/>
-
-    <ClInclude Include="..\..\..\source\Scenes\SettingsScene.h"/>
-
-    <ClInclude Include="..\..\..\source\Models\Projectile.h"/>
-
-    <ClInclude Include="..\..\..\source\Models\Field.h"/>
-
-    <ClInclude Include="..\..\..\source\Models\Wizard.h"/>
-
-    <ClInclude Include="..\..\..\source\Models\Enemy.h"/>
-
-    <ClInclude Include="..\..\..\source\Models\PlayerShip.h"/>
-
-    <ClInclude Include="..\..\..\source\Models\Obstacle.h"/>
-
-    <ClInclude Include="..\..\..\source\Controllers\GameplayController.h"/>
-
-    <ClInclude Include="..\..\..\source\Controllers\InputController.h"/>
-
-    <ClInclude Include="..\..\..\source\Controllers\AudioController.h"/>
-
-    <ClInclude Include="..\..\..\source\Controllers\AIController.h"/>
-
-    <ClInclude Include="..\..\..\source\Controllers\PhysicsController.h"/>
-
-    <ClInclude Include="..\..\..\source\Controllers\DeckController.h"/>
-
+    <ClInclude Include="..\..\..\source\SCApp.h" />
+    <ClInclude Include="..\..\..\source\BodyData.h" />
+    <ClInclude Include="..\..\..\source\Scenes\GameScene.h" />
+    <ClInclude Include="..\..\..\source\Scenes\PauseScene.h" />
+    <ClInclude Include="..\..\..\source\Scenes\LoadingScene.h" />
+    <ClInclude Include="..\..\..\source\Scenes\MenuScene.h" />
+    <ClInclude Include="..\..\..\source\Scenes\SettingsScene.h" />
+    <ClInclude Include="..\..\..\source\Models\Projectile.h" />
+    <ClInclude Include="..\..\..\source\Models\Field.h" />
+    <ClInclude Include="..\..\..\source\Models\Wizard.h" />
+    <ClInclude Include="..\..\..\source\Models\Enemy.h" />
+    <ClInclude Include="..\..\..\source\Models\PlayerShip.h" />
+    <ClInclude Include="..\..\..\source\Models\Obstacle.h" />
+    <ClInclude Include="..\..\..\source\Controllers\GameplayController.h" />
+    <ClInclude Include="..\..\..\source\Controllers\InputController.h" />
+    <ClInclude Include="..\..\..\source\Controllers\AudioController.h" />
+    <ClInclude Include="..\..\..\source\Controllers\AIController.h" />
+    <ClInclude Include="..\..\..\source\Controllers\PhysicsController.h" />
+    <ClInclude Include="..\..\..\source\Controllers\DeckController.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\source\SCApp.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Scenes\SettingsScene.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Scenes\MenuScene.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Scenes\LoadingScene.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Scenes\GameScene.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Scenes\PauseScene.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Models\Obstacle.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Models\Projectile.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Models\Wizard.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Models\Field.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Models\Enemy.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Models\PlayerShip.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Controllers\AudioController.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Controllers\InputController.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Controllers\PhysicsController.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Controllers\AIController.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Controllers\DeckController.cpp"/>
-
-    <ClCompile Include="..\..\..\source\Controllers\GameplayController.cpp"/>
-
+    <ClCompile Include="..\..\..\source\SCApp.cpp" />
+    <ClCompile Include="..\..\..\source\Scenes\SettingsScene.cpp" />
+    <ClCompile Include="..\..\..\source\Scenes\MenuScene.cpp" />
+    <ClCompile Include="..\..\..\source\Scenes\LoadingScene.cpp" />
+    <ClCompile Include="..\..\..\source\Scenes\GameScene.cpp" />
+    <ClCompile Include="..\..\..\source\Scenes\PauseScene.cpp" />
+    <ClCompile Include="..\..\..\source\Models\Obstacle.cpp" />
+    <ClCompile Include="..\..\..\source\Models\Projectile.cpp" />
+    <ClCompile Include="..\..\..\source\Models\Wizard.cpp" />
+    <ClCompile Include="..\..\..\source\Models\Field.cpp" />
+    <ClCompile Include="..\..\..\source\Models\Enemy.cpp" />
+    <ClCompile Include="..\..\..\source\Models\PlayerShip.cpp" />
+    <ClCompile Include="..\..\..\source\Controllers\AudioController.cpp" />
+    <ClCompile Include="..\..\..\source\Controllers\InputController.cpp" />
+    <ClCompile Include="..\..\..\source\Controllers\PhysicsController.cpp" />
+    <ClCompile Include="..\..\..\source\Controllers\AIController.cpp" />
+    <ClCompile Include="..\..\..\source\Controllers\DeckController.cpp" />
+    <ClCompile Include="..\..\..\source\Controllers\GameplayController.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Geometry.rc" />
@@ -322,6 +285,9 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
     <Image Include="icon1.ico" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\cugl\buildfiles\windows\cugl-audio\cugl-audio.vcxproj">
+      <Project>{f8748a4b-09da-4738-ba8e-a803b972b2da}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\..\..\..\cugl\buildfiles\windows\cugl-core\cugl-core.vcxproj">
       <Project>{1EF11169-0BB7-438F-A0A8-E091DDABA512}</Project>
     </ProjectReference>
@@ -337,7 +303,8 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
     <ProjectReference Include="..\..\..\..\cugl\buildfiles\windows\cugl-physics2\cugl-physics2.vcxproj">
       <Project>{D760AAB9-E462-4798-B80F-F84A9AE30540}</Project>
     </ProjectReference>
-  </ItemGroup>  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>

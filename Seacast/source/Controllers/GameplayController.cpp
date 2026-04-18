@@ -167,7 +167,7 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
         // TODO: add new enemy types here
         enemy->init(type, _screenSize, PHYSICS_SCALE, _basicEnemyTexture, _shadowTexture);
         enemy->setMoveSpeed(4.0f);
-        enemy->setShootCooldown(5.0f); // TODO: handle these parameters in ship construction based on type
+        enemy->setShootCooldown(3.0f); // TODO: handle these parameters in ship construction based on type
         _enemyQueue.push_back(enemy);
     }
 }
@@ -689,17 +689,9 @@ void GameplayController::update(float dt)
         }
     }
         
-    // Apply zoom for transition
     float maxZoom = 4.0f;                                           // Max zoom intensity in transition
     float currentScale = 1.0f + (maxZoom - 1.0f) * transitionState; // Current zoom
-    _world->setScale(currentScale);
-        
-    // Calculate the offset to keep the ship centered
-    // Ship position in pixels (Physics -> Screen)
-    Vec2 shipPos = getPlayerPos() * PHYSICS_SCALE;
-    Vec2 screenCenter = _screenSize / 2.0f;
-    Vec2 worldPos = screenCenter - (shipPos * currentScale);
-    _world->setPosition(worldPos);
+    updateCamera(currentScale); // Update the camera (follow player ship, stay within world bounds)
         
     // Manage deck visibility
     if (_deckController->getNode())
@@ -713,6 +705,12 @@ void GameplayController::update(float dt)
     if (transitionState >= 1.0f)
     {
         _deckController->preUpdate(dt);
+        return;
+    }
+
+    // If we are anywhere between 0.0 and 1.0, a transition is happening: block all ocean interactions
+    if (transitionState > 0.0f)
+    {
         return;
     }
         
@@ -803,9 +801,14 @@ void GameplayController::update(float dt)
             {
                 Vec2 tapW = tap;
                 tapW.y = _screenSize.height - tapW.y;
-                Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
-                Vec2 offsetFromCenter = tapW - screenCenter;
-                Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE / currentScale);
+
+                //Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+                //Vec2 offsetFromCenter = tapW - screenCenter;
+                //Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE / currentScale);
+                float currentScale = _world->getScaleX();
+                Vec2 worldPos = _world->getPosition();
+                Vec2 tapWorld = (tapW - worldPos) / (PHYSICS_SCALE * currentScale);
+
                 float delayBetween = 0.15f;
                 PendingIceberg p;
                 p.position = tapWorld;
@@ -894,6 +897,42 @@ void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNod
     _hud = node;
 }
 
+void GameplayController::updateCamera(float currentScale) {
+    // Apply zoom for transition
+    _world->setScale(currentScale);
+
+    // Calculate the offset to keep the ship centered
+    Vec2 shipPos = getPlayerPos() * PHYSICS_SCALE;
+    Vec2 screenCenter = _screenSize / 2.0f;
+    Vec2 worldPos = screenCenter - (shipPos * currentScale);
+
+    // Calculate the pixel dimensions of the world at the current zoom level
+    float scaledWorldWidth = _worldSize.width * PHYSICS_SCALE * currentScale;
+    float scaledWorldHeight = _worldSize.height * PHYSICS_SCALE * currentScale;
+
+    // Define the minimum and maximum allowed coordinates for the _world node
+    float minX = _screenSize.width - scaledWorldWidth;
+    float maxX = 0.0f;
+    float minY = _screenSize.height - scaledWorldHeight;
+    float maxY = 0.0f;
+
+    // 4. Clamp the camera within world bounds
+    if (minX > maxX) {
+        worldPos.x = minX / 2.0f;
+    }
+    else {
+        worldPos.x = std::fmax(minX, std::fmin(worldPos.x, maxX));
+    }
+    if (minY > maxY) {
+        worldPos.y = minY / 2.0f;
+    }
+    else {
+        worldPos.y = std::fmax(minY, std::fmin(worldPos.y, maxY));
+    }
+
+    _world->setPosition(worldPos);
+}
+
 void GameplayController::postUpdate(float dt)
 {
     if (_playerShip)
@@ -929,6 +968,18 @@ void GameplayController::postUpdate(float dt)
     float cardWidth = _oceanCardTexture->getWidth() * _oceanCards[0].node->getScaleX();
     float cardHeight = _oceanCardTexture->getHeight() * _oceanCards[0].node->getScaleY();
 
+    // Get current camera scale and position
+    float currentScale = _world->getScaleX();
+    Vec2 worldOffset = _world->getPosition();
+    Vec2 screenCenter = _screenSize / 2.0f;
+
+    // Calculate the world coordinates (in pixels) that the center of the screen is looking at
+    Vec2 cameraTargetPos = (screenCenter - worldOffset) / currentScale;
+
+    // Calculate the grid size, independent of zoom
+    float wrapThresholdX = _oceanGridWidth / 2.0f;
+    float wrapThresholdY = _oceanGridHeight / 2.0f;
+
     for (auto &card : _oceanCards)
     {
 
@@ -938,7 +989,7 @@ void GameplayController::postUpdate(float dt)
         card.node->setPositionY(card.yValue + amp * sin(phase));
 
         // Wrap around any tiles which have gone out of sight
-        bool tooLow = (playerPos.y - card.yValue - cardHeight) > _screenSize.getIHeight() / 2;
+        bool tooLow = (cameraTargetPos.y - card.yValue - cardHeight) > wrapThresholdY;
         if (tooLow)
         {
             card.yValue += _oceanGridHeight;
@@ -946,21 +997,21 @@ void GameplayController::postUpdate(float dt)
         }
         else
         {
-            bool tooHigh = (card.yValue - playerPos.y) > _screenSize.getIHeight() / 2;
+            bool tooHigh = (card.yValue - cameraTargetPos.y) > wrapThresholdY;
             if (tooHigh)
             {
                 card.yValue -= _oceanGridHeight;
                 card.node->setPriority(card.yValue + _screenSize.height * 0.25);
             }
         }
-        bool tooLeft = (playerPos.x - card.node->getPositionX() - cardWidth) > _screenSize.getIWidth() / 2;
+        bool tooLeft = (cameraTargetPos.x - card.node->getPositionX() - cardWidth) > wrapThresholdX;
         if (tooLeft)
         {
             card.node->setPositionX(card.node->getPositionX() + _oceanGridWidth);
         }
         else
         {
-            bool tooRight = (card.node->getPositionX() - playerPos.x) > _screenSize.getIWidth() / 2;
+            bool tooRight = (card.node->getPositionX() - cameraTargetPos.x) > wrapThresholdX;
             if (tooRight)
             {
                 card.node->setPositionX(card.node->getPositionX() - _oceanGridWidth);
@@ -1024,8 +1075,11 @@ bool GameplayController::tryRescueSwimmingWizardWithTap(const Vec2 &tapScreen)
         return false;
     }
     tap.y = _screenSize.height - tap.y;
-    Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
-    Vec2 tapWorld = _playerShip->getPosition() + ((tap - screenCenter) / PHYSICS_SCALE);
+    //Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+    //Vec2 tapWorld = _playerShip->getPosition() + ((tap - screenCenter) / PHYSICS_SCALE);
+    float currentScale = _world->getScaleX();
+    Vec2 worldPos = _world->getPosition();
+    Vec2 tapWorld = (tap - worldPos) / (PHYSICS_SCALE * currentScale);
     constexpr float kPick = 2.8f;
     constexpr float kNear = 14.0f;
     Vec2 ppos = _playerShip->getPosition();

@@ -61,7 +61,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
 
     _node = scene2::SceneNode::allocWithBounds(w * PHYSICS_SCALE, 2 * (h * PHYSICS_SCALE + _fieldNode->getHeight() / _numAngles));
     _node->setAnchor(Vec2::ANCHOR_CENTER);
-    _node->addChild(_shadowNode);
+    if (type != Field::Type::WAVE) _node->addChild(_shadowNode); // No shadow for wave
     _node->addChild(_fieldNode);
     _shadowNode->setPosition(_node->getWidth() / 2, _node->getHeight() / 2);
 

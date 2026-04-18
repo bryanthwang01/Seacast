@@ -111,6 +111,8 @@ private:
 
     void setHUDNode(const std::shared_ptr<scene2::SceneNode>& node);
 
+    void updateCamera(float currentScale);
+
     /**
      * Draws the left-half-screen joystick.
      *
@@ -132,8 +134,6 @@ private:
     void spawnSwimmingWizard(const cugl::Vec2 &worldPos, const cugl::Vec2 &velWorld);
 
     bool tryRescueSwimmingWizardWithTap(const cugl::Vec2 &tapScreen);
-    
-    void spawnWave(int wave);
 
     struct PendingIceberg
     {
