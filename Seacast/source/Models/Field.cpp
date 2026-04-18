@@ -21,62 +21,64 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         return false;
     }
     _within.clear();
-
+    
+    _animationSpeed = 0.1f;
+    _currFrame = 0;
+    _currDirection = 0;
+    
+    PolyFactory factory;
+    Poly2 shadowPoly;
+    float scale;
     float w = 0;
     float h = 0;
     switch (_type)
     {
-    case WIND:
-        h = 3.0f;
-        w = h / 2.0f;
-        _numFrames = 1;
-        _numAngles = 8;
-        break;
-    case WAVE:
-        w = 4.0f;
-        h = 4.0f;
-        _numFrames = 1;
-        _numAngles = 1;
-        break;
-
-    default:
-        break;
+        case WIND:
+            h = 3.0f;
+            w = h / 2.0f;
+            
+            _numFrames = 1;
+            _numAngles = 8;
+            
+            shadowPoly = factory.makeEllipse(0, 0, w, h);
+            
+            _shadowNode = scene2::SpriteNode::allocWithSheet(shadow, 1, 1);
+            _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
+            _shadowNode->setScale(w * PHYSICS_SCALE / shadow->getWidth(), h * PHYSICS_SCALE / shadow->getHeight());
+            
+            _fieldNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
+            _fieldNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
+            scale = h * PHYSICS_SCALE / (texture->getHeight()/_numAngles);
+            _fieldNode->setScale(scale);
+            
+            _node = scene2::SceneNode::allocWithBounds(w * PHYSICS_SCALE/_numFrames, 2 * (h * PHYSICS_SCALE + _fieldNode->getHeight() / _numAngles));
+            _node->setAnchor(Vec2::ANCHOR_CENTER);
+            
+            _node->addChild(_shadowNode);
+            _node->addChild(_fieldNode);
+            
+            _shadowNode->setPosition(_node->getWidth() / 2, _node->getHeight() / 2);
+            
+            _fieldNode->setPosition(_node->getWidth() / 2, 3 * _node->getHeight() / 5);
+            break;
+        case WAVE:
+            _numFrames = 1;
+            _numAngles = 1;
+            h = (screenSize.height * 0.35)/PHYSICS_SCALE; // size of ocean cards
+            w = (h * (texture->getWidth()/_numFrames)/texture->getHeight())/1.25; // shape to texture
+            CULog("wave: w %f h %f", w, h);
+            
+            shadowPoly = factory.makeRect(0, 0, w, h);
+            _fieldNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
+            _fieldNode->setAnchor(Vec2::ANCHOR_CENTER);
+            scale = w * PHYSICS_SCALE / (texture->getWidth()/_numAngles);
+            _fieldNode->setScale(scale);
+            _fieldNode->setColor(Color4(0, 134, 191));
+            break;
+        default:
+            break;
     }
-
-    // Define a simple circle for the ship shadow
-    PolyFactory factory;
-    Poly2 shadowPoly = factory.makeEllipse(0, 0, w, h);
-
-    _shadowNode = scene2::SpriteNode::allocWithSheet(shadow, 1, 1);
-    _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
-    _shadowNode->setScale(w * PHYSICS_SCALE / shadow->getWidth(), h * PHYSICS_SCALE / shadow->getHeight());
-
-    _fieldNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
-    _fieldNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
-    _animationSpeed = 0.1f;
-    _currFrame = 0;
-
-    float scale = h * PHYSICS_SCALE / (texture->getHeight()/_numAngles);
-    _fieldNode->setScale(scale);
-
-    _node = scene2::SceneNode::allocWithBounds(w * PHYSICS_SCALE, 2 * (h * PHYSICS_SCALE + _fieldNode->getHeight() / _numAngles));
-    _node->setAnchor(Vec2::ANCHOR_CENTER);
-    if (type != Field::Type::WAVE) _node->addChild(_shadowNode); // No shadow for wave
-    _node->addChild(_fieldNode);
-    _shadowNode->setPosition(_node->getWidth() / 2, _node->getHeight() / 2);
-
-    switch (_type)
-    {
-    case WIND:
-        _fieldNode->setPosition(_node->getWidth() / 2, 3 * _node->getHeight() / 5);
-        break;
-    case WAVE:
-        _fieldNode->setPosition(_node->getWidth() / 2, _node->getHeight() / 2);
-        break;
-
-    default:
-        break;
-    }
+    
 
     bool ok = physics2::PolygonObstacle::init(shadowPoly);
     if (!ok)
@@ -132,7 +134,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
 
 std::shared_ptr<cugl::scene2::SceneNode> Field::getNode() const
 {
-    return _node;
+    return _type == WIND ? _node : _fieldNode;
 }
 
 Field::Type Field::getType() const
@@ -226,10 +228,8 @@ void Field::setWaveSpriteFlipForRightToLeftTravel(bool travelingLeftward)
 
 void Field::updateNodeAndLogic(float dt)
 {
-    if (_body != nullptr && _node != nullptr)
+    if (_body != nullptr && (_node != nullptr || (_type == WAVE && _fieldNode !=nullptr)))
     {
-        // _node->setPosition(getPosition() * PHYSICS_SCALE);
-        //_node->setAngle(getAngle());
 
         // Pick angle
         float range = 2 * M_PI / _numAngles;
@@ -300,14 +300,23 @@ void Field::updateNodeAndLogic(float dt)
             _currFrame = _currDirection;
         }
 
-        //_currFrame = 0; // TEMPORARY
         _fieldNode->setFrame(_currFrame);
+        
+        switch (_type) {
+            case WIND:
+                _node->setPosition(getPosition() * PHYSICS_SCALE);
 
-        _node->setPosition(getPosition() * PHYSICS_SCALE);
-
-        _node->setPriority(_node->getPositionY());
-        _shadowNode->setPriority(_node->getPositionY());
-        _fieldNode->setPriority(_node->getPositionY());
+                _node->setPriority(_node->getPositionY());
+                _shadowNode->setPriority(_node->getPositionY());
+                _fieldNode->setPriority(_node->getPositionY());
+                break;
+            case WAVE:
+                _fieldNode->setPosition(getPosition() * PHYSICS_SCALE);
+                _fieldNode->setPriority(_fieldNode->getPositionY());
+            default:
+                break;
+        }
+        
     }
     if (_lifetime == 0 || max_lifetime == 0)
         _isDestroyed = true;
@@ -323,11 +332,16 @@ void Field::updateNodeAndLogic(float dt)
         _magnitude = max_magnitude * progress;
 
         // Fade visibility (Alpha)
-        if (_node)
+        
+        if (_type == WIND && _node)
         {
             Color4 tint = _node->getColor();
             tint.a = static_cast<unsigned char>(255 * progress);
             _node->setColor(tint);
+        }else if (_type == WAVE && _fieldNode){
+            Color4 tint = _fieldNode->getColor();
+            tint.a = static_cast<unsigned char>(255 * progress);
+            _fieldNode->setColor(tint);
         }
     }
 }

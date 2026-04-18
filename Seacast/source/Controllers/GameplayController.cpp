@@ -605,7 +605,7 @@ void GameplayController::update(float dt)
     }
 
     //incoming waves
-    if (!_deckIsOpen && _playerShip && _wave ==3) // TEMP: only have waves on last wave
+    if (!_deckIsOpen && _playerShip && _wave ==0) // TEMP: only have waves on last wave
     {
         _incomingWaveTimer += simDt;
         if (_incomingWaveTimer >= kIncomingWaveTestInterval)
@@ -1129,6 +1129,7 @@ void GameplayController::spawnIncomingWaterWave(bool fromLeft)
     if (!ok)
         return;
 
+    
     const float py = _playerShip->getPosition().y;
     cugl::Vec2 pos;
     cugl::Vec2 vel;
@@ -1235,6 +1236,22 @@ bool GameplayController::inSafeArea(Vec2 tap)
     bool horizontalShipBounds = tap.x >= _screenSize.width / 2 - _safeArea.width / 2 && tap.x <= _screenSize.width / 2 + _safeArea.width / 2;   // In horizontal middle 5th of screen
     bool verticalShipBounds = tap.y >= _screenSize.height / 2 - _safeArea.height / 2 && tap.y <= _screenSize.height / 2 + _safeArea.height / 2; // In verticle middle 5th of screen
     return horizontalShipBounds && verticalShipBounds;                                                                                          // In middle ship box
+}
+
+float GameplayController::nearestOceanCard(float posY)
+{
+//    float diff = INFINITY;
+//    float newDiff = INFINITY;
+//    float y = INFINITY;
+//    for (auto card : _oceanCards){
+//        CULog("card pos %f", card.node->getPositionY());
+//        newDiff = nodePosY - card.node->getPositionY();
+//        if (abs(newDiff) < abs(diff)){
+//            diff = newDiff;        }
+//    }
+//    return (posY + diff)/PHYSICS_SCALE + 10;
+    float cardHeight = (_oceanCards[0].node->getHeight()/PHYSICS_SCALE);
+    return (((posY + cardHeight / 2) / cardHeight) * cardHeight) + 1;
 }
 
 int GameplayController::getGameState() const {

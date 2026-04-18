@@ -18,6 +18,7 @@ class GameplayController
 {
 private:
     bool inSafeArea(Vec2 tap);
+    float nearestOceanCard(float posY);
 public:
 #pragma mark Constructors
     
