@@ -154,6 +154,8 @@ private:
     float _wave;
     float _wavetimer;
     bool _canspawn;
+    
+    float _icebergCooldown;
 
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;

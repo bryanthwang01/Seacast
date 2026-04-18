@@ -170,6 +170,7 @@ void GameplayController::reset()
     _canspawn = true;
     _wave = 0;
     _wavetimer = 0;
+    _icebergCooldown = 5.0f;
 
     // Clear all storage
     _obstacles.clear();
@@ -411,6 +412,7 @@ void GameplayController::update(float dt)
     int numIce = spells[2];
     int numTime = spells[3];
 
+    _icebergCooldown -= dt;
     float timeScale = 1.0f;
     if (numTime > 0)
         timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
@@ -737,18 +739,22 @@ void GameplayController::update(float dt)
             bool ignoreTap = (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f); // ignore if in the joystick area
             if (!ignoreTap)
             {
-                Vec2 tapW = tap;
-                tapW.y = _screenSize.height - tapW.y;
-                Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
-                Vec2 offsetFromCenter = tapW - screenCenter;
-                Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE / currentScale);
-                float delayBetween = 0.15f;
-                for (int i = 0; i < numIce; i++)
+                if (_icebergCooldown <= 0.0f)
                 {
-                    PendingIceberg p;
-                    p.position = tapWorld;
-                    p.timer = static_cast<float>(i) * delayBetween;
-                    _pendingIcebergs.push_back(p);
+                    _icebergCooldown = 5.0f;
+                    Vec2 tapW = tap;
+                    tapW.y = _screenSize.height - tapW.y;
+                    Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+                    Vec2 offsetFromCenter = tapW - screenCenter;
+                    Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE / currentScale);
+                    float delayBetween = 0.15f;
+                    for (int i = 0; i < numIce; i++)
+                    {
+                        PendingIceberg p;
+                        p.position = tapWorld;
+                        p.timer = static_cast<float>(i) * delayBetween;
+                        _pendingIcebergs.push_back(p);
+                    }
                 }
             }
         }
