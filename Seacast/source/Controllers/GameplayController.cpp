@@ -40,6 +40,9 @@ using namespace audio;
     static constexpr float kIncomingWaveMagnitude = 12.0f;
     static constexpr float kIncomingWaveTestInterval = 4.0f;
 
+    /** chance to spawn a swimming-wizard pickup when the player ship is hit */
+    static constexpr int kSwimWizardSpawnOnHitPercent = 50;
+
 } // namespace
 
 #pragma mark Constructors
@@ -195,6 +198,7 @@ void GameplayController::reset()
     _spawnTimer = 5;
     _incomingWaveTimer = 0.0f;
     _incomingWaveNextFromLeft = true;
+    _icebergCooldown = 2.5f;
 
     // Clear all storage
     _obstacles.clear();
@@ -417,6 +421,7 @@ void GameplayController::update(float dt)
     int numIce = spells[2];
     int numTime = spells[3];
         
+    _icebergCooldown -= dt;
     float timeScale = 1.0f;
     if (numTime > 0)
         timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
@@ -637,8 +642,11 @@ void GameplayController::update(float dt)
             {
                 away.normalize();
             }
-            CULog("spawn wiz!");
-            spawnSwimmingWizard(p + away * 5.0f, away * 10.0f);
+            if ((std::rand() % 100) < kSwimWizardSpawnOnHitPercent)
+            {
+                CULog("spawn wiz!");
+                spawnSwimmingWizard(p + away * 5.0f, away * 10.0f);
+            }
         }
     }
         
@@ -797,8 +805,9 @@ void GameplayController::update(float dt)
         if (!rescued && numIce > 0 && !inSafeArea(tap))
         {
             bool ignoreTap = (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f); // ignore if in the joystick area
-            if (!ignoreTap)
+            if (!ignoreTap && _icebergCooldown <= 0.0f)
             {
+                _icebergCooldown = 2.5f;
                 Vec2 tapW = tap;
                 tapW.y = _screenSize.height - tapW.y;
 
