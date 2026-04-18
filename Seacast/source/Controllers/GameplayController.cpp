@@ -40,6 +40,9 @@ using namespace audio;
     static constexpr float kIncomingWaveMagnitude = 12.0f;
     static constexpr float kIncomingWaveTestInterval = 4.0f;
 
+    /** chance to spawn a swimming-wizard pickup when the player ship is hit */
+    static constexpr int kSwimWizardSpawnOnHitPercent = 50;
+
 } // namespace
 
 #pragma mark Constructors
@@ -639,8 +642,11 @@ void GameplayController::update(float dt)
             {
                 away.normalize();
             }
-            CULog("spawn wiz!");
-            spawnSwimmingWizard(p + away * 5.0f, away * 10.0f);
+            if ((std::rand() % 100) < kSwimWizardSpawnOnHitPercent)
+            {
+                CULog("spawn wiz!");
+                spawnSwimmingWizard(p + away * 5.0f, away * 10.0f);
+            }
         }
     }
         
