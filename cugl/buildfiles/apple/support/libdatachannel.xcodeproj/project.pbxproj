@@ -738,6 +738,7 @@
 				OPENSSL_DIR = "$(SRCROOT)/../../../external/openssl";
 				PLOG_DIR = "$(SRCROOT)/../../../external/libdatachannel/deps/plog";
 				SDKROOT = "";
+				SKIP_INSTALL = YES;
 				SRTP2_DIR = "$(SRCROOT)/../../../external/libdatachannel/deps/libsrtp";
 				SUPPORTED_PLATFORMS = "watchsimulator watchos macosx iphonesimulator iphoneos driverkit appletvsimulator appletvos";
 				SUPPORTS_MACCATALYST = YES;
@@ -821,6 +822,7 @@
 				OPENSSL_DIR = "$(SRCROOT)/../../../external/openssl";
 				PLOG_DIR = "$(SRCROOT)/../../../external/libdatachannel/deps/plog";
 				SDKROOT = "";
+				SKIP_INSTALL = YES;
 				SRTP2_DIR = "$(SRCROOT)/../../../external/libdatachannel/deps/libsrtp";
 				SUPPORTED_PLATFORMS = "watchsimulator watchos macosx iphonesimulator iphoneos driverkit appletvsimulator appletvos";
 				SUPPORTS_MACCATALYST = YES;

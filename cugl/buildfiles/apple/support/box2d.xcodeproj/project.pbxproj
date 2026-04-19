@@ -487,6 +487,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LIB_INCLUDES = "$(PROJECT_DIR)/../../external/box2d/include/";
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "watchsimulator watchos macosx iphonesimulator iphoneos driverkit appletvsimulator appletvos";
 				SUPPORTS_MACCATALYST = YES;
 				TVOS_DEPLOYMENT_TARGET = 15.6;
@@ -537,6 +538,7 @@
 				LIB_INCLUDES = "$(PROJECT_DIR)/../../external/box2d/include/";
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				ONLY_ACTIVE_ARCH = NO;
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "watchsimulator watchos macosx iphonesimulator iphoneos driverkit appletvsimulator appletvos";
 				SUPPORTS_MACCATALYST = YES;
 				TVOS_DEPLOYMENT_TARGET = 15.6;
