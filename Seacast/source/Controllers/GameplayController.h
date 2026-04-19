@@ -165,6 +165,7 @@ private:
     std::shared_ptr<cugl::JsonValue> _waveData;
     
     float _icebergCooldown;
+    float _windCooldown; // Cooldown timer for wind spell
 
     // A point where enemies will spawn in the game
     struct EnemySpawnPoint {

@@ -43,6 +43,9 @@ using namespace audio;
     /** chance to spawn a swimming-wizard pickup when the player ship is hit */
     static constexpr int kSwimWizardSpawnOnHitPercent = 50;
 
+    /** Wind spell cooldown duration in seconds */
+    static constexpr float kWindCooldownDuration = 3.0f;
+
 } // namespace
 
 #pragma mark Constructors
@@ -199,6 +202,7 @@ void GameplayController::reset()
     _incomingWaveTimer = 0.0f;
     _incomingWaveNextFromLeft = true;
     _icebergCooldown = 2.5f;
+    _windCooldown = 2.0f; // Wind spell starts ready
 
     // Clear all storage
     _obstacles.clear();
@@ -422,6 +426,7 @@ void GameplayController::update(float dt)
     int numTime = spells[3];
         
     _icebergCooldown -= dt;
+    _windCooldown -= dt; // Decrement wind cooldown each frame
     float timeScale = 1.0f;
     if (numTime > 0)
         timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
@@ -732,7 +737,7 @@ void GameplayController::update(float dt)
         * Important: joystick drags also end with a release, which can look like
         * a swipe. Ignore swipes that start inside the left-joystick region.
         */
-    if (numWind > 0 && _inputController->didSwipe())
+    if (numWind > 0 && _windCooldown <= 0.0f && _inputController->didSwipe())
     {
         Vec2 swipe = _inputController->getSwipeDelta();
         Vec2 tap = _inputController->getTapPos();
@@ -789,6 +794,9 @@ void GameplayController::update(float dt)
                     {
                         _topLayer->addChild(field->getNode());
                     }
+
+                    // Reset wind cooldown after successful spawn
+                    _windCooldown = kWindCooldownDuration;
                 }
             }
         }

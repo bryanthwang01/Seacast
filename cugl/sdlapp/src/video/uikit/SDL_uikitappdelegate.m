@@ -414,7 +414,7 @@ static UIImage *SDL_LoadLaunchImageNamed(NSString *name, int screenh)
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
     
-    [FIRApp configure];
+[FIRApp configure];
    
     
     NSBundle *bundle = [NSBundle mainBundle];

@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyAHl0HS2lZKKtMc3ZZb6UK1tglV7WmnQcU</string>
+	<string>AIzaSyBody-NBhRpv2wvoZ9Joo2bFWh-CUdrSRQ</string>
 	<key>GCM_SENDER_ID</key>
-	<string>495176341293</string>
+	<string>835257783512</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>edu.cornell.gdiac.cloud9.seacast.A87957CMJY</string>
+	<string>edu.cornell.gdiac.code2</string>
 	<key>PROJECT_ID</key>
-	<string>seacast-closed-beta-release</string>
+	<string>seacast-alpha</string>
 	<key>STORAGE_BUCKET</key>
-	<string>seacast-closed-beta-release.firebasestorage.app</string>
+	<string>seacast-alpha.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:495176341293:ios:7ca98f13db734a610be5a4</string>
+	<string>1:835257783512:ios:d39bb65f380d9c662f33ad</string>
 </dict>
 </plist>
