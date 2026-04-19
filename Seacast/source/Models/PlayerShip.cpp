@@ -47,7 +47,8 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     if (physics2::PolygonObstacle::init(shadowPoly)) {
         // TODO: update ship physics to match new visual system
         setBodyType(b2_dynamicBody);
-        setDensity(w/15.0f);
+        //setDensity(w/15.0f);
+        setDensity(0.5f);
         setLinearDamping(1.0f);
         setAngularDamping(1.0f); // TODO: use setfixedrotation method
         setRestitution(0);

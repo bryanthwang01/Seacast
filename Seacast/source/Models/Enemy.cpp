@@ -86,7 +86,7 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     // Initialize physics parameters
     if (physics2::PolygonObstacle::init(shadowPoly)) {
         setBodyType(b2_dynamicBody);
-        setDensity(0.4f);
+        setDensity(0.2f);
         setLinearDamping(0.0f);
         setAngularDamping(2.0f);
         setRestitution(0);

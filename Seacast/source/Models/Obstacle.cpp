@@ -70,7 +70,7 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     }
     case Type::ICEBERG: {
         setBodyType(b2_dynamicBody);
-        setDensity(10.0f);
+        setDensity(4.0f);
         setLinearDamping(0.0f);
         setFixedRotation(true);
         setRestitution(0);
