@@ -25,7 +25,7 @@ void PhysicsController::createWorldBounds(const Rect &bounds)
     float thickness = 1.0f;
 
     auto bottom = physics2::BoxObstacle::alloc(Vec2(bounds.getMidX(), bounds.getMinY()),
-                                                Size(bounds.size.width, thickness));
+                                               Size(bounds.size.width, thickness));
     bottom->setName("bottom");
     auto top = physics2::BoxObstacle::alloc(Vec2(bounds.getMidX(), bounds.getMaxY()),
                                             Size(bounds.size.width, thickness));
@@ -83,6 +83,26 @@ void PhysicsController::removeObstacle(shared_ptr<physics2::PolygonObstacle> obs
 
 bool PhysicsController::testForCollision(b2Fixture *a, b2Fixture *b)
 {
+    if (a == nullptr || b == nullptr)
+        return true;
+
+    physics2::Obstacle *obs1 = reinterpret_cast<physics2::Obstacle *>(
+        a->GetBody()->GetUserData().pointer);
+    physics2::Obstacle *obs2 = reinterpret_cast<physics2::Obstacle *>(
+        b->GetBody()->GetUserData().pointer);
+
+    if (obs1 == nullptr || obs2 == nullptr)
+        return true;
+
+    uint16 cat1 = obs1->getFilterData().categoryBits;
+    uint16 cat2 = obs2->getFilterData().categoryBits;
+
+    if ((cat1 == CollisionCategory::PROJECTILE && cat2 == CollisionCategory::ENEMY) ||
+        (cat1 == CollisionCategory::ENEMY && cat2 == CollisionCategory::PROJECTILE))
+    {
+        return false;
+    }
+
     return true;
 }
 
@@ -101,12 +121,14 @@ void PhysicsController::projectileCollision(
     case CollisionCategory::PROJECTILE:
     {
         Projectile *projectile = dynamic_cast<Projectile *>(other);
-        // If either projectile is a swimming wizard, then nothing happens
+        if (projectile == nullptr)
+        {
+            return;
+        }
         if (proj->getType() == Projectile::SWIMMING_WIZARD || projectile->getType() == Projectile::SWIMMING_WIZARD)
         {
             return;
         }
-        // Otherwise, they destroy each other
         proj->setDestroyed(true);
         projectile->setDestroyed(true);
         break;
@@ -114,24 +136,21 @@ void PhysicsController::projectileCollision(
     case CollisionCategory::FIELD:
     {
         Field *field = dynamic_cast<Field *>(other);
-        field->addToWithin(proj);
+        if (field != nullptr)
+        {
+            field->addToWithin(proj);
+        }
         break;
     }
     case CollisionCategory::ENEMY:
     {
-        Enemy *enemy = dynamic_cast<Enemy *>(other);
-        // Enemy ships will kill swimming wizards if they touch
-        if (proj->getType() != Projectile::SWIMMING_WIZARD)
-            enemy->setDestroyed(true);
-        proj->setDestroyed(true);
-        break;
+        return;
     }
     case CollisionCategory::PLAYER_SHIP:
     {
         PlayerShip *playerShip = dynamic_cast<PlayerShip *>(other);
-        if (proj->getType() != Projectile::SWIMMING_WIZARD)
+        if (playerShip != nullptr && proj->getType() != Projectile::SWIMMING_WIZARD)
         {
-            CULog("player hit");
             playerShip->setPendingHitSource(proj->getPosition());
             playerShip->hit();
         }
@@ -144,7 +163,7 @@ void PhysicsController::projectileCollision(
         if (proj->getType() != Projectile::SWIMMING_WIZARD)
         {
             proj->setDestroyed(true);
-            if (obstacle->getType() == Obstacle::ICEBERG)
+            if (obstacle != nullptr && obstacle->getType() == Obstacle::ICEBERG)
                 obstacle->setDestroyed(true);
         }
         break;
@@ -166,39 +185,44 @@ void PhysicsController::projectileCollision(
 void PhysicsController::fieldCollision(
     Field *field, physics2::Obstacle *other)
 {
-
     uint16 cat2 = other->getFilterData().categoryBits;
     switch (cat2)
     {
     case CollisionCategory::ENEMY:
     {
         Enemy *enemy = dynamic_cast<Enemy *>(other);
-        field->addToWithin(enemy);
+        if (field != nullptr && enemy != nullptr)
+        {
+            field->addToWithin(enemy);
+        }
         break;
     }
     case CollisionCategory::PLAYER_SHIP:
     {
         if (field->getType() == Field::Type::WIND)
-            return; // A wind gust should not affect the player
+            return;
         PlayerShip *playerShip = dynamic_cast<PlayerShip *>(other);
-        field->addToWithin(playerShip);
+        if (field != nullptr && playerShip != nullptr)
+        {
+            field->addToWithin(playerShip);
+        }
         break;
     }
     case CollisionCategory::OBSTACLE:
     {
-        // field->setDestroyed(true);
         Obstacle *obstacle = dynamic_cast<Obstacle *>(other);
-        if (obstacle->getType() == Obstacle::ROCK)
+        if (obstacle != nullptr && obstacle->getType() == Obstacle::ROCK)
         {
-            // Rocks stay fixed: never addToWithin so exertForces does not push them.
-            // Incoming water waves break when they hit a rock (same idea as walls below).
             if (field->getType() == Field::WAVE)
             {
                 field->setDestroyed(true);
             }
             return;
         }
-        field->addToWithin(obstacle);
+        if (field != nullptr && obstacle != nullptr)
+        {
+            field->addToWithin(obstacle);
+        }
         break;
     }
     case CollisionCategory::WALL:
@@ -215,7 +239,6 @@ void PhysicsController::fieldCollision(
 void PhysicsController::enemyCollision(
     Enemy *enemy, physics2::Obstacle *other)
 {
-
     if (enemy == nullptr || other == nullptr)
         return;
 
@@ -243,10 +266,14 @@ void PhysicsController::enemyCollision(
     case CollisionCategory::WALL:
         enemy->setDestroyed(true);
         break;
-    case CollisionCategory::ENEMY: {
-        Enemy* enemy2 = dynamic_cast<Enemy*>(other);
-        enemy->setDestroyed(true);
-        enemy2->setDestroyed(true);
+    case CollisionCategory::ENEMY:
+    {
+        Enemy *enemy2 = dynamic_cast<Enemy *>(other);
+        if (enemy2 != nullptr)
+        {
+            enemy->setDestroyed(true);
+            enemy2->setDestroyed(true);
+        }
         break;
     }
     default:
@@ -258,27 +285,29 @@ void PhysicsController::enemyCollision(
 void PhysicsController::obstacleCollision(
     Obstacle *obs, physics2::Obstacle *other)
 {
-
     uint16 cat2 = other->getFilterData().categoryBits;
     switch (cat2)
     {
     case CollisionCategory::PLAYER_SHIP:
     {
         PlayerShip *playerShip = dynamic_cast<PlayerShip *>(other);
-        Vec2 vel = playerShip->getLinearVelocity();
-        if (playerShip != nullptr && hypot(vel.x,vel.y) > HIT_VELOCITY)
+        if (playerShip != nullptr)
         {
-            playerShip->setPendingHitSource(obs->getPosition());
-            playerShip->hit();
+            Vec2 vel = playerShip->getLinearVelocity();
+            if (hypot(vel.x, vel.y) > HIT_VELOCITY)
+            {
+                playerShip->setPendingHitSource(obs->getPosition());
+                playerShip->hit();
+            }
         }
         break;
     }
     case CollisionCategory::OBSTACLE:
     {
         Obstacle *obstacle = dynamic_cast<Obstacle *>(other);
-        if (obstacle->getType() == Obstacle::ICEBERG)
+        if (obstacle != nullptr && obstacle->getType() == Obstacle::ICEBERG)
             obstacle->setDestroyed(true);
-        if (obs->getType() == Obstacle::ICEBERG)
+        if (obs != nullptr && obs->getType() == Obstacle::ICEBERG)
             obs->setDestroyed(true);
         break;
     }
@@ -289,44 +318,58 @@ void PhysicsController::obstacleCollision(
 
 void PhysicsController::wallCollision(cugl::physics2::BoxObstacle *wall, physics2::Obstacle *other)
 {
-
     uint16 cat2 = other->getFilterData().categoryBits;
     switch (cat2)
     {
     case CollisionCategory::PLAYER_SHIP:
     {
         PlayerShip *playerShip = dynamic_cast<PlayerShip *>(other);
+        if (playerShip == nullptr || wall == nullptr)
+        {
+            break;
+        }
+
         Vec2 direction = Vec2();
         float mag = 0;
         string name = wall->getName();
         bool stuck = false;
         float stuckRange = 5;
         Size size = _world->getBounds().size;
-        
+
         Vec2 pos = playerShip->getPosition();
-        if (name == "bottom") {
-            direction = Vec2(0,1);
+        if (name == "bottom")
+        {
+            direction = Vec2(0, 1);
             mag = 500;
             stuck = (pos.x < stuckRange && pos.y < stuckRange) || (pos.x > size.width - stuckRange && pos.y < stuckRange);
-        }else if (name == "top") {
-            direction = Vec2(0,-1);
+        }
+        else if (name == "top")
+        {
+            direction = Vec2(0, -1);
             mag = 500;
             stuck = (pos.x < stuckRange && pos.y > size.height - stuckRange) || (pos.x > size.width - stuckRange && pos.y > size.height - stuckRange);
-        }else if (name == "left") {
-            direction = Vec2(1,0);
+        }
+        else if (name == "left")
+        {
+            direction = Vec2(1, 0);
             mag = 250;
             stuck = (pos.x < stuckRange && pos.y < stuckRange) || (pos.x > size.width - stuckRange && pos.y < stuckRange);
-        }else if (name == "right") {
-            direction = Vec2(-1,0);
+        }
+        else if (name == "right")
+        {
+            direction = Vec2(-1, 0);
             mag = 250;
         }
-        //bottom left, bottom right, top left, top right
-        stuck = (pos.x < stuckRange && pos.y < stuckRange) || (pos.x > size.width - stuckRange && pos.y < stuckRange) || (pos.x < stuckRange && pos.y > size.height - stuckRange) || (pos.x > size.width - stuckRange && pos.y > size.height - stuckRange);
-        if (stuck) playerShip->applyForce(direction, mag/2);
+
+        stuck = (pos.x < stuckRange && pos.y < stuckRange) ||
+                (pos.x > size.width - stuckRange && pos.y < stuckRange) ||
+                (pos.x < stuckRange && pos.y > size.height - stuckRange) ||
+                (pos.x > size.width - stuckRange && pos.y > size.height - stuckRange);
+
+        if (stuck)
+            playerShip->applyForce(direction, mag / 2);
         playerShip->applyRotationalForce(direction, mag);
         break;
-        
-        
     }
     default:
         break;
@@ -335,7 +378,6 @@ void PhysicsController::wallCollision(cugl::physics2::BoxObstacle *wall, physics
 
 void PhysicsController::detectCollision(b2Contact *contact)
 {
-
     physics2::Obstacle *obs1 = reinterpret_cast<physics2::Obstacle *>(
         contact->GetFixtureA()->GetBody()->GetUserData().pointer);
     physics2::Obstacle *obs2 = reinterpret_cast<physics2::Obstacle *>(
@@ -374,7 +416,7 @@ void PhysicsController::detectCollision(b2Contact *contact)
         obstacleCollision(dynamic_cast<Obstacle *>(obs1), obs2);
         break;
     case CollisionCategory::WALL:
-        wallCollision(dynamic_cast<cugl::physics2::BoxObstacle*>(obs1), obs2);
+        wallCollision(dynamic_cast<cugl::physics2::BoxObstacle *>(obs1), obs2);
         break;
     default:
         break;
@@ -408,12 +450,14 @@ void PhysicsController::detectExit(b2Contact *contact)
     }
     if (cat2 == CollisionCategory::FIELD)
         return;
-    // By here, obs 1 should always be a field and obs 2 should always be smth else
+
     Field *field = dynamic_cast<Field *>(obs1);
-    field->removeFromWithin(obs2);
+    if (field != nullptr)
+    {
+        field->removeFromWithin(obs2);
+    }
 }
 
-// Returns a report of all collisions: what objects to delete/add after physics world update
 vector<shared_ptr<physics2::PolygonObstacle>> PhysicsController::update(float dt)
 {
     _world->update(dt);

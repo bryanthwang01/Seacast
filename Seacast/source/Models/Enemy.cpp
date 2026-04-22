@@ -8,24 +8,34 @@ Enemy::Enemy()
     PHYSICS_SCALE(1.0f),
     _node(nullptr),
     _texture(nullptr),
+    _animationSpeed(0.0f),
+    _currFrame(0.0f),
+    _numFrames(1.0f),
+    _numAngles(1.0f),
+    _currDirection(0),
+    _prevWest(false),
     _moveSpeed(EnemyData::MOVE_SPEED_BASIC),
     _shootCooldown(EnemyData::SHOOT_COOLDOWN_BASIC),
     _shootTimer(0.0f),
     _type(BASIC),
     _isDestroyed(false),
     _isCharging(false),
-    _chargeDirection(Vec2::ZERO) {
+    _chargeDirection(Vec2::ZERO),
+    _pathWaypoints(),
+    _pathIndex(0),
+    _pathReplanTimer(0.0f),
+    _lastPathGoal(Vec2::ZERO),
+    _hasPath(false) {
 }
 
-bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow) {
+bool Enemy::init(Type type, Size screenSize, float physics_scale,
+                 std::shared_ptr<graphics::Texture> texture,
+                 std::shared_ptr<graphics::Texture> shadow) {
     PHYSICS_SCALE = physics_scale;
-    _type = type;
-    _texture = texture;
+    _type         = type;
+    _texture      = texture;
 
-
-    // BASIC keeps original size, ROWBOAT is smaller
     float w = 0;
-    
     switch (_type) {
         case BASIC:
             w = EnemyData::BASIC_WIDTH;
@@ -37,53 +47,42 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
             _numFrames = EnemyData::FRAMES;
             _numAngles = EnemyData::ANGLES;
             break;
-        case SHARK:
-//           w = 5.0f;
-//          _numFrames = 1;
-//          _numAngles = 6;
-            break;
-        case EAGLE:
-//          w = 5.0f;
-//          _numFrames = 1;
-//          _numAngles = 6;
-            break;
-            
         default:
             break;
     }
-    
-    
+
     float h = w * EnemyData::HEIGHT_RATIO;
-    
-    // Define a simple circle for the ship shadow
+
     PolyFactory factory;
-    Poly2 shadowPoly = factory.makeEllipse(0,0,2*w/3,h);
-    
+    Poly2 shadowPoly = factory.makeEllipse(0, 0, 2 * w / 3, h);
+
     _shadowNode = scene2::SpriteNode::allocWithSheet(shadow, 1, 1);
     _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
-    _shadowNode->setScale(((3*w*PHYSICS_SCALE)/4)/shadow->getWidth(), (h*PHYSICS_SCALE/shadow->getHeight()));
-    
+    _shadowNode->setScale(((3 * w * PHYSICS_SCALE) / 4) / shadow->getWidth(),
+                          (h * PHYSICS_SCALE) / shadow->getHeight());
+
     _enemyNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
     _enemyNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
     _animationSpeed = EnemyData::ANIMATION_SPEED;
-    _currDirection = 0; // TEMPORARY - how to initialize?
-    _currFrame = 0;
+    _currDirection  = 0;
+    _currFrame      = 0;
     _enemyNode->setFrame(_currFrame);
-    //TEMPORARY
-    if (_type == ROWBOAT){
+
+    if (_type == ROWBOAT) {
         _enemyNode->setColor(Color4::YELLOW);
     }
-    
-    float scale = w * PHYSICS_SCALE / texture->getWidth()/_numFrames;
+
+    float scale = w * PHYSICS_SCALE / texture->getWidth() / _numFrames;
     _enemyNode->setScale(scale);
-    
-    _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, h*PHYSICS_SCALE+_enemyNode->getHeight()/_numAngles);
+
+    _node = scene2::SceneNode::allocWithBounds(
+        w * PHYSICS_SCALE,
+        h * PHYSICS_SCALE + _enemyNode->getHeight() / _numAngles);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
     _node->addChild(_shadowNode);
     _node->addChild(_enemyNode);
-    _shadowNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
+    _shadowNode->setPosition(_node->getWidth() / 2, _node->getHeight() / 2);
 
-    // Initialize physics parameters
     if (physics2::PolygonObstacle::init(shadowPoly)) {
         setBodyType(b2_dynamicBody);
         setDensity(EnemyData::DENSITY);
@@ -92,7 +91,6 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
         setRestitution(EnemyData::RESTITUTION);
         setFriction(EnemyData::FRICTION);
 
-        // Set unique bit value for enemy (see physics controller for key)
         b2Filter filter;
         filter.categoryBits = EnemyData::CATEGORY_BITS;
         setFilterData(filter);
@@ -101,214 +99,142 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     return _node != nullptr;
 }
 
-std::shared_ptr<scene2::SceneNode> Enemy::getNode() const {
-    return _node;
-}
-
-Enemy::Type Enemy::getType() const {
-    return _type;
-}
+std::shared_ptr<scene2::SceneNode> Enemy::getNode() const { return _node; }
+Enemy::Type Enemy::getType() const { return _type; }
 
 void Enemy::spawn(const Vec2& pos, const Vec2& velocity, float angle) {
     setPosition(pos);
     setLinearVelocity(velocity);
     setAngle(angle);
-    _isDestroyed = false;
-    _shootTimer = 0.0f;
-    _isCharging = false;
+    _isDestroyed     = false;
+    _shootTimer      = 0.0f;
+    _isCharging      = false;
     _chargeDirection = Vec2::ZERO;
+    clearPathWaypoints();
+    _pathReplanTimer = 0.0f;
+    _lastPathGoal    = Vec2::ZERO;
 }
 
-float Enemy::getMoveSpeed() const {
-    return _moveSpeed;
-}
+float Enemy::getMoveSpeed() const        { return _moveSpeed; }
+void  Enemy::setMoveSpeed(float speed)   { _moveSpeed = speed; }
 
-void Enemy::setMoveSpeed(float speed) {
-    _moveSpeed = speed;
-}
+float Enemy::getShootCooldown() const         { return _shootCooldown; }
+void  Enemy::setShootCooldown(float cooldown) { _shootCooldown = cooldown; }
 
-float Enemy::getShootCooldown() const {
-    return _shootCooldown;
-}
+float Enemy::getShootTimer() const      { return _shootTimer; }
+void  Enemy::setShootTimer(float timer) { _shootTimer = timer; }
 
-void Enemy::setShootCooldown(float cooldown) {
-    _shootCooldown = cooldown;
-}
-
-float Enemy::getShootTimer() const {
-    return _shootTimer;
-}
-
-void Enemy::setShootTimer(float timer) {
-    _shootTimer = timer;
-}
-
-bool Enemy::canShoot() const {
-    return _shootTimer <= 0.0f;
-}
-
-void Enemy::resetShootTimer() {
-    _shootTimer = _shootCooldown;
-}
+bool Enemy::canShoot() const  { return _shootTimer <= 0.0f; }
+void Enemy::resetShootTimer() { _shootTimer = _shootCooldown; }
 
 void Enemy::setPhysicsVelocity(const Vec2& vel) {
     if (getBody() == nullptr) return;
-
-    b2Vec2 currVel = getBody()->GetLinearVelocity();
     Vec2 targetVel = vel;
     if (targetVel.lengthSquared() > _moveSpeed * _moveSpeed) {
         targetVel.normalize();
         targetVel *= _moveSpeed;
     }
-    b2Vec2 velocityChange = b2Vec2(targetVel.x, targetVel.y) - currVel;
-    b2Vec2 impulse = getBody()->GetMass() * velocityChange;
-    getBody()->ApplyLinearImpulse(impulse, getBody()->GetWorldCenter(), true);
+    if (_isCharging) {
+        getBody()->SetLinearVelocity(b2Vec2(targetVel.x, targetVel.y));
+    } else {
+        b2Vec2 curr   = getBody()->GetLinearVelocity();
+        b2Vec2 delta  = b2Vec2(targetVel.x, targetVel.y) - curr;
+        getBody()->ApplyLinearImpulse(getBody()->GetMass() * delta,
+                                      getBody()->GetWorldCenter(), true);
+    }
 }
 
 void Enemy::applyForce(Vec2 direction, float amplitude) {
     if (_body == nullptr) return;
     if (direction.lengthSquared() <= 0.0001f) return;
-
     direction.normalize().scale(amplitude);
-    b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
-    getBody()->ApplyForceToCenter(forceVec, true);
+    getBody()->ApplyForceToCenter(b2Vec2(direction.x, direction.y), true);
 }
 
 void Enemy::moveTowards(const Vec2& target, float speed) {
     Vec2 dir = target - getPosition();
-
-    if (dir.lengthSquared() <= 0.0001f) {
-        stop();
-        return;
-    }
-
+    if (dir.lengthSquared() <= 0.0001f) { stop(); return; }
     dir.normalize();
     setPhysicsVelocity(dir * speed);
 }
 
 void Enemy::moveInDirection(const Vec2& dir, float speed) {
-    Vec2 move = dir;
-
-    if (move.lengthSquared() <= 0.0001f) {
-        stop();
-        return;
-    }
-
-    move.normalize();
-    setPhysicsVelocity(move * speed);
+    Vec2 d = dir;
+    if (d.lengthSquared() <= 0.0001f) { stop(); return; }
+    d.normalize();
+    setPhysicsVelocity(d * speed);
 }
 
 void Enemy::stop() {
-    setPhysicsVelocity(Vec2::ZERO);
+    if (getBody() == nullptr) return;
+    getBody()->SetLinearVelocity(b2Vec2(0, 0));
 }
 
 void Enemy::faceTowards(const Vec2& target) {
     Vec2 dir = target - getPosition();
-
-    if (dir.lengthSquared() <= 0.0001f) {
-        return;
-    }
-
-    float angle = std::atan2(dir.y, dir.x);
-    setAngle(angle);
+    if (dir.lengthSquared() <= 0.0001f) return;
+    setAngle(std::atan2(dir.y, dir.x));
 }
 
 void Enemy::updateNodeAndLogic(float dt) {
     if (_shootTimer > 0.0f) {
         _shootTimer -= dt;
-        if (_shootTimer < 0.0f) {
-            _shootTimer = 0.0f;
+        if (_shootTimer < 0.0f) _shootTimer = 0.0f;
+    }
+
+    if (_body == nullptr || _node == nullptr) return;
+
+    float range = 2.0f * M_PI / _numAngles;
+    float a     = getAngle();
+    while (a < 0)           a += 2.0f * M_PI;
+    while (a > 2.0f * M_PI) a -= 2.0f * M_PI;
+
+    float prevDirection = _currDirection;
+
+    if (_type == BASIC || _type == ROWBOAT) {
+        const float hys = range * 0.15f;
+
+        auto angDist = [&](float angle, int dir) -> float {
+            float diff = angle - dir * range;
+            while (diff >  (float)M_PI) diff -= 2.0f * (float)M_PI;
+            while (diff < -(float)M_PI) diff += 2.0f * (float)M_PI;
+            return std::fabs(diff);
+        };
+
+        int   best     = _currDirection;
+        float bestDist = angDist(a, _currDirection);
+        for (int d = 0; d < (int)_numAngles; d++) {
+            float dist = angDist(a, d);
+            if (dist < bestDist) { bestDist = dist; best = d; }
+        }
+
+        if (best != _currDirection &&
+            angDist(a, _currDirection) - angDist(a, best) > hys) {
+
+            _currDirection = best;
+
+            static const float kShadowAngles[6] = {
+                0.0f,
+                (float)(M_PI / 6),
+                (float)(5 * M_PI / 6),
+                0.0f,
+                (float)(7 * M_PI / 6),
+                (float)(11 * M_PI / 6)
+            };
+            _shadowNode->setAngle(kShadowAngles[_currDirection]);
+            _enemyNode->setPosition(_node->getWidth() / 2, _node->getHeight() / 2);
         }
     }
 
-    if (_body != nullptr && _node != nullptr) {
-//        _node->setAngle(getAngle());
-        //_node->setPriority(_node->getPositionY());
-        
-        
-        //Pick angle
-        float range = 2*M_PI/_numAngles;
-        float a = getAngle();
-        while (a < 0) a += 2.0f * M_PI;
-        while (a > 2*M_PI) a -= 2.0f * M_PI;
-        float prevDirection = _currDirection;
-        //bool west = _prevWest;
-        
-        //TODO: Adjust offsets
-        if (_type == BASIC){
-            if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
-                _currDirection = 0;
-                _shadowNode->setAngle(0);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
-                _currDirection = 1;
-                _shadowNode->setAngle(M_PI/6);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north west
-                _currDirection = 2;
-                _shadowNode->setAngle(5*M_PI/6);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 3){ // west
-                _currDirection = 3;
-                _shadowNode->setAngle(0);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 4){ // south west
-                _currDirection = 4;
-                _shadowNode->setAngle(7*M_PI/6);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south east
-                _currDirection = 5;
-                _shadowNode->setAngle(11*M_PI/6);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }
-        } else if(_type == ROWBOAT){
-            if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
-                _currDirection = 0;
-                _shadowNode->setAngle(0);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
-                _currDirection = 1;
-                _shadowNode->setAngle(M_PI/6);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north west
-                _currDirection = 2;
-                _shadowNode->setAngle(5*M_PI/6);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 3){ // west
-                _currDirection = 3;
-                _shadowNode->setAngle(0);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 4){ // south west
-                _currDirection = 4;
-                _shadowNode->setAngle(7*M_PI/6);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south east
-                _currDirection = 5;
-                _shadowNode->setAngle(11*M_PI/6);
-                _enemyNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
-            }
-        }
-        
-//        if (_prevWest != west){
-//            _node->setScale(-_node->getScaleX(), _node->getScaleY());
-//        }
-        
-//        _prevWest = west;
-        
-        _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
-        _currFrame += _animationSpeed;
-        if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
-            _currFrame = _currDirection;
-        }
-        
-        //CULog("frame: %f angle: %f", _currFrame, a);
-        
-        _enemyNode->setFrame(_currFrame);
-        
-        _node->setPosition(getPosition() * PHYSICS_SCALE);
-        
-        _node->setPriority(_node->getPositionY());
-        _shadowNode->setPriority(_node->getPositionY());
-        _enemyNode->setPriority(_node->getPositionY());
-    }
+    _currFrame += _numFrames * (_currDirection - prevDirection);
+    _currFrame += _animationSpeed;
+    if (_currFrame > (_numFrames * (_currDirection + 1)) - 1)
+        _currFrame = _currDirection;
+
+    _enemyNode->setFrame(_currFrame);
+
+    _node->setPosition(getPosition() * PHYSICS_SCALE);
+    _node->setPriority(_node->getPositionY());
+    _shadowNode->setPriority(_node->getPositionY());
+    _enemyNode->setPriority(_node->getPositionY());
 }

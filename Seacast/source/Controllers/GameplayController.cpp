@@ -172,9 +172,12 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
         else if (typeStr == "RowBoat" || typeStr == "rowboat") type = Enemy::ROWBOAT;
         // TODO: add new enemy types here
         enemy->init(type, _screenSize, PHYSICS_SCALE, _basicEnemyTexture, _shadowTexture);
-        enemy->setMoveSpeed(4.0f);
-        enemy->setShootCooldown(3.0f); // TODO: handle these parameters in ship construction based on type
-
+        if (type == Enemy::ROWBOAT) {
+            enemy->setMoveSpeed(12.0f); 
+        } else {
+            enemy->setMoveSpeed(3.0f);
+            enemy->setShootCooldown(3.0f);
+        }
         _enemyQueue.push_back(enemy);
     }
 }
@@ -524,7 +527,7 @@ void GameplayController::update(float dt)
         }
         else
         {
-            _aiController->updateEnemy(enemy, _playerShip, simDt);
+            _aiController->updateEnemy(enemy, _playerShip,_obstacles, _enemies,simDt);
                 
             if (_aiController->shouldShoot(enemy, _playerShip))
             {

@@ -1,70 +1,390 @@
 #include "AIController.h"
+#include <cmath>
+#include <limits>
+#include <algorithm>
 
 using namespace cugl;
 
 AIController::AIController()
-: _stopDistance(10.0f),
-  _moveSpeed(2.0f),
-  _distanceTolerance(1.0f),
-  _shootRange(20.0f) {
+:   _stopDistance(10.0f),
+    _moveSpeed(2.0f),
+    _distanceTolerance(1.0f),
+    _shootRange(20.0f),
+    _cellSize(5.0f),
+    _pathWaypointRadius(1.25f),
+    _pathReplanInterval(0.25f),
+    _gridMarginCells(8) {
 }
 
-void AIController::updateEnemy(const std::shared_ptr<Enemy>& enemy,
-                               const std::shared_ptr<PlayerShip>& player,
-                               float dt) {
-    if (enemy == nullptr || player == nullptr) return;
+AIController::GridCell AIController::worldToCell(const Vec2& p) const
+{
+    GridCell c;
+    c.x = static_cast<int>(std::floor(p.x / _cellSize));
+    c.y = static_cast<int>(std::floor(p.y / _cellSize));
+    return c;
+}
 
-    Vec2 playerPos = player->getPosition();
-    Vec2 enemyPos  = enemy->getPosition();
-    Vec2 toPlayer  = playerPos - enemyPos;
-    float dist     = toPlayer.length();
+Vec2 AIController::cellToWorldCenter(const GridCell& c) const
+{
+    return Vec2((c.x + 0.5f) * _cellSize, (c.y + 0.5f) * _cellSize);
+}
 
-    float speed = enemy->getMoveSpeed();
+bool AIController::isInsideBounds(const GridCell& c, const GridCell& minCell, const GridCell& maxCell) const
+{
+    return c.x >= minCell.x && c.x <= maxCell.x &&
+           c.y >= minCell.y && c.y <= maxCell.y;
+}
 
-    if (enemy->getType() == Enemy::ROWBOAT) {
-        float chargeTriggerRange = 12.0f;
-        float chargeAbandonRange = 30.0f;
+bool AIController::isBlocked(const GridCell& c,
+                             const std::unordered_set<GridCell, GridCellHash>& blocked) const
+{
+    return blocked.find(c) != blocked.end();
+}
 
-        if (enemy->isCharging()) {
-            if (dist > chargeAbandonRange) {
-                enemy->setCharging(false);
-                enemy->stop();
-            } else {
-                enemy->moveInDirection(enemy->getChargeDirection(), speed);
-            }
-        } else {
-            enemy->faceTowards(playerPos);
-            if (dist <= chargeTriggerRange) {
-                Vec2 chargeDir = toPlayer;
-                chargeDir.normalize();
-                enemy->setChargeDirection(chargeDir);
-                enemy->setCharging(true);
-            } else {
-                enemy->moveTowards(playerPos, speed * 0.5f);
+float AIController::heuristic(const GridCell& a, const GridCell& b) const
+{
+    float dx = static_cast<float>(a.x - b.x);
+    float dy = static_cast<float>(a.y - b.y);
+    return std::fabs(dx) + std::fabs(dy);
+}
+
+void AIController::buildBlockedCells(
+    const std::vector<std::shared_ptr<Obstacle>>& obstacles,
+    const std::vector<std::shared_ptr<Enemy>>& enemies,
+    const std::shared_ptr<Enemy>& self,
+    std::unordered_set<GridCell, GridCellHash>& blocked,
+    GridCell& minCell,
+    GridCell& maxCell,
+    const Vec2& startPos,
+    const Vec2& goalPos) const
+{
+    GridCell start = worldToCell(startPos);
+    GridCell goal  = worldToCell(goalPos);
+
+    minCell.x = std::min(start.x, goal.x) - _gridMarginCells;
+    minCell.y = std::min(start.y, goal.y) - _gridMarginCells;
+    maxCell.x = std::max(start.x, goal.x) + _gridMarginCells;
+    maxCell.y = std::max(start.y, goal.y) + _gridMarginCells;
+
+    for (const auto& obs : obstacles) {
+        if (obs == nullptr || obs->isDestroyed()) continue;
+
+        GridCell c = worldToCell(obs->getPosition());
+
+        for (int dx = -1; dx <= 1; ++dx) {
+            for (int dy = -1; dy <= 1; ++dy) {
+                blocked.insert(GridCell{c.x + dx, c.y + dy});
             }
         }
+
+        minCell.x = std::min(minCell.x, c.x - 2);
+        minCell.y = std::min(minCell.y, c.y - 2);
+        maxCell.x = std::max(maxCell.x, c.x + 2);
+        maxCell.y = std::max(maxCell.y, c.y + 2);
+    }
+
+    for (const auto& other : enemies) {
+        if (other == nullptr || other == self || other->isDestroyed()) continue;
+        if (other->getType() != Enemy::BASIC) continue;
+
+        GridCell c = worldToCell(other->getPosition());
+        blocked.insert(c);
+    }
+
+    blocked.erase(start);
+    blocked.erase(goal);
+}
+
+AIController::GridCell AIController::findNearestFreeCell(
+    const GridCell& target,
+    const GridCell& minCell,
+    const GridCell& maxCell,
+    const std::unordered_set<GridCell, GridCellHash>& blocked) const
+{
+    if (!isBlocked(target, blocked) && isInsideBounds(target, minCell, maxCell)) {
+        return target;
+    }
+
+    for (int r = 1; r <= 6; ++r) {
+        for (int dx = -r; dx <= r; ++dx) {
+            for (int dy = -r; dy <= r; ++dy) {
+                if (std::abs(dx) != r && std::abs(dy) != r) continue;
+                GridCell c{target.x + dx, target.y + dy};
+                if (!isInsideBounds(c, minCell, maxCell)) continue;
+                if (!isBlocked(c, blocked)) return c;
+            }
+        }
+    }
+
+    return target;
+}
+
+std::vector<Vec2> AIController::computePathAStar(
+    const Vec2& startPos,
+    const Vec2& goalPos,
+    const std::vector<std::shared_ptr<Obstacle>>& obstacles,
+    const std::vector<std::shared_ptr<Enemy>>& enemies,
+    const std::shared_ptr<Enemy>& self) const
+{
+    std::unordered_set<GridCell, GridCellHash> blocked;
+    GridCell minCell, maxCell;
+    buildBlockedCells(obstacles, enemies, self, blocked, minCell, maxCell, startPos, goalPos);
+
+    GridCell start = worldToCell(startPos);
+    GridCell goal  = worldToCell(goalPos);
+    goal = findNearestFreeCell(goal, minCell, maxCell, blocked);
+
+    std::priority_queue<AStarNode> open;
+    std::unordered_map<GridCell, float, GridCellHash> gScore;
+    std::unordered_map<GridCell, GridCell, GridCellHash> cameFrom;
+    std::unordered_set<GridCell, GridCellHash> closed;
+
+    gScore[start] = 0.0f;
+    open.push({start, heuristic(start, goal)});
+
+    const GridCell dirs[8] = {
+        { 1, 0}, {-1, 0}, {0, 1}, {0,-1},
+        { 1, 1}, { 1,-1}, {-1,1}, {-1,-1}
+    };
+
+    while (!open.empty()) {
+        GridCell current = open.top().cell;
+        open.pop();
+
+        if (closed.find(current) != closed.end()) {
+            continue;
+        }
+        closed.insert(current);
+
+        if (current == goal) {
+            std::vector<GridCell> rev;
+            GridCell walk = goal;
+            rev.push_back(walk);
+
+            while (!(walk == start)) {
+                auto it = cameFrom.find(walk);
+                if (it == cameFrom.end()) break;
+                walk = it->second;
+                rev.push_back(walk);
+            }
+
+            std::reverse(rev.begin(), rev.end());
+
+            std::vector<Vec2> path;
+            path.reserve(rev.size());
+            for (const auto& c : rev) {
+                path.push_back(cellToWorldCenter(c));
+            }
+
+            if (!path.empty() && (path.front() - startPos).length() < _cellSize) {
+                path.erase(path.begin());
+            }
+            return path;
+        }
+
+        float currentG = gScore[current];
+
+        for (const auto& d : dirs) {
+            GridCell next{current.x + d.x, current.y + d.y};
+
+            if (!isInsideBounds(next, minCell, maxCell)) continue;
+            if (isBlocked(next, blocked)) continue;
+
+            if (d.x != 0 && d.y != 0) {
+                GridCell sideA{current.x + d.x, current.y};
+                GridCell sideB{current.x, current.y + d.y};
+                if (isBlocked(sideA, blocked) || isBlocked(sideB, blocked)) {
+                    continue;
+                }
+            }
+
+            float stepCost = (d.x != 0 && d.y != 0) ? 1.41421356f : 1.0f;
+            float tentativeG = currentG + stepCost;
+
+            auto it = gScore.find(next);
+            if (it == gScore.end() || tentativeG < it->second) {
+                cameFrom[next] = current;
+                gScore[next] = tentativeG;
+                float f = tentativeG + heuristic(next, goal);
+                open.push({next, f});
+            }
+        }
+    }
+
+    return {};
+}
+
+void AIController::applyCloseRangeSeparation(
+    const std::shared_ptr<Enemy>& enemy,
+    const std::vector<std::shared_ptr<Obstacle>>& obstacles,
+    const std::vector<std::shared_ptr<Enemy>>& enemies)
+{
+    Vec2 enemyPos = enemy->getPosition();
+
+    for (const auto& obs : obstacles) {
+        if (obs == nullptr || obs->isDestroyed()) continue;
+        Vec2 toEnemy = enemyPos - obs->getPosition();
+        float d = toEnemy.length();
+        float minDist = 5.0f;
+        if (d < minDist && d > 0.001f) {
+            b2Body* body = enemy->getBody();
+            if (body) {
+                Vec2 pushDir = toEnemy / d;
+                float overlap = minDist - d;
+                float impulseMag = overlap * body->GetMass() * 10.0f;
+                body->ApplyLinearImpulse(
+                    b2Vec2(pushDir.x * impulseMag, pushDir.y * impulseMag),
+                    body->GetWorldCenter(), true);
+            }
+        }
+    }
+
+    for (const auto& other : enemies) {
+        if (other == nullptr || other == enemy || other->isDestroyed()) continue;
+        if (other->getType() != Enemy::BASIC) continue;
+
+        Vec2 toEnemy = enemyPos - other->getPosition();
+        float d = toEnemy.length();
+        float minDist = 3.5f;
+        if (d < minDist && d > 0.001f) {
+            b2Body* body = enemy->getBody();
+            if (body) {
+                Vec2 pushDir = toEnemy / d;
+                float overlap = minDist - d;
+                float impulseMag = overlap * body->GetMass() * 8.0f;
+                body->ApplyLinearImpulse(
+                    b2Vec2(pushDir.x * impulseMag, pushDir.y * impulseMag),
+                    body->GetWorldCenter(), true);
+            }
+        }
+    }
+}
+
+void AIController::updateBasicEnemy(
+    const std::shared_ptr<Enemy>& enemy,
+    const std::shared_ptr<PlayerShip>& player,
+    const std::vector<std::shared_ptr<Obstacle>>& obstacles,
+    const std::vector<std::shared_ptr<Enemy>>& enemies,
+    float dt)
+{
+    Vec2 playerPos = player->getPosition();
+    Vec2 enemyPos  = enemy->getPosition();
+    float dist     = (playerPos - enemyPos).length();
+    float speed    = enemy->getMoveSpeed();
+
+    float timer = enemy->getPathReplanTimer() - dt;
+    enemy->setPathReplanTimer(timer);
+
+    bool needReplan = false;
+    if (timer <= 0.0f) {
+        needReplan = true;
+    }
+    if ((enemy->getLastPathGoal() - playerPos).lengthSquared() > (_cellSize * _cellSize)) {
+        needReplan = true;
+    }
+    if (!enemy->hasPathWaypoints()) {
+        needReplan = true;
+    }
+
+    if (needReplan) {
+        std::vector<Vec2> path = computePathAStar(enemyPos, playerPos, obstacles, enemies, enemy);
+        enemy->setPathWaypoints(path);
+        enemy->setLastPathGoal(playerPos);
+        enemy->setPathReplanTimer(_pathReplanInterval);
+    }
+
+    applyCloseRangeSeparation(enemy, obstacles, enemies);
+
+    if (dist <= _stopDistance - _distanceTolerance) {
+        enemy->moveInDirection(enemyPos - playerPos, speed * 0.7f);
+        enemy->faceTowards(playerPos);
         return;
     }
 
-    // BASIC
-    enemy->faceTowards(playerPos);
+    if (dist <= _stopDistance + _distanceTolerance && !enemy->hasPathWaypoints()) {
+        enemy->stop();
+        enemy->faceTowards(playerPos);
+        return;
+    }
 
+    if (enemy->hasPathWaypoints()) {
+        Vec2 wp = enemy->getCurrentPathWaypoint();
+
+        if ((wp - enemyPos).length() <= _pathWaypointRadius) {
+            enemy->advancePathWaypoint();
+            if (enemy->hasPathWaypoints()) {
+                wp = enemy->getCurrentPathWaypoint();
+            }
+        }
+
+        if (enemy->hasPathWaypoints()) {
+            enemy->faceTowards(wp);
+            enemy->moveTowards(wp, speed);
+            return;
+        }
+    }
+
+    enemy->faceTowards(playerPos);
     if (dist > _stopDistance + _distanceTolerance) {
         enemy->moveTowards(playerPos, speed);
-    } else if (dist < _stopDistance - _distanceTolerance) {
-        enemy->moveInDirection(enemyPos - playerPos, speed * 0.7f);
     } else {
         enemy->stop();
     }
 }
 
+void AIController::updateEnemy(
+    const std::shared_ptr<Enemy>& enemy,
+    const std::shared_ptr<PlayerShip>& player,
+    const std::vector<std::shared_ptr<Obstacle>>& obstacles,
+    const std::vector<std::shared_ptr<Enemy>>& enemies,
+    float dt)
+{
+    if (enemy == nullptr || player == nullptr) return;
+
+    Vec2 playerPos = player->getPosition();
+    Vec2 enemyPos  = enemy->getPosition();
+    float dist     = (playerPos - enemyPos).length();
+    float speed    = enemy->getMoveSpeed();
+
+    if (enemy->getType() == Enemy::ROWBOAT) {
+        const float trackSpeed  = speed * 0.4f;
+        const float chargeSpeed = speed;
+        const float chargeRange = 8.0f;
+
+        if (enemy->isCharging()) {
+            Vec2 dir = enemy->getChargeDirection();
+            enemy->getBody()->SetLinearVelocity(b2Vec2(dir.x * chargeSpeed,
+                                                       dir.y * chargeSpeed));
+        } else {
+            enemy->faceTowards(playerPos);
+            if (dist <= chargeRange) {
+                Vec2 dir = playerPos - enemyPos;
+                if (dir.lengthSquared() > 1e-6f) dir.normalize();
+                enemy->setChargeDirection(dir);
+                enemy->setCharging(true);
+                enemy->getBody()->SetLinearVelocity(b2Vec2(dir.x * chargeSpeed,
+                                                           dir.y * chargeSpeed));
+            } else {
+                Vec2 dir = playerPos - enemyPos;
+                if (dir.lengthSquared() > 1e-6f) dir.normalize();
+                enemy->getBody()->SetLinearVelocity(b2Vec2(dir.x * trackSpeed,
+                                                           dir.y * trackSpeed));
+                enemy->faceTowards(playerPos);
+            }
+        }
+        return;
+    }
+
+    updateBasicEnemy(enemy, player, obstacles, enemies, dt);
+}
+
 bool AIController::shouldShoot(const std::shared_ptr<Enemy>& enemy,
-                               const std::shared_ptr<PlayerShip>& player) {
+                               const std::shared_ptr<PlayerShip>& player)
+{
     if (enemy == nullptr || player == nullptr) return false;
     if (enemy->getType() == Enemy::ROWBOAT) return false;
 
     float dist = (player->getPosition() - enemy->getPosition()).length();
-
     if (dist <= _shootRange && enemy->canShoot()) {
         enemy->resetShootTimer();
         return true;
@@ -72,34 +392,14 @@ bool AIController::shouldShoot(const std::shared_ptr<Enemy>& enemy,
     return false;
 }
 
-void AIController::setStopDistance(float dist) {
-    _stopDistance = dist;
-}
+void AIController::setStopDistance(float dist)     { _stopDistance = dist; }
+float AIController::getStopDistance() const        { return _stopDistance; }
 
-float AIController::getStopDistance() const {
-    return _stopDistance;
-}
+void AIController::setMoveSpeed(float speed)       { _moveSpeed = speed; }
+float AIController::getMoveSpeed() const           { return _moveSpeed; }
 
-void AIController::setMoveSpeed(float speed) {
-    _moveSpeed = speed;
-}
+void AIController::setDistanceTolerance(float tol) { _distanceTolerance = tol; }
+float AIController::getDistanceTolerance() const   { return _distanceTolerance; }
 
-float AIController::getMoveSpeed() const {
-    return _moveSpeed;
-}
-
-void AIController::setDistanceTolerance(float tol) {
-    _distanceTolerance = tol;
-}
-
-float AIController::getDistanceTolerance() const {
-    return _distanceTolerance;
-}
-
-void AIController::setShootRange(float range) {
-    _shootRange = range;
-}
-
-float AIController::getShootRange() const {
-    return _shootRange;
-}
+void AIController::setShootRange(float range)      { _shootRange = range; }
+float AIController::getShootRange() const          { return _shootRange; }
