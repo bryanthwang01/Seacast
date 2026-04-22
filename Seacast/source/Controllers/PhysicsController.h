@@ -11,7 +11,7 @@
 #include "../Models/Field.h"
 #include "../Models/Enemy.h"
 #include "../Models/PlayerShip.h"
-#include "../BodyData.h"
+#include "../Data.h"
 
 using namespace std;
 
