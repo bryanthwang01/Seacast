@@ -8,8 +8,8 @@ Enemy::Enemy()
     PHYSICS_SCALE(1.0f),
     _node(nullptr),
     _texture(nullptr),
-    _moveSpeed(3.0f),
-    _shootCooldown(3.0f),
+    _moveSpeed(EnemyData::MOVE_SPEED_BASIC),
+    _shootCooldown(EnemyData::SHOOT_COOLDOWN_BASIC),
     _shootTimer(0.0f),
     _type(BASIC),
     _isDestroyed(false),
@@ -28,14 +28,14 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     
     switch (_type) {
         case BASIC:
-            w = 5.0f;
-            _numFrames = 1;
-            _numAngles = 6;
+            w = EnemyData::BASIC_WIDTH;
+            _numFrames = EnemyData::FRAMES;
+            _numAngles = EnemyData::ANGLES;
             break;
         case ROWBOAT:
-            w = 2.5f;
-            _numFrames = 1;
-            _numAngles = 6;
+            w = EnemyData::ROWBOAT_WIDTH;
+            _numFrames = EnemyData::FRAMES;
+            _numAngles = EnemyData::ANGLES;
             break;
         case SHARK:
 //           w = 5.0f;
@@ -53,7 +53,7 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     }
     
     
-    float h = w / 3.0f;
+    float h = w * EnemyData::HEIGHT_RATIO;
     
     // Define a simple circle for the ship shadow
     PolyFactory factory;
@@ -65,7 +65,7 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     
     _enemyNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
     _enemyNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
-    _animationSpeed = 0.1f;
+    _animationSpeed = EnemyData::ANIMATION_SPEED;
     _currDirection = 0; // TEMPORARY - how to initialize?
     _currFrame = 0;
     _enemyNode->setFrame(_currFrame);
@@ -86,15 +86,15 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     // Initialize physics parameters
     if (physics2::PolygonObstacle::init(shadowPoly)) {
         setBodyType(b2_dynamicBody);
-        setDensity(0.2f);
-        setLinearDamping(0.0f);
-        setAngularDamping(2.0f);
-        setRestitution(0);
-        setFriction(0.1f);
+        setDensity(EnemyData::DENSITY);
+        setLinearDamping(EnemyData::LINEAR_DAMPING);
+        setAngularDamping(EnemyData::ANGULAR_DAMPING);
+        setRestitution(EnemyData::RESTITUTION);
+        setFriction(EnemyData::FRICTION);
 
         // Set unique bit value for enemy (see physics controller for key)
         b2Filter filter;
-        filter.categoryBits = 0x0008;
+        filter.categoryBits = EnemyData::CATEGORY_BITS;
         setFilterData(filter);
     }
 

@@ -7,15 +7,15 @@ PlayerShip::PlayerShip() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_
 
 bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl::graphics::Texture> texture, std::shared_ptr<cugl::graphics::Texture> shadow) {
     PHYSICS_SCALE = physics_scale;
-    _hitCooldownMax = 30;
+    _hitCooldownMax = PlayerShipData::HIT_COOLDOWN_MAX;
     _hitCooldown = 0;
     _wasHit = false;
     _texture = texture;
     
     // TODO: make the ship into a "shadow" instead
     // Define a simple circle for the ship shadow
-    float w = 6;
-    float h = w/3;
+    float w = PlayerShipData::SHIP_WIDTH;
+    float h = PlayerShipData::SHIP_HEIGHT;
     PolyFactory factory;
     Poly2 shadowPoly = factory.makeEllipse(0,0,3*w/4,h);
     
@@ -28,7 +28,7 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     
     _shipNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
     _shipNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
-    _animationSpeed = 0.1f;
+    _animationSpeed = PlayerShipData::ANIMATION_SPEED;
     _currFrame = 0;
     _shipNode->setFrame(_currFrame);
     _prevWest = true;
@@ -48,17 +48,17 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
         // TODO: update ship physics to match new visual system
         setBodyType(b2_dynamicBody);
         //setDensity(w/15.0f);
-        setDensity(0.5f);
-        setLinearDamping(1.0f);
-        setAngularDamping(1.0f); // TODO: use setfixedrotation method
-        setRestitution(0);
-        setFriction(0.1f);
+        setDensity(PlayerShipData::DENSITY);
+        setLinearDamping(PlayerShipData::LINEAR_DAMPING);
+        setAngularDamping(PlayerShipData::ANGULAR_DAMPING); // TODO: use setfixedrotation method
+        setRestitution(PlayerShipData::RESTITUTION);
+        setFriction(PlayerShipData::FRICTION);
 
         // Set unique bit value for player ship (see physics controller for key)
         b2Filter filter;
-        filter.categoryBits = 0x0001;
-        filter.maskBits = 0xFFFF;
-        filter.groupIndex = 0;
+        filter.categoryBits = PlayerShipData::CATEGORY_BITS;
+        filter.maskBits = PlayerShipData::MASK_BITS;
+        filter.groupIndex = PlayerShipData::GROUP_INDEX;
         setFilterData(filter);
     }
 

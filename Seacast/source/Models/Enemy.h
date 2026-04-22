@@ -2,6 +2,7 @@
 #define __ENEMY_H__
 
 #include <cugl/cugl.h>
+#include "../Data.h"
 
 using namespace cugl;
 

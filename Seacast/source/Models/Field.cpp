@@ -22,7 +22,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     }
     _within.clear();
     
-    _animationSpeed = 0.1f;
+    _animationSpeed = FieldData::ANIMATION_SPEED;
     _currFrame = 0;
     _currDirection = 0;
     
@@ -34,11 +34,11 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     switch (_type)
     {
         case WIND:
-            h = 3.0f;
-            w = h / 2.0f;
+            h = FieldData::WIND_HEIGHT;
+            w = FieldData::WIND_WIDTH;
             
-            _numFrames = 1;
-            _numAngles = 8;
+            _numFrames = FieldData::WIND_FRAMES;
+            _numAngles = FieldData::WIND_ANGLES;
             
             shadowPoly = factory.makeEllipse(0, 0, w, h);
             
@@ -62,10 +62,10 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
             _fieldNode->setPosition(_node->getWidth() / 2, 3 * _node->getHeight() / 5);
             break;
         case WAVE:
-            _numFrames = 1;
-            _numAngles = 1;
-            h = (screenSize.height * 0.35)/PHYSICS_SCALE; // size of ocean cards
-            w = (h * (texture->getWidth()/_numFrames)/texture->getHeight())/1.25; // shape to texture
+            _numFrames = FieldData::WAVE_FRAMES;
+            _numAngles = FieldData::WAVE_ANGLES;
+            h = (screenSize.height * FieldData::WAVE_SCREEN_HEIGHT_RATIO)/PHYSICS_SCALE; // size of ocean cards
+            w = (h * (texture->getWidth()/_numFrames)/texture->getHeight())/FieldData::WAVE_SHAPE_COMPRESS; // shape to texture
             CULog("wave: w %f h %f", w, h);
             
             shadowPoly = factory.makeRect(0, 0, w, h);
@@ -94,17 +94,17 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     {
         setBodyType(b2_kinematicBody);
         setSensor(true);
-        setDensity(1.0f);
-        setLinearDamping(0.0f);
+        setDensity(FieldData::WIND_DENSITY);
+        setLinearDamping(FieldData::WIND_LINEAR_DAMPING);
         setAngle(angle);
-        setFixedRotation(true);
-        setRestitution(0);
-        setFriction(0.0f);
+        setFixedRotation(FieldData::WIND_FIXED_ROTATION);
+        setRestitution(FieldData::WIND_RESTITUTION);
+        setFriction(FieldData::WIND_FRICTION);
 
         b2Filter filterWind;
-        filterWind.categoryBits = 0x0004;
-        filterWind.maskBits = 0xFFFF;
-        filterWind.groupIndex = 0;
+        filterWind.categoryBits = FieldData::CATEGORY_BITS;
+        filterWind.maskBits = FieldData::MASK_BITS;
+        filterWind.groupIndex = FieldData::GROUP_INDEX;
         setFilterData(filterWind);
         break;
     }
@@ -113,16 +113,16 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     {
         setBodyType(b2_dynamicBody);
         setSensor(true);
-        setDensity(10.0f);
-        setLinearDamping(0.0f);
+        setDensity(FieldData::WIND_DENSITY);
+        setLinearDamping(FieldData::WIND_LINEAR_DAMPING);
         setFixedRotation(true);
-        setRestitution(0);
-        setFriction(0.1f);
+        setRestitution(FieldData::WIND_RESTITUTION);
+        setFriction(FieldData::WIND_FRICTION);
 
         b2Filter filterIce;
-        filterIce.categoryBits = 0x0004;
-        filterIce.maskBits = 0xFFFF;
-        filterIce.groupIndex = 0;
+        filterIce.categoryBits = FieldData::CATEGORY_BITS;
+        filterIce.maskBits = FieldData::MASK_BITS;
+        filterIce.groupIndex = FieldData::GROUP_INDEX;
         setFilterData(filterIce);
         break;
     }
@@ -178,7 +178,7 @@ void Field::exertForces()
     {
         if (obs->getBody() != nullptr)
         {
-            CULog("applying force %d", force.x);
+            CULog("applying force %f", force.x);
             obs->getBody()->ApplyForceToCenter(b2Vec2(force.x, force.y), true);
         }
     }

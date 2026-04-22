@@ -1,0 +1,188 @@
+#pragma once
+
+enum class ObjectType {
+    PLAYER,
+    OBSTACLE,
+    PROJECTILE,
+    ENEMY
+};
+
+class BodyData {
+public:
+    ObjectType type;
+    std::shared_ptr<void> obj;
+    
+    BodyData(ObjectType _type, std::shared_ptr<void> _obj): type(_type), obj(_obj) {}
+};
+
+namespace ObstacleData {
+// ====================== ROCK ======================
+constexpr float ROCK_WIDTH = 4.0f;
+constexpr float ROCK_HEIGHT = 2.6667f;
+
+constexpr float ROCK_DENSITY = 10.0f;
+constexpr float ROCK_LINEAR_DAMPING = 1.0f;
+constexpr float ROCK_FRICTION = 0.1f;
+constexpr float ROCK_RESTITUTION = 0.0f;
+
+constexpr bool ROCK_FIXED_ROTATION = true;
+constexpr uint16 ROCK_CATEGORY_BITS = 0x0010;
+
+// ====================== ICEBERG ======================
+constexpr float ICEBERG_WIDTH = 3.0f;
+constexpr float ICEBERG_HEIGHT = 2.0f;
+
+constexpr float ICEBERG_DENSITY = 4.0f;
+constexpr float ICEBERG_LINEAR_DAMPING = 0.0f;
+constexpr float ICEBERG_FRICTION = 0.1f;
+constexpr float ICEBERG_RESTITUTION = 0.0f;
+
+constexpr bool ICEBERG_FIXED_ROTATION = true;
+constexpr uint16 ICEBERG_CATEGORY_BITS = 0x0010;
+
+constexpr float ICEBERG_MIN_ALPHA = 0.1f;
+
+}
+
+namespace ProjectileData {
+// ===== SIZE =====
+constexpr float CANNONBALL_WIDTH = 1.0f;
+constexpr float CANNONBALL_HEIGHT = 0.5f;
+
+constexpr float WIZARD_WIDTH = 1.5f;
+constexpr float WIZARD_HEIGHT = 0.75f;
+
+
+// ===== ANIMATION =====
+constexpr int CANNONBALL_FRAMES = 1;
+constexpr int CANNONBALL_ANGLES = 8;
+
+constexpr int WIZARD_FRAMES = 1;
+constexpr int WIZARD_ANGLES = 1;
+
+constexpr float ANIMATION_SPEED = 0.1f;
+
+
+// ===== PHYSICS =====
+constexpr float CANNONBALL_DENSITY = 1.0f;
+constexpr float CANNONBALL_LINEAR_DAMPING = 0.0f;
+constexpr float CANNONBALL_ANGULAR_DAMPING = 2.0f;
+
+constexpr float WIZARD_DENSITY = 0.35f;
+constexpr float WIZARD_LINEAR_DAMPING = 2.5f;
+constexpr float WIZARD_ANGULAR_DAMPING = 4.0f;
+constexpr bool WIZARD_FIXED_ROTATION = true;
+
+constexpr float RESTITUTION = 0.0f;
+constexpr float FRICTION = 0.1f;
+
+// ===== COLLISION =====
+constexpr uint16 CATEGORY_BITS = 0x0002;
+constexpr uint16 MASK_BITS = 0xFFFF;
+constexpr int GROUP_INDEX = 0;
+
+}
+
+namespace WizardData {
+
+constexpr int FRAMES = 4;
+constexpr float ANIMATION_SPEED = 0.015f;
+
+constexpr int SHEET_ROWS = 2;
+constexpr int SHEET_COLS = 2;
+
+}
+
+namespace FieldData {
+
+// ===== WIND =====
+constexpr float WIND_HEIGHT = 3.0f;
+constexpr float WIND_WIDTH = 1.5f;
+
+constexpr int WIND_FRAMES = 1;
+constexpr int WIND_ANGLES = 8;
+
+constexpr float WIND_DENSITY = 1.0f;
+constexpr float WIND_LINEAR_DAMPING = 0.0f;
+constexpr bool WIND_FIXED_ROTATION = true;
+constexpr float WIND_RESTITUTION = 0.0f;
+constexpr float WIND_FRICTION = 0.0f;
+
+// ===== WAVE =====
+constexpr float WAVE_SCREEN_HEIGHT_RATIO = 0.35f;
+constexpr float WAVE_SHAPE_COMPRESS = 1.25f;
+
+constexpr int WAVE_FRAMES = 1;
+constexpr int WAVE_ANGLES = 1;
+
+constexpr float WAVE_DENSITY = 10.0f;
+constexpr float WAVE_LINEAR_DAMPING = 0.0f;
+constexpr bool WAVE_FIXED_ROTATION = true;
+constexpr float WAVE_RESTITUTION = 0.0f;
+constexpr float WAVE_FRICTION = 0.1f;
+
+// ===== COLLISION =====
+constexpr uint16 CATEGORY_BITS = 0x0004;
+constexpr uint16 MASK_BITS = 0xFFFF;
+constexpr int GROUP_INDEX = 0;
+
+// ===== ANIMATION =====
+constexpr float ANIMATION_SPEED = 0.1f;
+
+}
+
+namespace EnemyData {
+
+// ===== AI =====
+constexpr float MOVE_SPEED_BASIC = 3.0f;
+constexpr float MOVE_SPEED_ROWBOAT = 2.0f;
+
+constexpr float SHOOT_COOLDOWN_BASIC = 3.0f;
+
+// ===== PHYSICS =====
+constexpr float DENSITY = 0.2f;
+constexpr float LINEAR_DAMPING = 0.0f;
+constexpr float ANGULAR_DAMPING = 2.0f;
+constexpr float FRICTION = 0.1f;
+constexpr float RESTITUTION = 0.0f;
+
+constexpr uint16 CATEGORY_BITS = 0x0008;
+
+// ===== SHAPE =====
+constexpr float BASIC_WIDTH = 5.0f;
+constexpr float ROWBOAT_WIDTH = 2.5f;
+constexpr float HEIGHT_RATIO = 1.0f / 3.0f;
+
+// ===== ANIMATION =====
+constexpr float ANIMATION_SPEED = 0.1f;
+
+constexpr int ANGLES = 6;
+constexpr int FRAMES = 1;
+
+}
+
+namespace PlayerShipData {
+
+// ===== SIZE =====
+constexpr float SHIP_WIDTH = 6.0f;
+constexpr float SHIP_HEIGHT = 2.0f;
+
+// ===== HIT =====
+static constexpr int HIT_COOLDOWN_MAX = 30;
+
+// ===== ANIMATION =====
+static constexpr float ANIMATION_SPEED = 0.1f;
+
+// ===== PHYSICS =====
+constexpr float DENSITY = 0.5f;
+constexpr float LINEAR_DAMPING = 1.0f;
+constexpr float ANGULAR_DAMPING = 1.0f;
+constexpr float RESTITUTION = 0.0f;
+constexpr float FRICTION = 0.1f;
+
+// ===== COLLISION =====
+constexpr uint16 CATEGORY_BITS = 0x0001;
+constexpr uint16 MASK_BITS = 0xFFFF;
+constexpr int GROUP_INDEX = 0;
+
+}

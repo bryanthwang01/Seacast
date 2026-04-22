@@ -9,18 +9,20 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     _type = type;
     
     float w = 0.0f;
+    float h = 0.0f;
     switch (_type) {
         case ROCK:
-            w = 4.0f;
+            w = ObstacleData::ROCK_WIDTH;
+            h = ObstacleData::ROCK_HEIGHT;
             break;
         case ICEBERG:
-            w = 3.0f;
+            w = ObstacleData::ICEBERG_WIDTH;
+            h = ObstacleData::ICEBERG_HEIGHT;
             break;
             
         default:
             break;
     }
-    float h = 2.0f*w/3.0f;
     
     // Define a simple circle for the ship shadow
     PolyFactory factory;
@@ -56,28 +58,28 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
         // Rocks should never move
         // As is, rocks will not collide with dynamic bodies (wind)
         setBodyType(b2_staticBody);
-        //setDensity(10.0f);
-        //setLinearDamping(1.0f);
-        setFixedRotation(true);
-        //setRestitution(0);
-        //setFriction(0.1f);
+        //setDensity(ObstacleData::ROCK_DENSITY);
+        //setLinearDamping(ObstacleData::ROCK_LINEAR_DAMPING);
+        setFixedRotation(ObstacleData::ROCK_FIXED_ROTATION);
+        //setRestitution(ObstacleData::ROCK_RESTITUTION);
+        //setFriction(ObstacleData::ROCK_FRICTION);
 
         // Set unique bit value for obstacle (see physics controller for key)
         b2Filter filter;
-        filter.categoryBits = 0x0010;
+        filter.categoryBits = ObstacleData::ROCK_CATEGORY_BITS;
         setFilterData(filter);
         break;
     }
     case Type::ICEBERG: {
         setBodyType(b2_dynamicBody);
-        setDensity(4.0f);
-        setLinearDamping(0.0f);
-        setFixedRotation(true);
-        setRestitution(0);
-        setFriction(0.1f);
+        setDensity(ObstacleData::ICEBERG_DENSITY);
+        setLinearDamping(ObstacleData::ICEBERG_LINEAR_DAMPING);
+        setFixedRotation(ObstacleData::ICEBERG_FIXED_ROTATION);
+        setRestitution(ObstacleData::ICEBERG_RESTITUTION);
+        setFriction(ObstacleData::ICEBERG_FRICTION);
 
         b2Filter filterIce;
-        filterIce.categoryBits = 0x0010;
+        filterIce.categoryBits = ObstacleData::ICEBERG_CATEGORY_BITS;
         setFilterData(filterIce);
         break;
     }
@@ -123,8 +125,8 @@ void Obstacle::updateNodeAndLogic(float dt) {
     if (_lifetime > 0) _lifetime--;
     if (_type == ICEBERG && _lifetime < _maxLifetime/2){
         _alpha -= dt;
-        if (_alpha < 0.1){
-            _alpha = 0.1;
+        if (_alpha < ObstacleData::ICEBERG_MIN_ALPHA){
+            _alpha = ObstacleData::ICEBERG_MIN_ALPHA;
         }
         _shadowNode->setColor(Color4f(1, 1, 1, _alpha));
         _obstacleNode->setColor(Color4f(1, 1, 1, _alpha));

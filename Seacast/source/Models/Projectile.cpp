@@ -12,16 +12,16 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
     float h = 0;
     switch (_type) {
         case CANNONBALL:
-            w = 1.0f;
-            h = w/2.0f;
-            _numFrames = 1;
-            _numAngles = 8;
+            w = ProjectileData::CANNONBALL_WIDTH;
+            h = ProjectileData::CANNONBALL_HEIGHT;
+            _numFrames = ProjectileData::CANNONBALL_FRAMES;
+            _numAngles = ProjectileData::CANNONBALL_ANGLES;
             break;
         case SWIMMING_WIZARD:
-            w = 1.5f;
-            h = w/2.0f;
-            _numFrames = 1;
-            _numAngles = 1;
+            w = ProjectileData::WIZARD_WIDTH;
+            h = ProjectileData::WIZARD_HEIGHT;
+            _numFrames = ProjectileData::WIZARD_FRAMES;
+            _numAngles = ProjectileData::WIZARD_ANGLES;
             break;
             
         default:
@@ -38,7 +38,7 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
     
     _projectileNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
     _projectileNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
-    _animationSpeed = 0.1f;
+    _animationSpeed = ProjectileData::ANIMATION_SPEED;
     _currFrame = 0;
     
     float scale = (w+0.5) * PHYSICS_SCALE / (texture->getWidth()/_numFrames);
@@ -69,22 +69,22 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
     if (physics2::PolygonObstacle::init(shadowPoly)) {
         setBodyType(b2_dynamicBody);
         if (type == SWIMMING_WIZARD) {
-            setDensity(0.35f);
-            setLinearDamping(2.5f);
-            setAngularDamping(4.0f);
-            setFixedRotation(true);
+            setDensity(ProjectileData::WIZARD_DENSITY);
+            setLinearDamping(ProjectileData::WIZARD_LINEAR_DAMPING);
+            setAngularDamping(ProjectileData::WIZARD_ANGULAR_DAMPING);
+            setFixedRotation(ProjectileData::WIZARD_FIXED_ROTATION);
         } else {
-            setDensity(1.0f);
-            setLinearDamping(0.0f);
-            setAngularDamping(2.0f);
+            setDensity(ProjectileData::CANNONBALL_DENSITY);
+            setLinearDamping(ProjectileData::CANNONBALL_LINEAR_DAMPING);
+            setAngularDamping(ProjectileData::CANNONBALL_ANGULAR_DAMPING);
         }
-        setRestitution(0);
-        setFriction(0.1f);
+        setRestitution(ProjectileData::RESTITUTION);
+        setFriction(ProjectileData::FRICTION);
 
         b2Filter filter;
-        filter.categoryBits = 0x0002;
-        filter.maskBits = 0xFFFF;
-        filter.groupIndex = 0;
+        filter.categoryBits = ProjectileData::CATEGORY_BITS;
+        filter.maskBits = ProjectileData::MASK_BITS;
+        filter.groupIndex = ProjectileData::GROUP_INDEX;
         setFilterData(filter);
     }
 
