@@ -511,7 +511,7 @@ void GameplayController::update(float dt)
     for (auto it = _enemies.begin(); it != _enemies.end();)
     {
         auto &enemy = *it;
-        if (enemy->isDestroyed())
+        if (enemy->isDead())
         {
             Enemy::Type et = enemy->getType();
             if (et == Enemy::BASIC)
@@ -527,11 +527,14 @@ void GameplayController::update(float dt)
         }
         else
         {
-            _aiController->updateEnemy(enemy, _playerShip,_obstacles, _enemies,simDt);
-                
-            if (_aiController->shouldShoot(enemy, _playerShip))
+            if (enemy->isAlive())
             {
-                spawnEnemyProjectile(enemy, _playerShip);
+                _aiController->updateEnemy(enemy, _playerShip,_obstacles, _enemies,simDt);
+                    
+                if (_aiController->shouldShoot(enemy, _playerShip))
+                {
+                    spawnEnemyProjectile(enemy, _playerShip);
+                }
             }
             ++it;
         }

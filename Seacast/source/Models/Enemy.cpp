@@ -1,4 +1,5 @@
 #include "Enemy.h"
+#include <algorithm>
 #include <cmath>
 
 using namespace cugl;
@@ -19,6 +20,9 @@ Enemy::Enemy()
     _shootTimer(0.0f),
     _type(BASIC),
     _isDestroyed(false),
+    _lifeState(LifeState::ALIVE),
+    _deathTimer(0.0f),
+    _deathDuration(0.35f),
     _isCharging(false),
     _chargeDirection(Vec2::ZERO),
     _pathWaypoints(),
@@ -107,12 +111,47 @@ void Enemy::spawn(const Vec2& pos, const Vec2& velocity, float angle) {
     setLinearVelocity(velocity);
     setAngle(angle);
     _isDestroyed     = false;
+    _lifeState       = LifeState::ALIVE;
+    _deathTimer      = 0.0f;
     _shootTimer      = 0.0f;
     _isCharging      = false;
     _chargeDirection = Vec2::ZERO;
     clearPathWaypoints();
     _pathReplanTimer = 0.0f;
     _lastPathGoal    = Vec2::ZERO;
+}
+
+void Enemy::setDestroyed(bool v) {
+    if (v) {
+        beginDying();
+    } else {
+        _isDestroyed = false;
+        _lifeState = LifeState::ALIVE;
+        _deathTimer = 0.0f;
+        if (_enemyNode) {
+            _enemyNode->setColor(Color4::WHITE);
+        }
+        if (_shadowNode) {
+            _shadowNode->setColor(Color4::WHITE);
+        }
+    }
+}
+
+bool Enemy::beginDying() {
+    if (_lifeState != LifeState::ALIVE) {
+        return false;
+    }
+    _isDestroyed = true;
+    _lifeState = LifeState::DYING;
+    _deathTimer = _deathDuration;
+    stop();
+
+    // Keep the enemy visible for the death animation window, but make it
+    // non-interactive by disabling collision masks.
+    b2Filter filter = getFilterData();
+    filter.maskBits = 0;
+    setFilterData(filter);
+    return true;
 }
 
 float Enemy::getMoveSpeed() const        { return _moveSpeed; }
@@ -184,6 +223,23 @@ void Enemy::updateNodeAndLogic(float dt) {
 
     if (_body == nullptr || _node == nullptr) return;
 
+    if (_lifeState == LifeState::DYING) {
+        _deathTimer -= dt;
+        if (_deathTimer < 0.0f) {
+            _deathTimer = 0.0f;
+        }
+
+        float t = (_deathDuration > 0.0f) ? (_deathTimer / _deathDuration) : 0.0f;
+        t = std::max(0.0f, std::min(1.0f, t));
+        Color4f dyingColor(1.0f, 1.0f, 1.0f, t);
+        _shadowNode->setColor(dyingColor);
+        _enemyNode->setColor(dyingColor);
+
+        if (_deathTimer <= 0.0f) {
+            _lifeState = LifeState::DEAD;
+        }
+    }
+
     float range = 2.0f * M_PI / _numAngles;
     float a     = getAngle();
     while (a < 0)           a += 2.0f * M_PI;
@@ -191,7 +247,7 @@ void Enemy::updateNodeAndLogic(float dt) {
 
     float prevDirection = _currDirection;
 
-    if (_type == BASIC || _type == ROWBOAT) {
+    if (_lifeState == LifeState::ALIVE && (_type == BASIC || _type == ROWBOAT)) {
         const float hys = range * 0.15f;
 
         auto angDist = [&](float angle, int dir) -> float {
@@ -226,12 +282,14 @@ void Enemy::updateNodeAndLogic(float dt) {
         }
     }
 
-    _currFrame += _numFrames * (_currDirection - prevDirection);
-    _currFrame += _animationSpeed;
-    if (_currFrame > (_numFrames * (_currDirection + 1)) - 1)
-        _currFrame = _currDirection;
+    if (_lifeState == LifeState::ALIVE) {
+        _currFrame += _numFrames * (_currDirection - prevDirection);
+        _currFrame += _animationSpeed;
+        if (_currFrame > (_numFrames * (_currDirection + 1)) - 1)
+            _currFrame = _currDirection;
 
-    _enemyNode->setFrame(_currFrame);
+        _enemyNode->setFrame(_currFrame);
+    }
 
     _node->setPosition(getPosition() * PHYSICS_SCALE);
     _node->setPriority(_node->getPositionY());

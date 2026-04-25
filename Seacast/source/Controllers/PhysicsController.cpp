@@ -241,6 +241,8 @@ void PhysicsController::enemyCollision(
 {
     if (enemy == nullptr || other == nullptr)
         return;
+    if (!enemy->isAlive())
+        return;
 
     uint16 cat2 = other->getFilterData().categoryBits;
 
@@ -261,18 +263,18 @@ void PhysicsController::enemyCollision(
         break;
     }
     case CollisionCategory::OBSTACLE:
-        enemy->setDestroyed(true);
+        enemy->beginDying();
         break;
     case CollisionCategory::WALL:
-        enemy->setDestroyed(true);
+        enemy->beginDying();
         break;
     case CollisionCategory::ENEMY:
     {
         Enemy *enemy2 = dynamic_cast<Enemy *>(other);
         if (enemy2 != nullptr)
         {
-            enemy->setDestroyed(true);
-            enemy2->setDestroyed(true);
+            enemy->beginDying();
+            enemy2->beginDying();
         }
         break;
     }

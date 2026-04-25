@@ -16,6 +16,12 @@ public:
         EAGLE
     };
 
+    enum LifeState {
+        ALIVE,
+        DYING,
+        DEAD
+    };
+
 private:
     float PHYSICS_SCALE;
 
@@ -37,6 +43,9 @@ private:
 
     Type _type;
     bool _isDestroyed;
+    LifeState _lifeState;
+    float _deathTimer;
+    float _deathDuration;
 
     bool       _isCharging;
     cugl::Vec2 _chargeDirection;
@@ -81,7 +90,11 @@ public:
     void resetShootTimer();
 
     bool isDestroyed() const  { return _isDestroyed; }
-    void setDestroyed(bool v) { _isDestroyed = v; }
+    void setDestroyed(bool v);
+    bool isAlive() const { return _lifeState == LifeState::ALIVE; }
+    bool isDying() const { return _lifeState == LifeState::DYING; }
+    bool isDead() const { return _lifeState == LifeState::DEAD; }
+    bool beginDying();
 
     bool       isCharging() const         { return _isCharging; }
     void       setCharging(bool v)        { _isCharging = v; }
