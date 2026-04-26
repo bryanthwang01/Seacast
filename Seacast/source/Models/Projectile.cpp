@@ -2,60 +2,71 @@
 
 using namespace cugl;
 
-Projectile::Projectile() : _node(nullptr), _body(nullptr) {}
+Projectile::Projectile() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::CANNONBALL), _isDestroyed(false), _lifetime(0) {}
 
-bool Projectile::init(const std::shared_ptr<scene2::SceneNode>& node,
-                      const std::shared_ptr<physics2::PolygonObstacle>& body) {
-    _node = node;
-    _body = body;
+bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture) {
+    PHYSICS_SCALE = physics_scale;
+    _type = Type::CANNONBALL;
+    _texture = texture;
+    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
 
-    if (_body != nullptr) {
-        _body->setLinearDamping(0.0f);
-        _body->setAngularDamping(0.0f);
+    // Define a simple circle for the cannonball physics
+    PolyFactory factory;
+    float rad = 0.5; // 1 meter diameter cannonball
+    Poly2 circlePoly = factory.makeCircle(0, 0, rad);
+
+    // Scale node to match physics units
+    float rad_pix = rad * PHYSICS_SCALE;
+    float scale = rad_pix / texture->getSize().width * 2;
+    _node->setScale(scale);
+
+    // Initialize physics parameters
+    if (physics2::PolygonObstacle::init(circlePoly)) {
+        setBodyType(b2_dynamicBody);
+        setDensity(1.0f);
+        setLinearDamping(0.0f);
+        setAngularDamping(2.0f);
+        setRestitution(0);
+        setFriction(0.1f);
+
+        // Set unique bit value for projectile (see physics controller for key)
+        b2Filter filter;
+        filter.categoryBits = 0x0002;
+        setFilterData(filter);
     }
 
-    return _node != nullptr && _body != nullptr;
+    return _node != nullptr;
 }
 
-std::shared_ptr<scene2::SceneNode> Projectile::getNode() const {
+std::shared_ptr<scene2::SpriteNode> Projectile::getNode() const {
     return _node;
 }
 
-std::shared_ptr<physics2::PolygonObstacle> Projectile::getBody() const {
-    return _body;
+Projectile::Type Projectile::getType() const {
+    return _type;
 }
 
-Vec2 Projectile::getPosition() const {
-    if (_body != nullptr) {
-        return _body->getPosition();
-    }
-    return Vec2::ZERO;
+void Projectile::spawn(const Vec2& pos, const Vec2& velocity, int lifetime, float angle) {
+    setPosition(pos);
+    setLinearVelocity(velocity);
+    setAngle(angle);
+    _lifetime = lifetime;
+    _isDestroyed = false;
 }
 
-void Projectile::setPosition(const Vec2& pos) {
-    if (_body != nullptr) {
-        _body->setPosition(pos);
-    }
-    if (_node != nullptr) {
-        _node->setPosition(pos);
-    }
+void Projectile::applyForce(Vec2 direction, float amplitude) {
+    if (_body == nullptr) return;
+    direction.normalize().scale(amplitude);
+    b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
+    getBody()->ApplyForceToCenter(forceVec, true);
 }
 
-Vec2 Projectile::getVelocity() const {
-    if (_body != nullptr) {
-        return _body->getLinearVelocity();
-    }
-    return Vec2::ZERO;
-}
-
-void Projectile::setVelocity(const Vec2& vel) {
-    if (_body != nullptr) {
-        _body->setLinearVelocity(vel);
-    }
-}
-
-void Projectile::update(float dt) {
+void Projectile::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
-        _node->setPosition(_body->getPosition());
+        _node->setPosition(getPosition() * PHYSICS_SCALE);
+        _node->setAngle(getAngle());
     }
+    if (_lifetime > 0) _lifetime--;
+    if (_lifetime == 0) _isDestroyed = true;
 }

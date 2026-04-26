@@ -36,7 +36,9 @@ _touchDown1(false),
 _touchDown2(false),
 _touchKey(0),
 _touchID1(-1),
-_touchID2(-1)
+_touchID2(-1),
+_leftStickFinger(-1),
+_rightStickFinger(-1)
 {
 }
 
@@ -54,7 +56,10 @@ _touchID2(-1)
  *
  * @return true if the initialization was successful
  */
-bool InputController::init() {
+bool InputController::init(Size screenSize, float joystickRadius) {
+    _screenSize = screenSize;
+    _joystickRadius = joystickRadius;
+    
 #ifdef CU_TOUCH_SCREEN
     Touchscreen* touch = Input::get<Touchscreen>();
     _touchKey = touch->acquireKey();
@@ -139,28 +144,28 @@ void InputController::update() {
     _prevPos = _currPos;
     _currPos = _mousePos;
 #endif
-    // Debug logging to verify input behavior
-    if (didPress(1)) {
-        CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
-    }
-    if (isDown(1)) {
-        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
-    }
-    if (didRelease(1)) {
-        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
-    }
-#ifdef CU_TOUCH_SCREEN
-    // Debug logging to verify input behavior
-    if (didPress(2)) {
-        CULog("InputController2: PRESS at (%f, %f)", _currPos2.x, _currPos2.y);
-    }
-    if (isDown(2)) {
-        CULog("InputController2: DOWN at (%f, %f)", _currPos2.x, _currPos2.y);
-    }
-    if (didRelease(2)) {
-        CULog("InputController2: RELEASE at (%f, %f)", _currPos2.x, _currPos2.y);
-    }
-#endif
+//    // Debug logging to verify input behavior
+//    if (didPress(1)) {
+//        CULog("InputController: PRESS at (%f, %f)", _currPos.x, _currPos.y);
+//    }
+//    if (isDown(1)) {
+//        CULog("InputController: DOWN at (%f, %f)", _currPos.x, _currPos.y);
+//    }
+//    if (didRelease(1)) {
+//        CULog("InputController: RELEASE at (%f, %f)", _currPos.x, _currPos.y);
+//    }
+//#ifdef CU_TOUCH_SCREEN
+//    // Debug logging to verify input behavior
+//    if (didPress(2)) {
+//        CULog("InputController2: PRESS at (%f, %f)", _currPos2.x, _currPos2.y);
+//    }
+//    if (isDown(2)) {
+//        CULog("InputController2: DOWN at (%f, %f)", _currPos2.x, _currPos2.y);
+//    }
+//    if (didRelease(2)) {
+//        CULog("InputController2: RELEASE at (%f, %f)", _currPos2.x, _currPos2.y);
+//    }
+//#endif
 
     // Reset gesture flags each frame
     _tapThisFrame = false;
@@ -171,6 +176,10 @@ void InputController::update() {
     if (didPress(1)) {
         _tapPos = _currPos;
     } else if (didRelease(1)) {
+//        if (_leftStickFinger == _touchID1){
+            _leftStickFinger = -1;
+//        } else if (_rightStickFinger == _touchID1){
+//        }
         Vec2 diff = _currPos - _tapPos;
         const float SWIPE_THRESHOLD = 10.0f;
         if (diff.length() < SWIPE_THRESHOLD) {
@@ -180,23 +189,38 @@ void InputController::update() {
             _swipeDelta = diff;
         }
     }
-
+        
     // Basic joystick vectors derived from drag direction
     _leftStick = Vec2::ZERO;
     _rightStick = Vec2::ZERO;
-
-    // For now, interpret drag in left half as left stick and right half as right stick
+    
+    // Interpret drag in bottom left third as left stick and bottom right third as right stick
     if (isDown(1)) {
-        Size size = Application::get()->getDisplaySize();
         Vec2 center = _tapPos;
         Vec2 dir = _currPos - center;
+        dir.y = -dir.y;
+        
         if (dir.lengthSquared() > 0) {
             dir.normalize();
         }
-        if (_tapPos.x <= size.width*0.5f) {
-            _leftStick = dir;
-        } else {
-            _rightStick = dir;
+        
+        if (_tapPos.y >= 2*_screenSize.height/3) {
+            if (_tapPos.x <= _screenSize.width/3.5 && _tapPos.x >= _joystickRadius){
+#ifdef CU_TOUCH_SCREEN
+                _leftStickFinger = _touchID1;
+#else
+                _leftStickFinger = 0;
+#endif
+                _leftStick = dir;
+            }
+//            else if (_tapPos.x >= _screenSize.width*2/3 && _tapPos.x <= _screenSize.width && _tapPos.x <= _screenSize.width - _joystickRadius){
+//                #ifdef CU_TOUCH_SCREEN
+//                _rightStickFinger = _touchID1;
+//                #else
+//                _rightStickFinger = 0;
+//                #endif
+//                _rightStick = dir;
+//            }
         }
     }
 }
@@ -285,5 +309,3 @@ void InputController::touchMotionCB(const TouchEvent& event, const Vec2 previous
         _touchPos2 = event.position;
     }
 }
-
-

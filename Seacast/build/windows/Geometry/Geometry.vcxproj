@@ -240,6 +240,8 @@ $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
     <ClInclude Include="resource.h" />
     <ClInclude Include="..\..\..\source\SCApp.h"/>
 
+    <ClInclude Include="..\..\..\source\BodyData.h"/>
+
     <ClInclude Include="..\..\..\source\Scenes\GameScene.h"/>
 
     <ClInclude Include="..\..\..\source\Scenes\PauseScene.h"/>

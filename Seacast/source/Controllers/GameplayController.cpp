@@ -1,178 +1,909 @@
 #include "GameplayController.h"
+#include <cmath>
+#include <cstdlib>
 
 #pragma mark Constructors
-GameplayController::GameplayController() {};
+GameplayController::GameplayController() {}
 
-// Convert between pixels and Box2D units
-#define PHYSICS_SCALE 50
-
-void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager>& assets) {
-    _shipTexture = assets->get<cugl::graphics::Texture>(" ");
-    _oceanTexture = assets->get<cugl::graphics::Texture>(" ");
+void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &assets)
+{
+    _oceanTexture = assets->get<cugl::graphics::Texture>("ocean background");
+    _oceanCardTexture = assets->get<cugl::graphics::Texture>("ocean card");
+    _shipTexture = assets->get<cugl::graphics::Texture>("ship");
+    _windFieldTexture = assets->get<cugl::graphics::Texture>("wind field temp");
+    _iceFieldTexture = assets->get<cugl::graphics::Texture>("ice field temp");
+    _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
+    _deckTexture = assets->get<cugl::graphics::Texture>("deck");
+    _obstacleTexture = assets->get<cugl::graphics::Texture>("obstacle");
+    _projectileTexture = assets->get<cugl::graphics::Texture>("projectile");
 
     _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
 }
 
-void GameplayController::init(Size screenSize)
+void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level)
 {
-    _deckIsOpen = false;
-    _screenSize = screenSize;
+    _obstaclePositions.clear();
+    _enemySpawnPositions.clear();
+    _borderPositions.clear();
 
-    // Create the models and controllers
-    _playerShip = std::make_shared<PlayerShip>();
+    auto layer = level->get("layers")->get(0);
 
-    _inputController = InputController();
-    _inputController.init();
-    _physicsController = std::make_shared<PhysicsController>();
-    _physicsController->init(screenSize);
-    _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    _deckController->init(&_inputController, 6);                                          // TODO: Change to numWizardsStart
-    _deckController->setBounds(Size(_screenSize.width / 3, _screenSize.height / 2.5)); // TODO: Change to json
-    createPlayerShip();
+    int mapHeight = layer->getInt("height");
+    int mapWidth = layer->getInt("width");
+    std::vector<int> map = layer->get("data")->asIntArray();
+
+    //level->get("tilesets")->get("tiles")->get("0")->getString("type");
+
+    // Used to turn grid coords into physics coords
+    // Each tile should be 5x5 meters
+    float scaleFactor = 5.0f;
+
+    _worldSize = Size(scaleFactor * mapWidth, scaleFactor * mapHeight);
+    
+    // 0: Rock
+    // 1: Player_Spawn
+    // 2: Enemy_Spawn
+    // 3: World_Border
+    // 4: Blank
+
+    //float physicsWidth = _screenSize.width / PHYSICS_SCALE;
+    //float physicsHeight = _screenSize.height / PHYSICS_SCALE;
+    //float scaleX = physicsWidth / (float)mapWidth;
+    //float scaleY = physicsHeight / (float)mapHeight;
+
+    //_worldSize = Size(physicsWidth, physicsHeight);
+
+    for (int i = 0; i < mapHeight; i++) {
+        for (int j = 0; j < mapWidth; j++) {
+
+            // Each object will spawn in a multiple of 5 from (0, 0)
+            cugl::Vec2 position = cugl::Vec2(j, mapHeight - 1 - i);
+            position.scale(scaleFactor);
+            switch (map[i * mapWidth + j] - 1) {
+            case 0:    // 0: Rock
+                _obstaclePositions.emplace_back(position);
+                break;
+            case 1: // 1: Player_Spawn
+                _playerSpawnPosition = position;
+                break;
+            case 2: // 2: Enemy_Spawn
+                _enemySpawnPositions.emplace_back(position);
+                break;
+            case 3:    // 3: World_Border
+                // These are ignored for now
+                _borderPositions.emplace_back(position);
+                break;
+            default:
+                break;
+            }
+        }
+    }
 }
 
-void GameplayController::createPlayerShip()
+void GameplayController::loadWave(const std::shared_ptr<cugl::JsonValue> &wave)
 {
+    const std::shared_ptr<cugl::JsonValue> waves = wave->get("levels");
+    _waveSpawn.clear();
+    for (int i = 0; i < waves->size(); i++)
+    {
+        std::vector<EnemySpawn> enemySpawn;
+        std::shared_ptr<cugl::JsonValue> curwave = waves->get(i);
+        for (int j = 0; j < curwave->size(); j++)
+        {
+            EnemySpawn tmp;
+            std::shared_ptr<cugl::JsonValue> curenemyspawn = curwave->get(j);
+            tmp.type = curenemyspawn->getString("type");
+            tmp.posx = curenemyspawn->getFloat("x");
+            tmp.posy = curenemyspawn->getFloat("y");
+            enemySpawn.push_back(tmp);
+        }
+        _waveSpawn.push_back(enemySpawn);
+    }
+    return;
+}
+
+void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode> &worldNode,
+                              const std::shared_ptr<cugl::scene2::SceneNode> &HUDNode)
+{
+    _screenSize = screenSize;
+    _joystickOuterSize = _screenSize.height * 0.3f;
+    _joystickInnerSize = _joystickOuterSize / 3.0f;
+    setWorldNode(worldNode);
+    setHUDNode(HUDNode);
+    reset();
+}
+
+void GameplayController::reset()
+{
+    _deckIsOpen = false;
+    _canspawn = true;
+    _wave = 0;
+    _wavetimer = 0;
+
+    // Clear all storage
+    _obstacles.clear();
+    _enemies.clear();
+    _projectiles.clear();
+    _fields.clear();
+    _pendingIcebergs.clear();
+    _oceanCards.clear();
+
+    // Clear all controllers
+    if (_inputController)   _inputController->dispose();
+    if (_deckController)    _deckController->dispose();
+    if (_physicsController) _physicsController->dispose();
+
+    // Clear layered world content so reset can rebuild (pause / restart)
+    if (_backgroundLayer)   _backgroundLayer->removeAllChildren();
+    if (_inWaterLayer)      _inWaterLayer->removeAllChildren();
+    if (_aboveWaterLayer)   _aboveWaterLayer->removeAllChildren();
+    if (_topLayer)          _topLayer->removeAllChildren();
+
+    // Create new controllers
+
+    _physicsController = std::make_shared<PhysicsController>();
+    _physicsController->init(_worldSize);
+
+    _aiController = std::make_shared<AIController>();
+
+    _inputController = std::make_shared<InputController>();
+    _inputController->init(_screenSize, _joystickOuterSize / 2);
+
+    _deckController = std::make_shared<DeckController>(DeckController(_screenSize));
+    _deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);
+    _deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
+
+    // This will eventually be removed
+    if (_backgroundLayer && _oceanTexture)
+    {
+        auto oceanNode = scene2::SpriteNode::allocWithSheet(_oceanTexture, 1, 1);
+        oceanNode->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
+        float sx = _worldSize.width * PHYSICS_SCALE / (float)_oceanTexture->getWidth();
+        float sy = _worldSize.height * PHYSICS_SCALE / (float)_oceanTexture->getHeight();
+        oceanNode->setScale(sx, sy);
+        oceanNode->setPosition(Vec2::ZERO);
+        _backgroundLayer->addChild(oceanNode);
+    }
+
+    initializeOceanCards();
+}
+
+void GameplayController::initializeOceanCards() {
+    Vec2 playerPos = _playerSpawnPosition * PHYSICS_SCALE; // Player ship position in pzels from bottom left corner
+    Vec2 screenBottomLeft(playerPos.x - _screenSize.width / 2, playerPos.y - _screenSize.height / 2); // Corner of screen is ship position minus half of screen dim
+    float horizonPercent = 0.0; // Horizon should take up top x% of screen for the horizon
+    float cardPercent = 0.1; // New card row each x% of the screen height
+    float cardHeightPercent = 0.35; // Height of each card (ensures texture overlap)
+
+    // Scale factor to ensure cards are correct size
+    float scale = _screenSize.height * cardHeightPercent / _oceanCardTexture->getHeight();
+
+    // Target values for grid size
+    float targetWidth = _screenSize.width + 2 * (_oceanCardTexture->getWidth() * scale); // Fill the screen, with some buffer space
+    float targetHeight = _screenSize.height; // +(_oceanCardTexture->getHeight() * scale);
+
+    // TODO: add some variability in terms of card layout and offset values
+
+    // Note that this structure should include one card longer than strictly necessary to ensure smooth looping
+     
+    // This represents the top of the game screen curently un-represented by an ocean card
+    float currHeight = -(_oceanCardTexture->getHeight() * scale / 2); // Start half a card below bottom of screen
+    // This represents the furthest right point of the row curently un-represented by an ocean card
+    float currWidth = 0;
+
+    while (currHeight < targetHeight) {
+        // Each row should now be offset by a random value
+        //float currWidth = rand() % (int)(_oceanCardTexture->getWidth() * scale) - _oceanCardTexture->getWidth() * scale;
+        currWidth = 0;
+        while (currWidth < targetWidth) {
+
+            // Initialize and add this tile
+            auto oceanCard = scene2::PolygonNode::allocWithTexture(_oceanCardTexture);
+            oceanCard->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
+            oceanCard->setScale(scale);
+            oceanCard->setPosition(screenBottomLeft.x + currWidth, screenBottomLeft.y + currHeight);
+            _inWaterLayer->addChild(oceanCard);
+            OceanCard card;
+            card.node = oceanCard;
+            // Tuple values are amplitude, frequency, current phase
+            card.sineParams = std::make_tuple(10, 2, currHeight); // Hard-coded values (for now)
+            card.yValue = screenBottomLeft.y + currHeight;
+
+            // Lower tiles rendered first
+            // Also note the flat subtracted rate to ensure player ship visibility
+            card.node->setPriority(card.yValue + _screenSize.height * 0.25);
+
+            _oceanCards.push_back(card);
+
+            currWidth += _oceanCardTexture->getWidth() * scale; //-1; // 1 pixel offset to fix white line visual issue - might have probems down the road
+        }
+        currHeight += _screenSize.height * cardPercent;
+    }
+    CULog("End");
+    _oceanGridHeight = currHeight + _oceanCardTexture->getHeight() * scale / 2; // Incorporate initial offset
+    _oceanGridWidth = currWidth;
+}
+
+void GameplayController::startGameplay()
+{
+
+    // Initialize player ship
+    cugl::Rect bounds = _physicsController->getWorldSize();
+
     _playerShip = std::make_shared<PlayerShip>();
+    _playerShip->init(_screenSize, PHYSICS_SCALE, _shipTexture);
 
-    // Define a simple rectangle for the ship for now
-    float w = _screenSize.width * 0.08f;
-    float h = _screenSize.height * 0.3f;
-    std::vector<Vec2> vertices = {
-        Vec2(-w / 2.0f, -h / 2.0f),
-        Vec2(w / 2.0f, -h / 2.0f),
-        Vec2(w / 2.0f,  h / 2.0f),
-        Vec2(-w / 2.0f,  h / 2.0f)
-    };
+    _physicsController->addObstacle(_playerShip);
+    _playerShip->spawn(_playerSpawnPosition, Vec2::ZERO);
 
-    // Initialize physics body
-    auto body = cugl::physics2::PolygonObstacle::alloc(vertices);
-    body->setBodyType(b2_dynamicBody);
-    Rect bounds = _physicsController->getWorldSize();
-    body->setPosition(Vec2(bounds.getMidX(), bounds.getMidY()));
-    body->setAngle(M_PI_2);
+    if (_inWaterLayer && _playerShip->getNode())
+    {
+        auto node = _playerShip->getNode();
+        node->setPriority(node->getPositionY());
+        _inWaterLayer->addChild(node);
+    }
 
-    // Initialize node
-    Poly2 visualPoly(vertices);
-    visualPoly *= PHYSICS_SCALE; // Scale up for the screen
-    auto node = cugl::scene2::PolygonNode::allocWithPoly(visualPoly);
-    node->setColor(Color4::BLACK);
+    // Initialize one ROWBOAT enemy near the player for testing
+    {
+        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+        enemy->init(Enemy::ROWBOAT, _screenSize, PHYSICS_SCALE, _shipTexture);
 
-    _playerShip->init(node, body);
+        cugl::Vec2 rowboatSpawnPos = _playerSpawnPosition + cugl::Vec2(9.0f, 0.0f);
 
-    _physicsController->addObstacle(_playerShip->getBody());
+        enemy->spawn(rowboatSpawnPos, cugl::Vec2::ZERO);
+        enemy->setMoveSpeed(6.0f);
+        enemy->setShootCooldown(5.0f);
+        _enemies.push_back(enemy);
+        _physicsController->addObstacle(enemy);
+
+        if (_inWaterLayer && enemy->getNode())
+        {
+            auto node = enemy->getNode();
+            node->setPriority(node->getPositionY());
+            _inWaterLayer->addChild(node);
+        }
+    }
+
+    // Initialize a single enemy - TEMPORARY
+    for (int i = 0; i < _enemySpawnPositions.size(); i++)
+    {
+        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+        enemy->init(Enemy::BASIC, _screenSize, PHYSICS_SCALE, _shipTexture);
+        enemy->spawn(_enemySpawnPositions[i], Vec2::ZERO);
+        enemy->setMoveSpeed(1.0f);
+        enemy->setShootCooldown(5.0f);
+        _enemies.push_back(enemy);
+        _physicsController->addObstacle(enemy);
+        if (_inWaterLayer && enemy->getNode())
+        {
+            auto node = enemy->getNode();
+            node->setPriority(node->getPositionY());
+            _inWaterLayer->addChild(node);
+        }
+    }
+
+    // Initialize all obstacles
+    for (int i = 0; i < _obstaclePositions.size(); i++)
+    {
+        std::printf("Obstacle");
+        std::shared_ptr<Obstacle> obstacle = std::make_shared<Obstacle>();
+        obstacle->init(Obstacle::ROCK, _screenSize, PHYSICS_SCALE, _obstacleTexture);
+        obstacle->spawn(_obstaclePositions[i]);
+        _obstacles.emplace_back(obstacle);
+        _physicsController->addObstacle(obstacle);
+        if (_inWaterLayer && obstacle->getNode())
+        {
+            auto node = obstacle->getNode();
+            node->setPriority(node->getPositionY());
+            _inWaterLayer->addChild(node);
+        }
+    }
 }
 
 void GameplayController::update(float dt)
 {
-    // Update the input FIRST so didPress/didRelease/isDown reflect this frame
-    _inputController.update();
+    // Don't just return if player has no wizards - this needs to initiate game over!
+    if (_inputController == nullptr || _deckController == nullptr || _physicsController == nullptr || _aiController == nullptr) return;
 
-    // When deck is open, update deck logic (wizard dragging, etc.) using fresh input
-    if (_deckIsOpen && _deckController)
+    // Get player spell info
+    std::vector<int> spells = _deckController->getSpellNums();
+    float num = static_cast<float>(spells[0]) * 12.0f;
+    int numWind = spells[1];
+    int numIce = spells[2];
+    int numTime = spells[3];
+
+    float timeScale = 1.0f;
+    if (numTime > 0)
+        timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
+    float simDt = dt * timeScale;
+
+    // Should any new enemies be spawned?
+    if (_canspawn == true)
     {
-        _deckController->preUpdate(dt);
+        _wavetimer += simDt;
+        if (_wavetimer >= 10.0f) // after some cooldown
+        {
+            // put enemies into _enemies
+            spawnWave(_wave);
+            _canspawn = false;
+        }
     }
 
-    /* Update the PlayerShip */
-    // Apply a force directly proportional to number of wizards on speed spell
-    int num = _deckController->getSpellNums()[0];
+    // Delete dead enemies, update alive ones
+    for (auto it = _enemies.begin(); it != _enemies.end();)
+    {
+        auto &enemy = *it;
+        if (enemy->isDestroyed())
+        {
+            _physicsController->removeObstacle(enemy);
+            if (enemy->getNode())
+            {
+                enemy->getNode()->removeFromParent();
+                it = _enemies.erase(it);
+            }
+        }
+        else
+        {
+            _aiController->updateEnemy(enemy, _playerShip, simDt);
+
+            if (_aiController->shouldShoot(enemy, _playerShip))
+            {
+                spawnEnemyProjectile(enemy, _playerShip);
+            }
+            ++it;
+        }
+    }
+
+    // If no more enemies, enter next wave
+    if (_enemies.size() == 0)
+    {
+        _wave += 1;
+        _wavetimer = 0.0f;
+        _canspawn = true;
+    }
+
+    // Apply force on player ship
     _playerShip->applyForwardForce(num);
 
-    // Apply a rotational force based on joystick direction
-    cugl::Vec2 dir = _inputController.getLeftStick().getNormalization();
-    _playerShip->applyRotationalForce(dir);
+    // Delete dead projectiles
+    for (auto it = _projectiles.begin(); it != _projectiles.end();)
+    {
+        auto &proj = *it;
+        if (proj->isDestroyed())
+        {
+            _physicsController->removeObstacle(proj);
+            if (proj->getNode())
+            {
+                proj->getNode()->removeFromParent();
+            }
+            it = _projectiles.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
 
-    // Physics world now automatically handles all object updates and collisions,
-    // given forces applied above
-    _physicsController->update(dt);
+    // Delete dead fields
+    for (auto it = _fields.begin(); it != _fields.end();)
+    {
+        auto &field = *it;
+        if (field->isDestroyed())
+        {
+            _physicsController->removeObstacle(field);
+            if (field->getNode())
+            {
+                field->getNode()->removeFromParent();
+            }
+            it = _fields.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    // Delete dead obstacles
+    for (auto it = _obstacles.begin(); it != _obstacles.end();)
+    {
+        auto &obs = *it;
+        if (obs->isDestroyed())
+        {
+            _physicsController->removeObstacle(obs);
+            if (obs->getNode())
+            {
+                obs->getNode()->removeFromParent();
+            }
+            it = _obstacles.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    // Update ocean card movement logic
+    for (auto& card : _oceanCards) {
+        tuple<float, float, float>& values = card.sineParams;
+        float& phase = get<2>(values);
+        phase += simDt * get<1>(values);
+        while (phase > 2 * M_PI) phase -= 2 * M_PI; // Ensure phase within range
+    }
+    
+    //// Iceberg spell: tap on ocean to place an iceberg obstacle.
+    //if (numIce > 0 && _inputController->didTap())
+    //{
+    //    Vec2 tap = _inputController->getTapPos();
+    //    bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+    //                      tap.y >= _screenSize.height * 0.5f);
+    //    if (!ignoreTap)
+    //    {
+    //        tap.y = _screenSize.height - tap.y;
+    //        Vec2 tapWorld = tap / static_cast<float>(PHYSICS_SCALE);
+
+    //        // Delay placing multiple icebergs based on the number of ice wizards.
+    //        float delayBetween = 0.15f; // seconds
+    //        for (int i = 0; i < numIce; i++)
+    //        {
+    //            PendingIceberg p;
+    //            p.position = tapWorld;
+    //            p.timer = static_cast<float>(i) * delayBetween;
+    //            _pendingIcebergs.push_back(p);
+    //        }
+    //    }
+    //}
+
+    // Spawn pending icebergs whose timers have elapsed
+    for (auto it = _pendingIcebergs.begin(); it != _pendingIcebergs.end();)
+    {
+        it->timer -= simDt;
+        if (it->timer <= 0.0f)
+        {
+            spawnIceberg(it->position);
+            it = _pendingIcebergs.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    // Update physics world, get collision reports
+    vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
+
+    if (_playerShip->wasHit())
+    {
+        CULog("OW I WAS HIT");
+        _deckController->removeWizard(1);
+
+        // Player ship should automatically become un-hit after one tick
+        //_playerShip->setHit(false);
+    }
+
+    // Do collision resolutions (add things)
+    for (auto it = toAdd.begin(); it != toAdd.end();)
+    {
+        switch ((*it)->getFilterData().categoryBits)
+        {
+        case PhysicsController::CollisionCategory::ENEMY:
+            _enemies.push_back(std::dynamic_pointer_cast<Enemy>(*it));
+            break;
+        case PhysicsController::CollisionCategory::FIELD:
+            break;
+        case PhysicsController::CollisionCategory::OBSTACLE:
+            break;
+        case PhysicsController::CollisionCategory::PROJECTILE:
+            break;
+        default:
+            break;
+        }
+        it++;
+    }
+
+    // Test for game over states
+
+    // Get player input
+    _inputController->update();
+
+    // Get button presses (if needed)
+
+    // Update deck/spell cast as needed (based on player input)
+    if (_deckIsOpen)
+    {
+        // All deck player inputs here
+        _deckController->preUpdate(dt);
+    }
+    else
+    {
+        // All ocean player inputs here
+        // Apply a rotational force based on joystick direction
+        Vec2 dir = _inputController->getLeftStick().getNormalization();
+        _playerShip->applyRotationalForce(dir, num/4);
+
+        /* Wind spell: swipe on ocean spawns a moving wind field
+         *
+         * Important: joystick drags also end with a release, which can look like
+         * a swipe. Ignore swipes that start inside the left-joystick region.
+         */
+        if (numWind > 0 && _inputController->didSwipe())
+        {
+            Vec2 swipe = _inputController->getSwipeDelta();
+            Vec2 tap = _inputController->getTapPos();
+            if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
+            {
+                CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",
+                      tap.x, tap.y, swipe.x, swipe.y);
+            }
+            else
+            {
+                CULog("Wind swipe detected: numWind=%d swipe=(%f,%f) swipeLen2=%f",
+                      numWind, swipe.x, swipe.y, swipe.lengthSquared());
+                if (swipe.lengthSquared() > 1.0f)
+                {
+                    swipe.normalize();
+                    // Convert screen Y-down swipe to physics Y-up direction
+                    swipe.y = -swipe.y;
+
+                    auto field = std::make_shared<Field>();
+                    int windFrame = numWind - 1;
+                    if (windFrame < 0)
+                    {
+                        windFrame = 0;
+                    }
+                    if (windFrame > 3)
+                    {
+                        windFrame = 3;
+                    }
+                    bool windOk = false;
+                    if (_windFieldTexture != nullptr)
+                    {
+                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _windFieldTexture, 1, 1, windFrame);
+                    }
+                    else
+                    {
+                        windOk = field->init(Field::Type::WIND, _screenSize, PHYSICS_SCALE, _shipTexture);
+                    }
+                    if (windOk)
+                    {
+                        Vec2 origin = _playerShip->getPosition();
+                        float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
+                        float lifetime = 40.0f;
+                        float magnitude = 0.1f * static_cast<float>(numWind);
+
+                        Vec2 pos = origin + swipe * 5;
+                        Vec2 vel = swipe * speed;
+                        float angle = atan2(vel.y, vel.x);
+                        field->spawn(pos, vel, magnitude, lifetime, angle);
+
+                        _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
+                        _fields.push_back(field);
+
+                        if (_topLayer && field->getNode())
+                        {
+                            _topLayer->addChild(field->getNode());
+                        }
+                    }
+                }
+            }
+        }
+
+        // Iceberg spell: tap on ocean to place an iceberg obstacle.
+        if (numIce > 0 && _inputController->didTap())
+        {
+            Vec2 tap = _inputController->getTapPos();
+            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f &&
+                              tap.y >= _screenSize.height * 0.5f);
+            if (!ignoreTap)
+            {
+                tap.y = _screenSize.height - tap.y;
+
+                Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+                Vec2 offsetFromCenter = tap - screenCenter;
+                Vec2 tapWorld = _playerShip->getPosition() + (offsetFromCenter / PHYSICS_SCALE);
+
+                //Vec2 tapWorld = tap / PHYSICS_SCALE;
+
+                // Delay placing multiple icebergs based on the number of ice wizards.
+                float delayBetween = 0.15f; // seconds
+                for (int i = 0; i < numIce; i++)
+                {
+                    PendingIceberg p;
+                    p.position = tapWorld;
+                    p.timer = static_cast<float>(i) * delayBetween;
+                    _pendingIcebergs.push_back(p);
+                }
+            }
+        }
+    }
 }
 
-void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch>& batch)
+void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)
 {
-    if (!_inputController.isDown(1)) {
+    if (_inputController->getLeftStickFinger() == -1)
+    {
         return;
     }
 
-    Vec2 base = _inputController.getTapPos();
-    Vec2 curr = _inputController.getPosition(1);
-
+    cugl::Vec2 base = _inputController->getTapPos();
+    cugl::Vec2 curr = _inputController->getPosition(1);
 
     base.y = _screenSize.height - base.y;
     curr.y = _screenSize.height - curr.y;
 
-    if (base.x > _screenSize.width * 0.5f) {
-        return;
-    }
+    cugl::Vec2 offset = curr - base;
 
-    Vec2 offset = curr - base;
-
-    float maxRadius = 60.0f;
-    if (offset.length() > maxRadius) {
+    if (offset.length() > _joystickInnerSize)
+    {
         offset.normalize();
-        offset *= maxRadius;
+        offset *= _joystickInnerSize;
     }
 
-    Vec2 knob = base + offset;
+    cugl::Vec2 knob = base + offset;
 
-    float outerSize = 120.0f;
-    float innerSize = 60.0f;
+    batch->setColor(cugl::Color4::WHITE);
 
-    batch->setColor(Color4::WHITE);
-
-    if (_joystickOutside) {
+    if (_joystickOutside)
+    {
         batch->draw(_joystickOutside,
-                    Rect(base.x - outerSize / 2.0f,
-                         base.y - outerSize / 2.0f,
-                         outerSize,
-                         outerSize));
+                    cugl::Rect(base.x - _joystickOuterSize / 2.0f,
+                               base.y - _joystickOuterSize / 2.0f,
+                               _joystickOuterSize,
+                               _joystickOuterSize));
     }
 
-    if (_joystickInside) {
+    if (_joystickInside)
+    {
         batch->draw(_joystickInside,
-                    Rect(knob.x - innerSize / 2.0f,
-                         knob.y - innerSize / 2.0f,
-                         innerSize,
-                         innerSize));
+                    cugl::Rect(knob.x - _joystickInnerSize / 2.0f,
+                               knob.y - _joystickInnerSize / 2.0f,
+                               _joystickInnerSize,
+                               _joystickInnerSize));
     }
 }
 
-void GameplayController::draw(const shared_ptr<graphics::SpriteBatch> &batch)
+void GameplayController::drawInteractiveOverlays(const shared_ptr<graphics::SpriteBatch> &batch)
 {
-
-    if (_deckIsOpen)
+    if (batch == nullptr)
+    {
+        return;
+    }
+    if (_deckIsOpen && _deckController)
     {
         _deckController->draw(batch);
     }
     else
     {
-        // Background
-        batch->setColor(Color4(1, 174, 223, 255));
-        batch->fill(Rect(0, 0, _screenSize.width, _screenSize.height));
-
-        // Draw player ship as a simple rectangle for now
-        if (_playerShip)
-        {
-            Vec2 shipPos = _playerShip->getPosition() * PHYSICS_SCALE;
-            float shipW = 20.0f;
-            float shipH = 40.0f;
-            batch->setColor(Color4::WHITE);
-            batch->fill(Rect(shipPos.x - shipW / 2.0f,
-                             shipPos.y - shipH / 2.0f,
-                             shipW,
-                             shipH));
-        }
-
-        // TODO: Draw enemies
-        // TODO: Draw obstacles
-        // TODO: Draw projectiles
-        // TODO: Draw fields
-
         drawJoystick(batch);
     }
 }
 
-void GameplayController::postUpdate(float dt) {
-    _playerShip->update(dt);
+void GameplayController::setWorldNode(const std::shared_ptr<cugl::scene2::SceneNode> &node)
+{
+    _world = node;
+    _backgroundLayer = cugl::scene2::SceneNode::alloc();
+    _world->addChild(_backgroundLayer);
+    _inWaterLayer = cugl::scene2::OrderedNode::allocWithOrder(cugl::scene2::OrderedNode::Order::DESCEND); // Higher priorities rendered first
+    _world->addChild(_inWaterLayer);
+    _aboveWaterLayer = cugl::scene2::SceneNode::alloc();
+    _world->addChild(_aboveWaterLayer);
+    _topLayer = cugl::scene2::SceneNode::alloc();
+    _world->addChild(_topLayer);
+}
+
+void GameplayController::setHUDNode(const std::shared_ptr<cugl::scene2::SceneNode> &node)
+{
+    _hud = node;
+}
+
+void GameplayController::postUpdate(float dt)
+{
+    if (_playerShip) _playerShip->updateNodeAndLogic(dt);
+
+    for (auto it = _enemies.begin(); it != _enemies.end(); ++it)
+    {
+        if (*it) (*it)->updateNodeAndLogic(dt);
+    }
+    
+    for (auto it = _projectiles.begin(); it != _projectiles.end(); ++it)
+    {
+        if (*it) (*it)->updateNodeAndLogic(dt);
+    }
+    
+    for (auto it = _obstacles.begin(); it != _obstacles.end(); ++it)
+    {
+        if (*it) (*it)->updateNodeAndLogic(dt);
+    }
+    
+    for (auto it = _fields.begin(); it != _fields.end(); ++it)
+    {
+        if (*it) (*it)->updateNodeAndLogic(dt);
+    }
+
+    // Update all ocean cards
+    if (_oceanCards.empty()) return;
+    Vec2 playerPos = getPlayerPos() * PHYSICS_SCALE;
+    float cardWidth = _oceanCardTexture->getWidth() * _oceanCards[0].node->getScaleX();
+    float cardHeight = _oceanCardTexture->getHeight() * _oceanCards[0].node->getScaleY();
+
+    for (auto& card : _oceanCards) {
+
+        // Update sinusoidal effect
+        float amp = get<0>(card.sineParams);
+        float phase = get<2>(card.sineParams);
+        card.node->setPositionY(card.yValue + amp * sin(phase));
+
+        // Wrap around any tiles which have gone out of sight
+        bool tooLow = (playerPos.y - card.yValue - cardHeight) > _screenSize.getIHeight() / 2;
+        if (tooLow) {
+            card.yValue += _oceanGridHeight;
+            card.node->setPriority(card.yValue + _screenSize.height * 0.25);
+        }
+        else {
+            bool tooHigh = (card.yValue - playerPos.y) > _screenSize.getIHeight() / 2;
+            if (tooHigh) {
+                card.yValue -= _oceanGridHeight;
+                card.node->setPriority(card.yValue + _screenSize.height * 0.25);
+            }
+        }
+        bool tooLeft = (playerPos.x - card.node->getPositionX() - cardWidth) > _screenSize.getIWidth() / 2;
+        if (tooLeft) {
+            card.node->setPositionX(card.node->getPositionX() + _oceanGridWidth);
+        }
+        else {
+            bool tooRight = (card.node->getPositionX() - playerPos.x) > _screenSize.getIWidth() / 2;
+            if (tooRight) {
+                card.node->setPositionX(card.node->getPositionX() - _oceanGridWidth);
+            }
+        }
+    }
+
+}
+
+cugl::Vec2 GameplayController::getPlayerPos()
+{
+    if (_playerShip)
+    {
+        return _playerShip->getPosition();
+    }
+    return cugl::Vec2::ZERO;
+}
+
+// TODO: actual object creation happens in physics controller, here we should just add it to the game logic
+void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enemy,
+                                              const std::shared_ptr<PlayerShip> &player)
+{
+    if (enemy == nullptr || player == nullptr)
+    {
+        return;
+    }
+
+    if (_physicsController == nullptr || _projectileTexture == nullptr)
+    {
+        return;
+    }
+
+    // Box2D units
+    cugl::Vec2 enemyPos = enemy->getPosition();
+    cugl::Vec2 playerPos = player->getPosition();
+
+    // Use the enemy's current facing direction
+    float enemyAngle = enemy->getAngle();
+    cugl::Vec2 forward = cugl::Vec2(std::cos(enemyAngle), std::sin(enemyAngle)); // Unit vector
+
+    // Spawn the projectile from the front of the enemy ship
+    float muzzleOffset = 2.5; // Put x meters in front of the enemy
+    cugl::Vec2 spawnPos = enemyPos + forward * muzzleOffset;
+    float projectileSpeed = 2.0f;
+
+    // Aim from the muzzle position to the player position for better accuracy
+    cugl::Vec2 aimDir = playerPos - spawnPos;
+    if (aimDir.lengthSquared() <= 0.0001f)
+    {
+        return;
+    }
+    aimDir.normalize();
+    float angle = std::atan2(aimDir.y, aimDir.x);
+
+    // TODO: use projectile init and then spawn methods for this
+    std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>();
+    projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _projectileTexture);
+    projectile->spawn(spawnPos, aimDir * projectileSpeed, -1, angle);
+
+    _physicsController->addObstacle(projectile);
+    _projectiles.push_back(projectile);
+    if (_aboveWaterLayer && projectile->getNode())
+    {
+        _aboveWaterLayer->addChild(projectile->getNode());
+    }
+}
+
+void GameplayController::spawnIceberg(const Vec2 &position)
+{
+    //auto iceberg = std::make_shared<Field>();
+    //bool iceOk = false;
+    //if (_iceFieldTexture != nullptr)
+    //{
+    //    // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
+    //    iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _iceFieldTexture, 1, 1, 0);
+    //}
+    //else
+    //{
+    //    iceOk = iceberg->init(Field::Type::WAVE, _screenSize, PHYSICS_SCALE, _shipTexture);
+    //}
+    //if (iceOk)
+    //{
+    //    float lifetime = 100.0f * _deckController->getSpellNums()[2];
+    //    float magnitude = 1.0f;
+    //    iceberg->spawn(position, Vec2::ZERO, magnitude, lifetime);
+
+    //    _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(iceberg));
+    //    _fields.push_back(iceberg);
+
+    //    if (_inWaterLayer && iceberg->getNode())
+    //    {
+    //        auto node = iceberg->getNode();
+    //        node->setPriority(node->getPositionY());
+    //        _inWaterLayer->addChild(node);
+    //    }
+    //}
+
+
+    auto iceberg = std::make_shared<Obstacle>();
+    bool iceOk = false;
+    if (_iceFieldTexture != nullptr)
+    {
+        // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
+        iceOk = iceberg->init(Obstacle::Type::ICEBERG, _screenSize, PHYSICS_SCALE, _iceFieldTexture);
+    }
+    if (iceOk) {
+        CULog("spawn iceberg");
+        float lifetime = 600.0f * _deckController->getSpellNums()[2];
+        iceberg->spawn(position, lifetime);
+
+        _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(iceberg));
+        _obstacles.push_back(iceberg);
+
+        if (_inWaterLayer && iceberg->getNode())
+        {
+            auto node = iceberg->getNode();
+            node->setPriority(position.y * PHYSICS_SCALE);
+            _inWaterLayer->addChild(node);
+        }
+    }
+}
+
+void GameplayController::spawnWave(int wave)
+{
+    if (wave >= _waveSpawn.size())
+        throw runtime_error("Too many waves");
+    const auto& curwave = _waveSpawn[wave];
+    _enemies.clear();
+    for(const auto& spawn: curwave)
+    {
+        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+        Enemy::Type type;
+        if (spawn.type == "Basic")
+            type = Enemy::BASIC;
+        else if (spawn.type == "RowBoat")
+            type = Enemy::ROWBOAT;
+        else if (spawn.type == "Shark")
+            type = Enemy::SHARK;
+        else if (spawn.type == "Eagle")
+            type = Enemy::EAGLE;
+        else
+            throw runtime_error("No corrisponding type");
+        enemy->init(type, _screenSize, PHYSICS_SCALE, _shipTexture);
+        enemy->spawn(cugl::Vec2(spawn.posx, spawn.posy), Vec2::ZERO);
+        enemy->setMoveSpeed(1.0f); // TODO: change the hard code
+        enemy->setShootCooldown(5.0f);
+        _enemies.push_back(enemy);
+        _physicsController->addObstacle(enemy);
+        if (_inWaterLayer && enemy->getNode())
+        {
+            auto node = enemy->getNode();
+            node->setPriority(node->getPositionY());
+            _inWaterLayer->addChild(node);
+        }
+    }
 }

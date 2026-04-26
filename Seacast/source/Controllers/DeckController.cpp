@@ -35,19 +35,22 @@ _numTime(0){
  * @param input       The input controller.
  * @param num       The number of wizards to start with.
  */
-void DeckController::init(InputController* input, int num){
+void DeckController::init(std::shared_ptr<InputController> input, int num, std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture){
+    _deckTexture = deckTexture;
+    _wizardTexture = wizardTexture;
+    
     _input = input;
     float x = _screenSize.width/2;
     float y = _screenSize.height/2;
     float dist = 2.25;
     float a = 2 * M_PI/(num-1);
     shared_ptr<Wizard> wiz = make_shared<Wizard>(Wizard(Vec2(x,y), Vec2(0,0), _wizardRadius));
-    wiz->init();
+    wiz->init(_wizardTexture);
     _wizards.push_back(wiz);
     for (int w = 1; w < num; w++){
         float angle = w * a;
         shared_ptr<Wizard> wiz = make_shared<Wizard>(Wizard(Vec2(x + dist*_wizardRadius * cos(angle), y + dist*_wizardRadius * sin(angle)), Vec2(0,0), _wizardRadius));
-        wiz->init();
+        wiz->init(_wizardTexture);
         _wizards.push_back(wiz);
     }
 }
@@ -150,7 +153,8 @@ void DeckController::postUpdate(float remain){
 * Adds one wizard to the deck, at the nearest point to the center where there is no other wizard.
 */
 void DeckController::addWizard(){
-    
+    shared_ptr<Wizard> newwizard = make_shared<Wizard>(Vec2(0, 0), Vec2(0,0), _wizardRadius);
+    _wizards.emplace_back(newwizard);
 }
     
 /**
@@ -159,7 +163,13 @@ void DeckController::addWizard(){
 * @param num    The number of wizards to remove.
 */
 void DeckController::removeWizard(int num){
-    
+    CULog("Remove 1 wizard");
+    for(int i = 0; i < num; i++)
+    {
+        if (_wizards.size() == 0)
+            throw std::runtime_error("Remove too many wizards!");
+        _wizards.pop_back();
+    }
 }
 
 #pragma mark Attributes
@@ -170,14 +180,14 @@ vector<int> DeckController::getSpellNums(){
         if (w->getPosition().x > 0 && w->getPosition().x < _bounds.width){
             if (w->getPosition().y > _screenSize.height - _bounds.height && w->getPosition().y < _screenSize.height){ //speed (top left)
                 nums[0]++;
-            }else if (0 > _screenSize.height - _bounds.height && w->getPosition().y < _bounds.height){ // wind (top right)
-                nums[1]++;
+            }else if (w->getPosition().y >= 0 && w->getPosition().y < _bounds.height){ // time (bottom left)
+                nums[3]++;
             }
         }else if (w->getPosition().x > _screenSize.width - _bounds.width && w->getPosition().x < _screenSize.width){
-            if (w->getPosition().y > _screenSize.height - _bounds.height && w->getPosition().y < _screenSize.height){ //ice (bottom right)
+            if (w->getPosition().y > _screenSize.height - _bounds.height && w->getPosition().y < _screenSize.height){ // wind (top right)
+                nums[1]++;
+            }else if (w->getPosition().y >= 0 && w->getPosition().y < _bounds.height){ // ice (bottom right)
                 nums[2]++;
-            }else if (0 > _screenSize.height - _bounds.height && w->getPosition().y < _bounds.height){ // time (bottom left)
-                nums[3]++;
             }
         }
     }
@@ -189,8 +199,8 @@ vector<int> DeckController::getSpellNums(){
 void DeckController::draw(const shared_ptr<graphics::SpriteBatch>& batch){
 
     //Background
-    batch->setColor(Color4(157, 111, 88,255));
-    batch->fill(Rect(0,0,_screenSize.width,_screenSize.height));
+    batch->setColor(Color4::WHITE);
+    batch->draw(_deckTexture, Rect(0, 0, _screenSize.width, _screenSize.height));
     
     //Temp to show boundaries
     batch->setColor(Color4(0,0,0,50));

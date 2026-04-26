@@ -12,41 +12,104 @@
 #include "AIController.h"
 #include "PhysicsController.h"
 #include "DeckController.h"
+#include "../BodyData.h"
 
 class GameplayController
 {
 public:
 #pragma mark Constructors
+    
     GameplayController();
 
+    static constexpr float PHYSICS_SCALE = 50;
+
+    // Get all relevant assets
     void loadAssets(const std::shared_ptr<cugl::AssetManager>& assets);
 
-    void init(cugl::Size screenSize);
+    // Get all relevant level details
+    void loadLevel(const std::shared_ptr<cugl::JsonValue>& level);
+
+    // Get all the info of waves
+    void loadWave(const std::shared_ptr<cugl::JsonValue>& wave);
+
+    // Initialize the controller
+    void init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode>& worldNode,
+        const std::shared_ptr<cugl::scene2::SceneNode>& HUDNode);
+
+    // Set up ocean card structure
+    void initializeOceanCards();
+
+    // Delete all game state info - only call AFTER a level has been loaded!
+    void reset();
+
+    // Spawn in gameplay elements
+    void startGameplay();
 
     void update(float dt);
 
     /**
-     * Draws the gameplay.
-     *
-     * @param batch     The sprite batch to draw to
+     * Draws UI not yet in the scene graph: deck wizards when deck is open,
+     * and the on-screen joystick on the ocean view. Call between batch begin/end.
      */
-    void draw(const std::shared_ptr<cugl::graphics::SpriteBatch>& batch);
+    void drawInteractiveOverlays(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
     void setDeck(bool isOpen) { _deckIsOpen = isOpen; }
 
+    // Updates all game entity nodes to match physics body
     void postUpdate(float dt);
 
+    // Return player position in physics units
+    cugl::Vec2 getPlayerPos();
+    
+    /**Returns the current game state.
+     *  0 -> in progress
+     *  1 -> lose
+     *  2 -> win
+     */
+    int getGameState(){return _deckController->getWizardsNum() == 0 ? 1 : (_enemies.size() == 0 ? 2 : 0); };
+    
+    
 private:
-    void createPlayerShip();
+
+    // These nodes are also accessed by GameScene
+    // Gameplay visuals and entities on-screen
+    std::shared_ptr<scene2::SceneNode> _world;
+    // All UI elements
+    std::shared_ptr<scene2::SceneNode> _hud;
+
+    // These nodes only exist here and are used for world layering (which objects are drawn on top of others)
+    std::shared_ptr<scene2::SceneNode> _backgroundLayer;    // Static sky background
+    std::shared_ptr<scene2::OrderedNode> _inWaterLayer;       // Obstacles, ships, anything sitting in water 
+    std::shared_ptr<scene2::SceneNode> _aboveWaterLayer;    // Projectiles, anythin which will always appear over the water
+    std::shared_ptr<scene2::SceneNode> _topLayer;           // Wind, other effects
+
+    cugl::Size _screenSize;
+    float _joystickOuterSize;
+    float _joystickInnerSize;
+
+    void setWorldNode(const std::shared_ptr<scene2::SceneNode>& node);
+
+    void setHUDNode(const std::shared_ptr<scene2::SceneNode>& node);
 
     /**
      * Draws the left-half-screen joystick.
      *
      * @param batch     The sprite batch to draw to
      */
-    void drawJoystick(const std::shared_ptr<cugl::graphics::SpriteBatch>& batch);
+    void drawJoystick(const std::shared_ptr<cugl::graphics::SpriteBatch> &batch);
 
-    cugl::Size _screenSize;
+    /**
+     * Spawns a projectile fired by an enemy toward the player.
+     *
+     * @param enemy     The firing enemy
+     * @param player    The target player
+     */
+    void spawnEnemyProjectile(const std::shared_ptr<Enemy>& enemy,
+                              const std::shared_ptr<PlayerShip>& player);
+
+    void spawnIceberg(const Vec2& position);
+    
+    void spawnWave(int wave);
 
     /** The state of the deck */
     bool _deckIsOpen;
@@ -57,6 +120,30 @@ private:
         float timer;
     };
 
+    // Ocean background style for new visual system
+    // This struct represents a horizontal "slice" of the ocean
+    struct OceanCard {
+        // Node to be repeated horizontally
+        std::shared_ptr < cugl::scene2::PolygonNode> node;
+        // Used for sinusoidal motion effects - amplitude, frequency, current phase value
+        std::tuple<float, float, float> sineParams;
+        // Used for positioning to ignore sinusoidal effects
+        float yValue = 0;
+    };
+
+    struct EnemySpawn {
+        std::string type;
+        float posx;
+        float posy;
+    };
+    
+    float _oceanGridHeight;
+    float _oceanGridWidth;
+
+    float _wave;
+    float _wavetimer;
+    float _canspawn;
+
     std::vector<std::shared_ptr<Obstacle>> _obstacles;
     std::vector<std::shared_ptr<Projectile>> _projectiles;
     std::vector<std::shared_ptr<Field>> _fields;
@@ -64,18 +151,36 @@ private:
     std::vector<PendingIceberg> _pendingIcebergs;
     std::shared_ptr<PlayerShip> _playerShip;
 
-    InputController _inputController;
+    std::shared_ptr<InputController> _inputController;
     std::shared_ptr<AudioController> _audioController;
     std::shared_ptr<AIController> _aiController;
     std::shared_ptr<PhysicsController> _physicsController;
     std::shared_ptr<DeckController> _deckController;
 
     std::shared_ptr<cugl::graphics::Texture> _shipTexture;
+    /** 2x2 sprite sheets for wind / ice fields (see assets.json "wind field temp", "ice field temp"). */
+    std::shared_ptr<cugl::graphics::Texture> _windFieldTexture;
+    std::shared_ptr<cugl::graphics::Texture> _iceFieldTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
+    std::shared_ptr<cugl::graphics::Texture> _oceanCardTexture;
+    std::shared_ptr<cugl::graphics::Texture> _deckWizardTexture;
+    std::shared_ptr<cugl::graphics::Texture> _deckTexture;
+    std::shared_ptr<cugl::graphics::Texture> _obstacleTexture;
+    std::shared_ptr<cugl::graphics::Texture> _projectileTexture;
+
+    cugl::Size _worldSize; // Physics units
+    std::vector<cugl::Vec2> _obstaclePositions;
+    std::vector<cugl::Vec2> _enemySpawnPositions;
+    std::vector<cugl::Vec2> _borderPositions;
+    cugl::Vec2 _playerSpawnPosition;
+    std::vector<std::vector<EnemySpawn>> _waveSpawn;
 
     // Joystick textures
     std::shared_ptr<cugl::graphics::Texture> _joystickInside;
     std::shared_ptr<cugl::graphics::Texture> _joystickOutside;
+
+    // Storage for ocean tiles
+    std::vector<OceanCard> _oceanCards;
 };
 
 #endif

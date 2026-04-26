@@ -1,29 +1,45 @@
-
 #ifndef __OBSTACLE_H__
 #define __OBSTACLE_H__
 
 #include <cugl/cugl.h>
+#include "../BodyData.h"
 
-class Obstacle {
+using namespace cugl;
+
+class Obstacle : public physics2::PolygonObstacle {
+public:
+    enum Type {
+        ROCK,
+        ICEBERG
+    };
+
 private:
+    float PHYSICS_SCALE;
     std::shared_ptr<cugl::scene2::SceneNode> _node;
-    cugl::Vec2 _velocity;
-    cugl::Vec2 _pos;
-    float _radius;
-    float _mass;
+    //std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
+    std::shared_ptr<cugl::graphics::Texture> _texture;
+    Type _type;
+    int _lifetime; // -1 means lives forever
+    bool _isDestroyed;
 
 public:
-    Obstacle(const cugl::Vec2 pos, const cugl::Vec2 velocity, float radius, float mass): _pos(pos), _velocity(velocity), _radius(radius), _mass(mass){};
+    Obstacle();
 
-    bool init();
+    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
 
-    void update(float dt);
+    std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
 
-    void setVelocity(const cugl::Vec2& velocity);
+    Type getType() const;
 
-    std::shared_ptr<cugl::scene2::SceneNode> getNode() const {
-        return _node;
-    }
+    bool isDestroyed() const { return _isDestroyed; }
+
+    void setDestroyed(bool isDestroyed) { _isDestroyed = isDestroyed; }
+
+    void spawn(const Vec2& pos, int lifetime = -1, float angle = 0);
+
+    void applyForce(Vec2 direction, float amplitude);
+
+    void updateNodeAndLogic(float dt);
 };
 
 #endif

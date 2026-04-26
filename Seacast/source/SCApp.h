@@ -16,15 +16,12 @@
 #ifndef __SC_APP_H__
 #define __SC_APP_H__
 #include <cugl/cugl.h>
-//<<<<<<< Updated upstream
 #include "Scenes/GameScene.h"
 #include "Scenes/LoadingScene.h"
 #include "Scenes/MenuScene.h"
 #include "Scenes/PauseScene.h"
 #include "Scenes/SettingsScene.h"
 
-//=======
-//>>>>>>> Stashed changes
 
 /**
  * This class represents the application root for Seacast.
@@ -52,6 +49,10 @@ protected:
     std::shared_ptr<cugl::graphics::SpriteBatch> _batch;
     /** The global asset manager */
     std::shared_ptr<cugl::AssetManager> _assets;
+    /** The level file */
+    std::shared_ptr<cugl::JsonValue> _level;
+    /** The wave file*/
+    std::shared_ptr<cugl::JsonValue> _wave;
 
     // Player modes
     /** The scene for the game world */

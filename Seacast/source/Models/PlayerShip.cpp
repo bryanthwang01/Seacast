@@ -2,84 +2,130 @@
 
 using namespace cugl;
 
-PlayerShip::PlayerShip() : _node(nullptr), _body(nullptr) {}
+PlayerShip::PlayerShip() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(1), 
+                            _hitCooldown(0), _hitCooldownMax(1), _wasHit(false) {}
 
-bool PlayerShip::init(const std::shared_ptr<scene2::SceneNode>& node,
-                      const std::shared_ptr<physics2::PolygonObstacle>& body) {
-    _node = node;
-    _body = body;
+bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl::graphics::Texture> texture) {
+    PHYSICS_SCALE = physics_scale;
+    _hitCooldownMax = 30;
+    _hitCooldown = 0;
+    _wasHit = false;
+    _texture = texture;
+    _node = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    _node->setAnchor(Vec2::ANCHOR_CENTER);
+    
+    // Define a simple rectangle for the ship for now
+    float w = 4;
+    float h = w/2;
+    Rect r = Rect(-w/2,-h/2,w,h);
+    // TODO: make the ship into a "shadow" instead
 
-    if (_body != nullptr) {
-        _body->setLinearDamping(1.0f);
-        _body->setAngularDamping(1.0f);
-        _body->setName("player ship");
+    float scale = w * PHYSICS_SCALE / texture->getWidth();
+    _node->setScale(scale);
+
+
+    // Initialize physics body
+    if (physics2::PolygonObstacle::init(r)) {
+        // TODO: update ship physics to match new visual system
+        setBodyType(b2_dynamicBody);
+        setDensity(0.6f);
+        setLinearDamping(1.0f);
+        setAngularDamping(1.0f); // TODO: use setfixedrotation method
+        setRestitution(0);
+        setFriction(0.1f);
+
+        // Set unique bit value for player ship (see physics controller for key)
+        b2Filter filter;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
+        setFilterData(filter);
     }
 
-    return _node != nullptr && _body != nullptr;
+    return _node != nullptr;
 }
 
-std::shared_ptr<scene2::SceneNode> PlayerShip::getNode() const {
+std::shared_ptr<scene2::SpriteNode> PlayerShip::getNode() const {
     return _node;
 }
 
-std::shared_ptr<physics2::PolygonObstacle> PlayerShip::getBody() const {
-    return _body;
-}
-
-void PlayerShip::spawn(Vec2& pos, float angle) {
+void PlayerShip::spawn(const Vec2& pos, const Vec2& velocity,  float angle) {
     if (_body == nullptr) return;
-    _body->setPosition(pos);
-    _body->setAngle(angle);
+    setPosition(pos);
+    setLinearVelocity(velocity);
+    setAngle(angle);
 }
 
 void PlayerShip::applyForwardForce(float force) {
     if (_body == nullptr) return;
     float currAngle = getAngle();
     b2Vec2 forceVec = b2Vec2(force * cos(currAngle), force * sin(currAngle));
-    b2Vec2 posVec = b2Vec2(getPosition().x, getPosition().y);
-    _body->getBody()->ApplyForce(forceVec, posVec, true);
+    getBody()->ApplyForceToCenter(forceVec, true);
 }
 
-void PlayerShip::applyRotationalForce(Vec2 direction) {
-    if (_body == nullptr || direction.isZero()) return;
+void PlayerShip::applyRotationalForce(Vec2 direction, float force) {
+    if (_body == nullptr || direction.isZero() || force == 0) return;
 
-    float currAngle = getAngle();
-    float targetAngle = std::atan2(direction.y, direction.x);
+    float Kp = force;    // proportional gain (position)
+    float Kd = 0.5f;    // derivative gain (velocity)
+    float maxTorque = 5.0f; // clamp to avoid jitter/explosions
+    float currAngle = getAngle();           // radians
+    float targetAngle = atan2(direction.y, direction.x);
     float angleDiff = targetAngle - currAngle;
 
     // Normalize the angle to be between -pi and pi
     while (angleDiff < -M_PI) angleDiff += 2.0f * M_PI;
     while (angleDiff > M_PI) angleDiff -= 2.0f * M_PI;
 
-    float stiffness = 5.0f;
-    float torque = angleDiff * stiffness;
-    _body->getBody()->ApplyTorque(torque, true);
+    float angVel = getBody()->GetAngularVelocity(); // rad/s
+
+    // PD torque: oppose angular velocity and push toward target angle
+    float torque = Kp * angleDiff + Kd * angVel;
+
+    // Clamp
+    if (torque >  maxTorque) torque =  maxTorque;
+    if (torque < -maxTorque) torque = -maxTorque;
+
+    getBody()->ApplyTorque(torque, true);
 }
 
-Vec2 PlayerShip::getPosition() const {
-    if (_body != nullptr) {
-        return _body->getPosition();
+void PlayerShip::applyForce(Vec2 direction, float amplitude) {
+    if (_body == nullptr) return;
+    direction.normalize().scale(amplitude);
+    b2Vec2 forceVec = b2Vec2(direction.x, direction.y);
+    getBody()->ApplyForceToCenter(forceVec, true);
+}
+
+bool PlayerShip::hit() {
+    //if (_wasHit && _hitCooldown <= 0){
+    //    CULog("PLAYER HIT!");
+    //    _wasHit = true;
+    //    _hitCooldown = _hitCooldownMax;
+    //}else if(!wasHit){
+    //    _wasHit = false;
+    //}
+    CULog("hit attempted");
+    CULog("cooldown value: %x", _hitCooldown);
+    if (!_wasHit && !onHitCooldown()) {
+        // If ship can be hit, it becomes hit
+        _wasHit = true;
+        CULog("washit set to true");
+        _hitCooldown = _hitCooldownMax;
+        return true;
     }
-    return Vec2::ZERO;
+    else return false;
 }
 
-Vec2 PlayerShip::getVelocity() const {
-    if (_body != nullptr) {
-        return _body->getLinearVelocity();
-    }
-    return Vec2::ZERO;
-}
-
-float PlayerShip::getAngle() const {
-    if (_body != nullptr) {
-        return _body->getAngle();
-    }
-    return 0.0f;
-}
-
-void PlayerShip::update(float dt) {
+void PlayerShip::updateNodeAndLogic(float dt) {
     if (_body != nullptr && _node != nullptr) {
-        _node->setPosition(_body->getPosition());
-        _node->setAngle(_body->getAngle());
+        _node->setPosition(getPosition() * PHYSICS_SCALE);
+        _node->setAngle(getAngle());
+        _node->setPriority(_node->getPositionY());
+
+        // TODO: update the node to match the ship's velocity
+
+        // Hit flag immediately set to false (is only ever true for a portion of the update loop)
+        _wasHit = false;
+        if (onHitCooldown()) _hitCooldown--;
     }
 }

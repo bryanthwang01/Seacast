@@ -4,26 +4,50 @@
 
 #include <cugl/cugl.h>
 
-class Field {
+using namespace cugl;
+
+class Field : public physics2::PolygonObstacle {
+public:
+    enum Type {
+        WIND,
+        WAVE
+    };
+
 private:
-    std::shared_ptr<cugl::scene2::SceneNode> _node;
-    cugl::Vec2 _velocity;
-    cugl::Vec2 _pos;
-    float _radius;
-    float _mass;
+    float PHYSICS_SCALE;
+    std::shared_ptr<scene2::SpriteNode> _node;
+    std::shared_ptr<graphics::Texture> _texture;
+    Type _type;
+    int _lifetime; // -1 means lives forever
+    bool _isDestroyed;
+    // Unlike projectiles, fields cannot be influenced by forces and gradually grow weaker until gone
+    float _magnitude;
+    float max_magnitude;
+    int max_lifetime;
 
 public:
-    Field(const cugl::Vec2 pos, const cugl::Vec2 velocity, float radius, float mass): _pos(pos), _velocity(velocity), _radius(radius), _mass(mass){};
+    Field();
 
-    bool init();
+    /**
+     * @param sheetRows/cols  Sprite sheet grid (e.g. 2x2). Use 1,1 for a single-frame texture.
+     * @param frameIndex      Initial frame in the sheet (0 = top-left, row-major).
+     */
+    bool init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture,
+              int sheetRows = 1, int sheetCols = 1, int frameIndex = 0, float angle = 0.0f);
 
-    void update(float dt);
+    std::shared_ptr<cugl::scene2::SpriteNode> getNode() const;
 
-    void setVelocity(const cugl::Vec2& velocity);
+    Type getType() const;
 
-    std::shared_ptr<cugl::scene2::SceneNode> getNode() const {
-        return _node;
-    }
+    float getMagnitude() const { return _magnitude; }
+
+    bool isDestroyed() const { return _isDestroyed; }
+
+    void setDestroyed(bool isDestroyed) { _isDestroyed = isDestroyed; }
+
+    void spawn(const Vec2& pos, const Vec2& velocity, float magnitude, float lifetime = -1, float angle = M_PI_2);
+
+    void updateNodeAndLogic(float dt);
 };
 
 #endif

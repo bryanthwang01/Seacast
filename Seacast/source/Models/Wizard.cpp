@@ -4,7 +4,9 @@
 using namespace cugl;
 using namespace std;
 
-bool Wizard::init() {
+bool Wizard::init(std::shared_ptr<cugl::graphics::Texture> texture) {
+    
+    _texture = texture;
 
     shared_ptr<cugl::physics2::WheelObstacle> wheel = physics2::WheelObstacle::alloc(_pos, _radius);
 
@@ -20,8 +22,6 @@ bool Wizard::init() {
 
     return true;
 }
-
-
 
 void Wizard::setVelocity(const Vec2& velocity) {
     _velocity = velocity;
@@ -46,7 +46,10 @@ void Wizard::update(float dt) {
 
 void Wizard::draw(const shared_ptr<graphics::SpriteBatch>& batch){
     Affine2 trans = Affine2();
+    trans.scale(_radius*2/_texture->getSize().width);
     trans.translate(_pos);
+    Vec2 origin = Vec2(_radius,_radius);
+    
     batch->setColor(Color4::WHITE);
-    batch->fill(_body);
+    batch->draw(_texture, origin, trans);
 }

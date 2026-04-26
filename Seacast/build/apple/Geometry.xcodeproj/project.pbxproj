@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		AB1ECF72041B5B548912DAFD /* json in Resources */ = {isa = PBXBuildFile; fileRef = AAA65345A24E57179F4BB2EB /* json */; };
 		AB42CD73D8735ECFA7B7FFCA /* widgets in Resources */ = {isa = PBXBuildFile; fileRef = AAC9BCB2A6545CD49505E5C1 /* widgets */; };
+		ABA1B5035A0551B989009EBC /* fonts in Resources */ = {isa = PBXBuildFile; fileRef = AA498C90E97456928DBCE579 /* fonts */; };
 		ABF9657C72E255AE843B7659 /* textures in Resources */ = {isa = PBXBuildFile; fileRef = AA29F770BBE7550BB7E91663 /* textures */; };
 		BB02883D95A551B48210AA9F /* Enemy.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA37EDDE821F5F7AAAAFCE0B /* Enemy.cpp */; };
 		BB4D581877C15FDA9882D3EE /* DeckController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA01EEC30A4B5B14A0AE2517 /* DeckController.cpp */; };
@@ -148,6 +149,7 @@
 
 /* Begin PBXFileReference section */
 		AA29F770BBE7550BB7E91663 /* textures */ = {isa = PBXFileReference; lastKnownFileType = folder; path = textures; sourceTree = "<group>"; };
+		AA498C90E97456928DBCE579 /* fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = fonts; sourceTree = "<group>"; };
 		AAA65345A24E57179F4BB2EB /* json */ = {isa = PBXFileReference; lastKnownFileType = folder; path = json; sourceTree = "<group>"; };
 		AAC9BCB2A6545CD49505E5C1 /* widgets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = widgets; sourceTree = "<group>"; };
 		BA01EEC30A4B5B14A0AE2517 /* DeckController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = DeckController.cpp; sourceTree = "<group>"; };
@@ -182,6 +184,7 @@
 		BAC49AA17936562E9512B4B8 /* GameScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = GameScene.cpp; sourceTree = "<group>"; };
 		BACC3370FA885438B2B77435 /* SettingsScene.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SettingsScene.cpp; sourceTree = "<group>"; };
 		BACDB6FE60AE5D48A7EC2C51 /* SettingsScene.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SettingsScene.h; sourceTree = "<group>"; };
+		BADC71B3063D583A8D595521 /* BodyData.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = BodyData.h; sourceTree = "<group>"; };
 		BADDEEDA6FCA5CFF86E6F9D2 /* Field.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Field.cpp; sourceTree = "<group>"; };
 		BAE400BC52775E5593ED08A3 /* PlayerShip.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PlayerShip.h; sourceTree = "<group>"; };
 		BAE9DE87986459A28487649A /* AIController.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = AIController.cpp; sourceTree = "<group>"; };
@@ -344,6 +347,7 @@
 			children = (
 				BABA9E2277565B75B9DA0F78 /* SCApp.cpp */,
 				BA12BB1BCA6059AF8EAADD18 /* SCApp.h */,
+				BADC71B3063D583A8D595521 /* BodyData.h */,
 				CD1752BB431D5490A61251DF /* Scenes */,
 				CD2FA11B22D75F0287D32D28 /* Models */,
 				CDE368586C7351B392B5A280 /* Controllers */,
@@ -421,6 +425,7 @@
 			children = (
 				AA29F770BBE7550BB7E91663 /* textures */,
 				AAA65345A24E57179F4BB2EB /* json */,
+				AA498C90E97456928DBCE579 /* fonts */,
 				AAC9BCB2A6545CD49505E5C1 /* widgets */,
 			);
 			name = Assets;
@@ -572,6 +577,7 @@
 			files = (
 				ABF9657C72E255AE843B7659 /* textures in Resources */,
 				AB1ECF72041B5B548912DAFD /* json in Resources */,
+				ABA1B5035A0551B989009EBC /* fonts in Resources */,
 				AB42CD73D8735ECFA7B7FFCA /* widgets in Resources */,
 				EB19F96E2EF5D5FA003D11B2 /* iOS.xcassets in Resources */,
 				EB19F96F2EF5D5FA003D11B2 /* Landscape.storyboard in Resources */,

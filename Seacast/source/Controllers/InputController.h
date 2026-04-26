@@ -59,22 +59,29 @@ protected:
     Uint32 _touchKey;
     /** The finger position */
     Vec2 _touchPos1;
-    /** The finger position */
     Vec2 _touchPos2;
     /** Whether a finger is down */
     bool _touchDown1;
-    /** Whether a finger is down */
     bool _touchDown2;
     /** Currrent finger down */
-    float _touchID1;
-    float _touchID2;
+    TouchID _touchID1;
+    TouchID _touchID2;
     
     
+    Size _screenSize;
     
+    /** The joystick outer radius */
+    float _joystickRadius;
     /** Left joystick direction (-1..1, -1..1) */
     cugl::Vec2 _leftStick;
     /** Right joystick direction (-1..1, -1..1) */
     cugl::Vec2 _rightStick;
+    /** Which finger is on the left joystick */
+    float _leftStickFinger;
+    /** Which finger is on the right joystick */
+    float _rightStickFinger;
+    
+    
     /** True if a tap was detected this frame */
     bool _tapThisFrame;
     /** Position of the tap detected this frame */
@@ -113,7 +120,7 @@ public:
      *
      * @return true if the initialization was successful
      */
-    bool init();
+    bool init(Size screenSize, float joystickRadius);
         
     /**
      * Disposes this input controller, deactivating all listeners.
@@ -208,6 +215,12 @@ public:
     
     /** Returns the current right joystick vector */
     cugl::Vec2 getRightStick() const { return _rightStick; }
+    
+    /** Returns the current finger on the left joystick */
+    float getLeftStickFinger() { return _leftStickFinger; }
+    
+    /** Returns the current finger on the right joystick */
+    float getRightStickFinger() { return _rightStickFinger; }
     
     /** Returns true if a tap started and ended this frame */
     bool didTap() const { return _tapThisFrame; }

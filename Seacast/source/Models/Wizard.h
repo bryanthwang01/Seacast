@@ -15,12 +15,14 @@ private:
     Vec2 _pos;
     float _radius;
     float _mass;
+    std::shared_ptr<cugl::graphics::Texture> _texture;
+
 
 public:
     Wizard(const Vec2 pos, const Vec2 velocity, float radius): _pos(pos), _velocity(velocity), _radius(radius), _mass(1){};
 
-    bool init();
-
+    bool init(std::shared_ptr<cugl::graphics::Texture> texture);
+    
     void update(float dt);
     
     

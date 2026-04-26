@@ -2,32 +2,55 @@
 #define __PLAYER_SHIP_H__
 
 #include <cugl/cugl.h>
+#include "../BodyData.h"
 
-class PlayerShip {
+using namespace cugl;
+
+class PlayerShip : public physics2::PolygonObstacle {
 private:
-    std::shared_ptr<cugl::scene2::SceneNode> _node;
-    std::shared_ptr<cugl::physics2::PolygonObstacle> _body;
+    float PHYSICS_SCALE;
+    std::shared_ptr<scene2::SpriteNode> _node;
+    //std::shared_ptr<physics2::PolygonObstacle> _body;
+    std::shared_ptr<graphics::Texture> _texture;
+
+    // True if the ship was damaged on this frame
+    bool _wasHit;
+    // Determines how much time the ship has immunity after damage
+    int _hitCooldownMax;
+    // Current cooldown remainder
+    int _hitCooldown;
 
 public:
     PlayerShip();
 
-    bool init(const std::shared_ptr<cugl::scene2::SceneNode>& node,
-              const std::shared_ptr<cugl::physics2::PolygonObstacle>& body);
+    bool init(Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture);
 
-    std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
-    std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
+    //std::shared_ptr<scene2::SceneNode> getNode() const;
+    std::shared_ptr<scene2::SpriteNode> getNode() const;
+    //std::shared_ptr<cugl::physics2::PolygonObstacle> getBody() const;
 
-    void spawn(cugl::Vec2& pos, float angle = 0);
+    void spawn(const Vec2& pos, const Vec2& velocity, float angle = M_PI_2);
+
+    void applyForce(Vec2 const direction, float mag);
 
     void applyForwardForce(float force);
 
-    void applyRotationalForce(cugl::Vec2 direction);
+    // This will be removed
+    void applyRotationalForce(Vec2 direction, float force);
 
-    cugl::Vec2 getPosition() const;
-    cugl::Vec2 getVelocity() const;
-    float getAngle() const;
+    // Was the ship hit this frame?
+    bool wasHit() const { return _wasHit; }
 
-    void update(float dt);
+    // Is the ship on hit cooldown?
+    bool onHitCooldown() const { return _hitCooldown > 0; }
+
+    // Try to set ship to be hit (only will return true if the ship is currently not hit and is not on cooldown)
+    // Should only be called by physics controller during collision resolution (during physics update)
+    bool hit();
+
+    // Match node to physics body, update specific logic
+    // Note: collision resolution logic (i.e. wizard removal) should happen BEFORE this is called, but AFTER the physics world update!
+    void updateNodeAndLogic(float dt);
 };
 
 #endif
