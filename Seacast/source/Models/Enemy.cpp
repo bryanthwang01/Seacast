@@ -51,6 +51,11 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
             _numFrames = EnemyData::FRAMES;
             _numAngles = EnemyData::ANGLES;
             break;
+        case EAGLE:
+            w = EnemyData::EAGLE_WIDTH;
+            _numFrames = EnemyData::EAGLE_FRAMES;
+            _numAngles = EnemyData::EAGLE_ANGLES;
+            break;
         default:
             break;
     }
@@ -247,6 +252,7 @@ void Enemy::updateNodeAndLogic(float dt) {
 
     float prevDirection = _currDirection;
 
+    // Eagle has only 1 angle so skip direction logic for it
     if (_lifeState == LifeState::ALIVE && (_type == BASIC || _type == ROWBOAT)) {
         const float hys = range * 0.15f;
 

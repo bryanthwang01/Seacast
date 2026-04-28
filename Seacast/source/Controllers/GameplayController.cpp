@@ -60,6 +60,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _playerShipTexture = assets->get<cugl::graphics::Texture>("player ship");
     _basicEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
     _rowboatEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
+    _eagleTexture = assets->get<cugl::graphics::Texture>("eagle");
     _forceFieldTexture = assets->get<cugl::graphics::Texture>("force field");
     _incomingWaveTexture = assets->get<cugl::graphics::Texture>("huge wave");
     _iceFieldTexture = assets->get<cugl::graphics::Texture>("ice field temp");
@@ -69,7 +70,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _swimmingWizardTexture = assets->get<cugl::graphics::Texture>("swimming wizard");
     _obstacleTexture = assets->get<cugl::graphics::Texture>("obstacle");
     _cannonballTexture = assets->get<cugl::graphics::Texture>("cannonball");
-
+ 
     _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
     
@@ -142,7 +143,6 @@ void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level
 
 void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wave, int waveIdx)
 {
-
     _enemyQueue.clear();
     if (wave == nullptr || !wave->has("waves")) {
         CULog("GameplayController::loadWaveData: invalid wave or missing 'waves' key");
@@ -150,34 +150,52 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
     }
     _waveData = wave;
     const std::shared_ptr<cugl::JsonValue> wavesArray = wave->get("waves");
-
+ 
     if (waveIdx >= wavesArray->size() || waveIdx < 0) {
         CULog("GameplayController::loadWaveData: waveIdx %d out of bounds", waveIdx);
         return;
     }
-
+ 
     _wave = waveIdx;
-
-    // 4. Get the specific wave data
+ 
     const std::shared_ptr<cugl::JsonValue> currWaveData = wavesArray->get(waveIdx);
-
+ 
     for (int j = 0; j < currWaveData->size(); j++) {
         std::shared_ptr<cugl::JsonValue> spawnParams = currWaveData->get(j);
         std::string typeStr = spawnParams->getString("type");
-
-        // Create a new (unspawned) instance of this enemy
-        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+ 
         Enemy::Type type;
-        if (typeStr == "Basic" || typeStr == "basic") type = Enemy::BASIC;
-        else if (typeStr == "RowBoat" || typeStr == "rowboat") type = Enemy::ROWBOAT;
-        // TODO: add new enemy types here
-        enemy->init(type, _screenSize, PHYSICS_SCALE, _basicEnemyTexture, _shadowTexture);
-        if (type == Enemy::ROWBOAT) {
-            enemy->setMoveSpeed(12.0f); 
+        std::shared_ptr<cugl::graphics::Texture> tex;
+ 
+        if (typeStr == "Basic" || typeStr == "basic") {
+            type = Enemy::BASIC;
+            tex = _basicEnemyTexture;
+        } else if (typeStr == "RowBoat" || typeStr == "rowboat") {
+            type = Enemy::ROWBOAT;
+            tex = _rowboatEnemyTexture;
+        } else if (typeStr == "Eagle" || typeStr == "eagle") {
+            type = Enemy::EAGLE;
+            tex = _eagleTexture ? _eagleTexture : _basicEnemyTexture;
         } else {
+            // Unknown type: default to BASIC as a safe fallback
+            CULog("GameplayController::loadWaveData: unknown enemy type '%s', defaulting to BASIC", typeStr.c_str());
+            type = Enemy::BASIC;
+            tex = _basicEnemyTexture;
+        }
+ 
+        std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
+        enemy->init(type, _screenSize, PHYSICS_SCALE, tex, _shadowTexture);
+ 
+        if (type == Enemy::ROWBOAT) {
+            enemy->setMoveSpeed(12.0f);
+        } else if (type == Enemy::EAGLE) {
+            enemy->setMoveSpeed(EnemyData::MOVE_SPEED_EAGLE);
+        } else {
+            // BASIC and any other future types
             enemy->setMoveSpeed(3.0f);
             enemy->setShootCooldown(3.0f);
         }
+ 
         _enemyQueue.push_back(enemy);
     }
 }
@@ -352,7 +370,6 @@ void GameplayController::initializeOceanCards()
 
 void GameplayController::startGameplay()
 {
-
     // Initialize player ship
     cugl::Rect bounds = _physicsController->getWorldSize();
 
@@ -369,7 +386,21 @@ void GameplayController::startGameplay()
         _inWaterLayer->addChild(node);
     }
 
-
+    // DEBUG: spawn a test eagle near the player
+    if (_eagleTexture) {
+        std::shared_ptr<Enemy> testEagle = std::make_shared<Enemy>();
+        testEagle->init(Enemy::EAGLE, _screenSize, PHYSICS_SCALE, _eagleTexture, _shadowTexture);
+        testEagle->setMoveSpeed(EnemyData::MOVE_SPEED_EAGLE);
+        Vec2 eagleSpawnPos = _playerSpawnPosition + Vec2(5.0f, 0.0f);
+        testEagle->spawn(eagleSpawnPos, Vec2::ZERO);
+        _physicsController->addObstacle(testEagle);
+        _enemies.push_back(testEagle);
+        if (_aboveWaterLayer && testEagle->getNode()) {
+            auto node = testEagle->getNode();
+            node->setPriority(node->getPositionY());
+            _aboveWaterLayer->addChild(node);
+        }
+    }
 
     // Initialize all obstacles
     for (int i = 0; i < _obstaclePositions.size(); i++)
@@ -393,11 +424,9 @@ void GameplayController::startGameplay()
     for (int i = 0; i < _enemySpawnPositions.size(); i++) {
         EnemySpawnPoint pt;
         pt.pos = _enemySpawnPositions[i];
-        pt.cooldown = 0.0f; // Ready to spawn immediately
-        pt.active = false;  // Will be set to true dynamically in update
+        pt.cooldown = 0.0f;
+        pt.active = false;
         _spawnPoints.push_back(pt);
-
-        // Note that these will not be visualized or have any collisions, so no need for nodes or physics bodies
     }
 }
 
@@ -476,6 +505,13 @@ void GameplayController::update(float dt)
                         auto node = nextEnemy->getNode();
                         node->setPriority(node->getPositionY());
                         _inWaterLayer->addChild(node);
+                    }
+                    else {
+                        if (_inWaterLayer && nextEnemy->getNode()) {
+                            auto node = nextEnemy->getNode();
+                            node->setPriority(node->getPositionY());
+                            _inWaterLayer->addChild(node);
+                            }
                     }
 
                     // Reset spawn point cooldown

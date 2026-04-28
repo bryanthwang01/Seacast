@@ -136,6 +136,7 @@ namespace EnemyData {
 // ===== AI =====
 constexpr float MOVE_SPEED_BASIC = 3.0f;
 constexpr float MOVE_SPEED_ROWBOAT = 2.0f;
+constexpr float MOVE_SPEED_EAGLE = 6.0f;
 
 constexpr float SHOOT_COOLDOWN_BASIC = 3.0f;
 
@@ -151,6 +152,7 @@ constexpr uint16 CATEGORY_BITS = 0x0008;
 // ===== SHAPE =====
 constexpr float BASIC_WIDTH = 5.0f;
 constexpr float ROWBOAT_WIDTH = 2.5f;
+constexpr float EAGLE_WIDTH = 3.0f;
 constexpr float HEIGHT_RATIO = 1.0f / 3.0f;
 
 // ===== ANIMATION =====
@@ -158,6 +160,10 @@ constexpr float ANIMATION_SPEED = 0.1f;
 
 constexpr int ANGLES = 6;
 constexpr int FRAMES = 1;
+
+// Eagle has its own animation layout (single row, single angle for now)
+constexpr int EAGLE_ANGLES = 1;
+constexpr int EAGLE_FRAMES = 1;
 
 }
 

@@ -33,6 +33,9 @@
         "enemy ship": {
             "file": "textures/enemy_ship.png"
         },
+        "eagle": {
+            "file": "textures/eagle.png"
+        },
         "deck": {
             "file": "textures/deck_background.png"
         },
