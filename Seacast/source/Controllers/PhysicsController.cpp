@@ -263,16 +263,26 @@ void PhysicsController::enemyCollision(
         break;
     }
     case CollisionCategory::OBSTACLE:
+    {
+        // Eagle is not harmed by obstacles (including icebergs)
+        if (enemy->getType() == Enemy::EAGLE) break;
         enemy->beginDying();
         break;
+    }
     case CollisionCategory::WALL:
+    {
+        // Eagle ignores walls so it can fly off-screen
+        if (enemy->getType() == Enemy::EAGLE) break;
         enemy->beginDying();
         break;
+    }
     case CollisionCategory::ENEMY:
     {
         Enemy *enemy2 = dynamic_cast<Enemy *>(other);
         if (enemy2 != nullptr)
         {
+            // Eagle does not die from colliding with other enemies
+            if (enemy->getType() == Enemy::EAGLE || enemy2->getType() == Enemy::EAGLE) break;
             enemy->beginDying();
             enemy2->beginDying();
         }
