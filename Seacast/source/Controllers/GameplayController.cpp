@@ -206,6 +206,9 @@ void GameplayController::reset()
     _incomingWaveNextFromLeft = true;
     _icebergCooldown = 2.5f;
     _windCooldown = 2.0f; // Wind spell starts ready
+    _forceCast = false;
+    _iceCast = false;
+    _wizardRescued = false;
 
     // Clear all storage
     _obstacles.clear();
@@ -803,6 +806,7 @@ void GameplayController::update(float dt)
 
                     // Reset wind cooldown after successful spawn
                     _windCooldown = kWindCooldownDuration;
+                    _forceCast = true;
                 }
             }
         }
@@ -837,6 +841,7 @@ void GameplayController::update(float dt)
                 p.position = tapWorld;
                 p.timer = static_cast<float>(0) * delayBetween;
                 _pendingIcebergs.push_back(p);
+                _iceCast = true;
             }
         }
     }
@@ -1125,6 +1130,7 @@ bool GameplayController::tryRescueSwimmingWizardWithTap(const Vec2 &tapScreen)
         }
         pr->setDestroyed(true);
         _deckController->addWizard();
+        _wizardRescued = true;
         return true;
     }
     return false;

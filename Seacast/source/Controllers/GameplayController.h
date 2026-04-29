@@ -80,7 +80,11 @@ public:
     int getWave() {return _wave;};
     int getEnemiesRemaining() {return int(_enemies.size());};
     int getWizardNum() {return int(_deckController->getWizardsNum());};
-    
+    vector<int> getSpellNum() {return _deckController->getSpellNums();}
+    bool forceIsCast() {return _forceCast;}
+    bool iceIsCast() {return _iceCast; }
+    bool isShipDisplaced() {return _playerShip->getPosition().x != _playerSpawnPosition.x; }
+    bool wizardIsRescued() {return _wizardRescued; }
     
 private:
 
@@ -232,7 +236,12 @@ private:
     Size _safeArea;
     
     /** The audio buffers*/
-        std::vector<std::shared_ptr<cugl::audio::Sound>> _buffer;
+    std::vector<std::shared_ptr<cugl::audio::Sound>> _buffer;
+    
+    /** Boolean for tutorial*/
+    bool _forceCast;
+    bool _iceCast;
+    bool _wizardRescued;
 };
 
 #endif
