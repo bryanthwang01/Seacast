@@ -563,15 +563,26 @@ void GameplayController::update(float dt)
         }
         else
         {
-            if (enemy->isAlive())
-            {
-                _aiController->updateEnemy(enemy, _playerShip,_obstacles, _enemies,simDt);
-                    
-                if (_aiController->shouldShoot(enemy, _playerShip))
-                {
-                    spawnEnemyProjectile(enemy, _playerShip);
-                }
-            }
+             if (enemy->isAlive())
+{
+    if (enemy->getType() == Enemy::EAGLE)
+    {
+        bool grabbed = _aiController->updateEagle(enemy, _playerShip, simDt);
+        if (grabbed)
+        {
+            _deckController->removeWizard(1);
+            CULog("Eagle stole a wizard!");
+        }
+    }
+    else
+    {
+        _aiController->updateEnemy(enemy, _playerShip, _obstacles, _enemies, simDt);
+        if (_aiController->shouldShoot(enemy, _playerShip))
+        {
+            spawnEnemyProjectile(enemy, _playerShip);
+        }
+    }
+}
             ++it;
         }
     }

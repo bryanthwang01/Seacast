@@ -12,12 +12,23 @@
 
 class AIController {
 public:
+    enum class EagleState {
+        DIVING,
+        GRABBING,
+        FLEEING
+    };
+
     AIController();
 
     void updateEnemy(const std::shared_ptr<Enemy>& enemy,
                      const std::shared_ptr<PlayerShip>& player,
                      const std::vector<std::shared_ptr<Obstacle>>& obstacles,
                      const std::vector<std::shared_ptr<Enemy>>& enemies,
+                     float dt);
+
+    // Returns true the exact frame the eagle grabs a wizard.
+    bool updateEagle(const std::shared_ptr<Enemy>& enemy,
+                     const std::shared_ptr<PlayerShip>& player,
                      float dt);
 
     bool shouldShoot(const std::shared_ptr<Enemy>& enemy,
@@ -36,6 +47,9 @@ public:
     float getShootRange() const;
 
 private:
+    std::unordered_map<Enemy*, EagleState> _eagleStates;
+    std::unordered_map<Enemy*, float>      _eagleFleeTimers;
+
     struct GridCell {
         int x;
         int y;
@@ -110,4 +124,9 @@ private:
     float _pathWaypointRadius   = 1.25f;
     float _pathReplanInterval   = 0.25f;
     int   _gridMarginCells      = 8;
+
+    static constexpr float kEagleGrabRange   = 3.0f;
+    static constexpr float kEagleDiveSpeed   = 8.0f;
+    static constexpr float kEagleFleeSpeed   = 10.0f;
+    static constexpr float kEagleFleeDuration = 5.0f; // seconds before self-destruct
 };
