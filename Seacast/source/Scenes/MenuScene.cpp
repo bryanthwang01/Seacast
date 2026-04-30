@@ -58,7 +58,7 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
         }
     });
     
-    _settingsButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.startmenu.menu.settings"));
+    _settingsButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.settings"));
     _settingsButton->addListener([this](const std::string &name, bool down)
     {
         if (down) {

@@ -10,14 +10,23 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     
     float w = 0.0f;
     float h = 0.0f;
+    int rows = 0;
+    int cols = 0;
+    int curFrame = 0;
     switch (_type) {
         case ROCK:
             w = ObstacleData::ROCK_WIDTH;
             h = ObstacleData::ROCK_HEIGHT;
+            rows = 1;
+            cols = 1;
+            curFrame = 0;
             break;
         case ICEBERG:
             w = ObstacleData::ICEBERG_WIDTH;
             h = ObstacleData::ICEBERG_HEIGHT;
+            rows = ObstacleData::ICEBERG_SHEET_ROWS;
+            cols = ObstacleData::ICEBERG_SHEET_COLS;
+            curFrame = 5;
             break;
             
         default:
@@ -32,11 +41,12 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
     _shadowNode->setScale(w*PHYSICS_SCALE/shadow->getWidth(), h*PHYSICS_SCALE/shadow->getHeight());
     
-    _obstacleNode = scene2::SpriteNode::allocWithSheet(texture, 1, 1);
+    _obstacleNode = scene2::SpriteNode::allocWithSheet(texture, rows, cols);
     _obstacleNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
     
-    float scale = w * PHYSICS_SCALE / texture->getWidth();
+    float scale = w * PHYSICS_SCALE / (texture->getWidth()/cols);
     _obstacleNode->setScale(scale);
+    _obstacleNode->setFrame(curFrame);
     
     _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, h*PHYSICS_SCALE+_obstacleNode->getHeight());
     _node->setAnchor(Vec2::ANCHOR_CENTER);

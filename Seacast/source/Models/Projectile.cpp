@@ -16,12 +16,14 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
             h = ProjectileData::CANNONBALL_HEIGHT;
             _numFrames = ProjectileData::CANNONBALL_FRAMES;
             _numAngles = ProjectileData::CANNONBALL_ANGLES;
+            _animationSpeed = ProjectileData::CANNONBALL_ANIMATION_SPEED;
             break;
         case SWIMMING_WIZARD:
             w = ProjectileData::WIZARD_WIDTH;
             h = ProjectileData::WIZARD_HEIGHT;
             _numFrames = ProjectileData::WIZARD_FRAMES;
             _numAngles = ProjectileData::WIZARD_ANGLES;
+            _animationSpeed = ProjectileData::WIZARD_ANIMATION_SPEED;
             break;
             
         default:
@@ -38,7 +40,7 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
     
     _projectileNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
     _projectileNode->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
-    _animationSpeed = ProjectileData::ANIMATION_SPEED;
+   
     _currFrame = 0;
     
     float scale = (w+0.5) * PHYSICS_SCALE / (texture->getWidth()/_numFrames);
@@ -149,18 +151,19 @@ void Projectile::updateNodeAndLogic(float dt) {
                 _currDirection = 7;
                 _shadowNode->setAngle(11*M_PI/6);
             }
+            _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
+            _currFrame += _animationSpeed;
+            if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
+                _currFrame = _currDirection;
+               
+            }
         } else if(_type == SWIMMING_WIZARD){
-            //Nothing to do for now
+            _currFrame += _animationSpeed;
+            if (_currFrame > 47){
+                _currFrame = 0;
+            }
         }
         
-        _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
-        _currFrame += _animationSpeed;
-        if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
-            _currFrame = _currDirection;
-           
-        }
-        
-        //_currFrame = 0; //TEMPORARY
         _projectileNode->setFrame(_currFrame);
         
         _node->setPosition(getPosition() * PHYSICS_SCALE);

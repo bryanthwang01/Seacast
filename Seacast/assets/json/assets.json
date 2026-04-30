@@ -33,6 +33,9 @@
         "enemy ship": {
             "file": "textures/enemy_ship.png"
         },
+        "bomb ship": {
+            "file": "textures/bomb_ship.png"
+        },
         "eagle": {
             "file": "textures/eagle.png"
         },
@@ -129,7 +132,7 @@
                     "data": {
                         "texture": "title background",
                         "anchor": [1, 0.5],
-                        "size": [1280, 720],
+                        "size": [1680, 720],
                         "angle": 0,
                         "position": [0, 0],
                         "visible": true
@@ -142,6 +145,26 @@
                         "y_offset": 0
                     }
                 },
+                "settings": {
+                    "type": "Widget",
+                    "data": {
+                        "key": "uibutton",
+                        "variables": {
+                            "size": [150, 150],
+                            "anchor": [1,0],
+                            "texture": "settings icon",
+                            "position": [0, 0]
+                        }
+                    },
+                    "layout": {
+                        "priority": 0,
+                        "x_anchor": "right",
+                        "y_anchor": "bottom",
+                        "x_offset": -0.02,
+                        "y_offset": 0.02
+                    }
+                },
+                    
                 "startmenu": {
                     "type": "Node",
                     "format": {
@@ -259,8 +282,8 @@
                                                         "x_anchor": "center",
                                                         "y_anchor": "middle",
                                                         "absolute": false,
-                                                        "x_offset": 0.02,
-                                                        "y_offset": -0.1
+                                                        "x_offset": 0,
+                                                        "y_offset": -0.15
                                                     }
                                                 }
                                             },
@@ -278,7 +301,7 @@
                                         "padding": [0, 30, 0, 0]
                                     }
                                 },
-                                "settings": {
+                                "tutorial": {
                                     "type": "Button",
                                     "format": {
                                         "type": "Anchored"
@@ -332,7 +355,7 @@
                                                         "angle": 0,
                                                         "visible": true,
                                                         "font": "trade windsRegular95",
-                                                        "text": "Settings",
+                                                        "text": "Tutorial",
                                                         "foreground": "#431d04ff",
                                                         "background": "#00000000",
                                                         "padding": [0, 0, 0, 0],
@@ -344,8 +367,8 @@
                                                         "x_anchor": "center",
                                                         "y_anchor": "middle",
                                                         "absolute": false,
-                                                        "x_offset": 0.02,
-                                                        "y_offset": -0.1
+                                                        "x_offset": 0,
+                                                        "y_offset": -0.15
                                                     }
                                                 }
                                             },
@@ -377,7 +400,7 @@
                         "x_anchor": "left",
                         "y_anchor": "middle",
                         "absolute": false,
-                        "x_offset": 0.03,
+                        "x_offset": 0.075,
                         "y_offset": 0
                     }
                 }

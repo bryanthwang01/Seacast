@@ -63,7 +63,7 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     }
     
     _numFrames = 1;
-    _animationSpeed = 0.015f;
+    _animationSpeed = 0.1f;
     _currFrame = 0;
     
     _topNode = scene2::SpriteNode::allocWithSheet(deckTopTexture, 1, 1);
@@ -289,7 +289,7 @@ void DeckController::addWizard(){
     }
 
     shared_ptr<Wizard> newWizard = make_shared<Wizard>();
-    float randomFrame = rand() % 3;
+    float randomFrame = rand() % (WizardData::FRAMES-1);
     newWizard->init(_wizardTexture, pos, _wizardRadius, randomFrame);
     _wizards.push_back(newWizard);
     if (newWizard->getNode()) {

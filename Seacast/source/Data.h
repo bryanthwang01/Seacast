@@ -42,6 +42,13 @@ constexpr uint16 ICEBERG_CATEGORY_BITS = 0x0010;
 
 constexpr float ICEBERG_MIN_ALPHA = 0.1f;
 
+// ===== ANIMATION =====
+constexpr int ICEBERG_FRAMES = 6;
+constexpr float ICEBERG_ANIMATION_SPEED = 0.075f;
+
+constexpr int ICEBERG_SHEET_ROWS = 2;
+constexpr int ICEBERG_SHEET_COLS = 3;
+
 }
 
 namespace ProjectileData {
@@ -56,11 +63,13 @@ constexpr float WIZARD_HEIGHT = 0.75f;
 // ===== ANIMATION =====
 constexpr int CANNONBALL_FRAMES = 1;
 constexpr int CANNONBALL_ANGLES = 8;
+constexpr float CANNONBALL_ANIMATION_SPEED = 0.1f;
 
-constexpr int WIZARD_FRAMES = 1;
-constexpr int WIZARD_ANGLES = 1;
+constexpr int WIZARD_FRAMES = 7;
+constexpr int WIZARD_ANGLES = 7;
+constexpr float WIZARD_ANIMATION_SPEED = 0.55f;
 
-constexpr float ANIMATION_SPEED = 0.1f;
+
 
 
 // ===== PHYSICS =====
@@ -85,11 +94,11 @@ constexpr int GROUP_INDEX = 0;
 
 namespace WizardData {
 
-constexpr int FRAMES = 4;
-constexpr float ANIMATION_SPEED = 0.015f;
+constexpr int FRAMES = 22;
+constexpr float ANIMATION_SPEED = 0.075f;
 
-constexpr int SHEET_ROWS = 2;
-constexpr int SHEET_COLS = 2;
+constexpr int SHEET_ROWS = 5;
+constexpr int SHEET_COLS = 5;
 
 }
 
@@ -190,5 +199,16 @@ constexpr float FRICTION = 0.1f;
 constexpr uint16 CATEGORY_BITS = 0x0001;
 constexpr uint16 MASK_BITS = 0xFFFF;
 constexpr int GROUP_INDEX = 0;
+
+}
+
+namespace DeckData {
+
+// ===== ANIMATION =====
+static constexpr int BELL_FRAMES = 77;
+static constexpr float BELL_ANIMATION_SPEED = 0.7f;
+
+static constexpr int STAR_FRAMES = 1;
+static constexpr float STAR_ANIMATION_SPEED = 0.1f;
 
 }

@@ -59,7 +59,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _shipTexture = assets->get<cugl::graphics::Texture>("ship");
     _playerShipTexture = assets->get<cugl::graphics::Texture>("player ship");
     _basicEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
-    _rowboatEnemyTexture = assets->get<cugl::graphics::Texture>("enemy ship");
+    _rowboatEnemyTexture = assets->get<cugl::graphics::Texture>("bomb ship");
     _eagleTexture = assets->get<cugl::graphics::Texture>("eagle");
     _forceFieldTexture = assets->get<cugl::graphics::Texture>("force field");
     _incomingWaveTexture = assets->get<cugl::graphics::Texture>("huge wave");
@@ -312,7 +312,7 @@ void GameplayController::initializeOceanCards()
     Vec2 playerPos = _playerSpawnPosition * PHYSICS_SCALE;                                            // Player ship position in pzels from bottom left corner
     Vec2 screenBottomLeft(playerPos.x - _screenSize.width / 2, playerPos.y - _screenSize.height / 2); // Corner of screen is ship position minus half of screen dim
     float horizonPercent = 0.0;                                                                       // Horizon should take up top x% of screen for the horizon
-    float cardPercent = 0.1;                                                                          // New card row each x% of the screen height
+    float cardPercent = 0.15;                                                                          // New card row each x% of the screen height
     float cardHeightPercent = 0.35;                                                                   // Height of each card (ensures texture overlap)
 
     // Scale factor to ensure cards are correct size

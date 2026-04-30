@@ -77,10 +77,6 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
     _currFrame      = 0;
     _enemyNode->setFrame(_currFrame);
 
-    if (_type == ROWBOAT) {
-        _enemyNode->setColor(Color4::YELLOW);
-    }
-
     float scale = w * PHYSICS_SCALE / texture->getWidth() / _numFrames;
     _enemyNode->setScale(scale);
 

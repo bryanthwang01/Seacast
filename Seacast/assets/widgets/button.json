@@ -2,7 +2,8 @@
     "variables" : {
         "size"   : ["data", "size"],
         "anchor" : ["data", "anchor"],
-        "texture"  : ["children","up","data","texture"]
+        "texture"  : ["children","up","data","texture"],
+        "position": ["data", "position"]
     },
     "contents": {
         "type"   : "Button",
@@ -12,7 +13,8 @@
         "data"   : {
             "upnode"  : "up",
             "anchor"  : [0.5,0.5],
-            "size"    : [60, 60]
+            "size"    : [60, 60],
+            "position": [0,0]
         },
         "children": {
             "up" : {
