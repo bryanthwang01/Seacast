@@ -74,7 +74,10 @@
         },
         "wizard ui": {
             "file": "textures/wizard_UI.png"
-        }
+        },
+	"enemy indicator": {
+	    "file": "textures/arrow.png"
+	}
     },
     "fonts": {
         "trade windsRegular150": {

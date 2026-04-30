@@ -70,7 +70,8 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _swimmingWizardTexture = assets->get<cugl::graphics::Texture>("swimming wizard");
     _obstacleTexture = assets->get<cugl::graphics::Texture>("obstacle");
     _cannonballTexture = assets->get<cugl::graphics::Texture>("cannonball");
- 
+    _indicatorTexture = assets->get<cugl::graphics::Texture>("enemy indicator");
+
     _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
     
@@ -224,6 +225,7 @@ void GameplayController::reset()
     _incomingWaveNextFromLeft = true;
     _icebergCooldown = 2.5f;
     _windCooldown = 2.0f; // Wind spell starts ready
+    _bellCooldown = 0.0f;
 
     // Clear all storage
     _obstacles.clear();
@@ -232,6 +234,7 @@ void GameplayController::reset()
     _fields.clear();
     _pendingIcebergs.clear();
     _oceanCards.clear();
+    _indicators.clear();
 
     // Clear all controllers
     if (_inputController)
@@ -452,7 +455,9 @@ void GameplayController::update(float dt)
     }
     // Get player spell info
     std::vector<int> spells = _deckController->getSpellNums();
-    float num = static_cast<float>(spells[0]) * 8.0f;
+    //float num = static_cast<float>(spells[0]) * 8.0f;
+    // First wizard adds 8 power, then 4, then 2, then remaining are 1
+    float num = diminishingPowerCalculator(spells[0], 8.0f, 0.5f, 0.125f);
     int numWind = spells[1];
     int numIce = spells[2];
     int numTime = spells[3];
@@ -463,6 +468,11 @@ void GameplayController::update(float dt)
     if (numTime > 0)
         timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
     float simDt = dt * timeScale;
+
+    // Detect incoming threats (only if in the deck)
+    if (_deckIsOpen) {
+        updateThreatDetection(simDt);
+    }
         
     // Spawn new enemies (if possible)
     if (!_enemyQueue.empty()) {
@@ -490,7 +500,7 @@ void GameplayController::update(float dt)
             }
             else {
                 // By this point, we are looking at spawn points which are sufficiently far from the player
-                sp.cooldown = max(0.0f, sp.cooldown - simDt); // Decrement to 0
+                sp.cooldown = std::max(0.0f, sp.cooldown - simDt); // Decrement to 0
 
                 if (sp.cooldown <= 0 && !_enemyQueue.empty()) {
                     // Pop the next enemy from the back of the queue
@@ -558,8 +568,8 @@ void GameplayController::update(float dt)
             if (enemy->getNode())
             {
                 enemy->getNode()->removeFromParent();
-                it = _enemies.erase(it);
             }
+            it = _enemies.erase(it);
         }
         else
         {
@@ -831,9 +841,11 @@ void GameplayController::update(float dt)
                 if (windOk)
                 {
                     Vec2 origin = _playerShip->getPosition();
-                    float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
+                    //float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
+                    float speed = diminishingPowerCalculator(numWind, 5.0f, 0.8f, 0.4f);
                     float lifetime = 40.0f;
-                    float magnitude = 10.0f * static_cast<float>(numWind);
+                    //float magnitude = 10.0f * static_cast<float>(numWind);
+                    float magnitude = diminishingPowerCalculator(numWind, 10.0f, 0.8f, 0.4f);
                         
                     Vec2 pos = origin + swipe;
                     Vec2 vel = swipe * speed;
@@ -865,7 +877,8 @@ void GameplayController::update(float dt)
         const bool rescued = tryRescueSwimmingWizardWithTap(tap);
         if (!rescued && numIce > 0 && !inSafeArea(tap))
         {
-            bool ignoreTap = (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f); // ignore if in the joystick area
+            //bool ignoreTap = (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f); // ignore if in the joystick area
+            bool ignoreTap = false;
             if (!ignoreTap && _icebergCooldown <= 0.0f)
             {
                 _icebergCooldown = 2.5f;
@@ -1092,6 +1105,180 @@ void GameplayController::postUpdate(float dt)
             }
         }
     }
+
+    // Update the enemy indicator visualizations
+    updateEnemyIndicators();
+}
+
+void GameplayController::updateEnemyIndicators() {
+    if (!_indicatorTexture || _deckIsOpen)
+    {
+        // Hide all indicators if the deck is open or missing texture
+        for (auto& ind : _indicators) {
+            if (ind.node) ind.node->setVisible(false);
+        }
+        return;
+    }
+
+    float currentScale = _world->getScaleX();
+    cugl::Vec2 worldPos = _world->getPosition();
+    cugl::Vec2 centerPoint(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
+
+    // Buffer between indicators and screen edge
+    float buffer = _screenSize.height * 0.05f;
+    float xMin = buffer;
+    float xMax = _screenSize.width - buffer;
+    float yMin = buffer;
+    float yMax = _screenSize.height - buffer;
+
+    // If the enemy is dead, remove this indicator
+    for (auto it = _indicators.begin(); it != _indicators.end(); ) {
+        if (it->enemy.expired()) {
+            if (it->node) it->node->removeFromParent();
+            it = _indicators.erase(it);
+        }
+        else {
+            ++it;
+        }
+    }
+
+    for (const auto& enemy : _enemies) {
+
+        // Find if this enemy already has an indicator
+        auto it = std::find_if(_indicators.begin(), _indicators.end(),
+            [&enemy](const EnemyIndicator& ind) { return ind.enemy.lock() == enemy; });
+
+        // Convert enemy physics coordinates to screen coordinates
+        cugl::Vec2 enemyScreen = (enemy->getPosition() * PHYSICS_SCALE * currentScale) + worldPos;
+
+        // Check if enemy is currently visible on screen
+        bool isOffScreen = (enemyScreen.x < 0 || enemyScreen.x > _screenSize.width ||
+            enemyScreen.y < 0 || enemyScreen.y > _screenSize.height);
+
+        if (!isOffScreen) {
+            // Enemy is visible, hide indicator if it exists
+            if (it != _indicators.end() && it->node) {
+                it->node->setVisible(false);
+            }
+            continue;
+        }
+
+        // Get enemy position relative to screen
+        cugl::Vec2 V = enemyScreen - centerPoint;
+        if (V.lengthSquared() < 1e-4f) continue; // Safety against zero-vector division
+
+        // Calculate intersection with the 4 bounding box edges
+        float t = std::numeric_limits<float>::max();
+
+        if (V.x > 0) t = std::min(t, (xMax - centerPoint.x) / V.x);
+        else if (V.x < 0) t = std::min(t, (xMin - centerPoint.x) / V.x);
+
+        if (V.y > 0) t = std::min(t, (yMax - centerPoint.y) / V.y);
+        else if (V.y < 0) t = std::min(t, (yMin - centerPoint.y) / V.y);
+
+        // The point on the buffered edge of the screen
+        cugl::Vec2 intersection = centerPoint + V * t;
+
+        // Get or Create the Node
+        std::shared_ptr<cugl::scene2::PolygonNode> indNode;
+        if (it == _indicators.end()) {
+            indNode = cugl::scene2::PolygonNode::allocWithTexture(_indicatorTexture);
+            indNode->setAnchor(cugl::Vec2::ANCHOR_CENTER);
+
+            // Add to the HUD so the camera zoom/pan doesn't affect its screen position
+            _hud->addChild(indNode);
+
+            EnemyIndicator newInd;
+            newInd.node = indNode;
+            newInd.enemy = enemy;
+            _indicators.push_back(newInd);
+        }
+        else {
+            indNode = it->node;
+            indNode->setVisible(true);
+        }
+
+        indNode->setPosition(intersection);
+        indNode->setAngle(std::atan2(V.y, V.x) - M_PI_2);
+
+        // Scale based on world distance to player ship. Closer = Larger.
+        float basePixelSize = _screenSize.height * 0.1f;
+        float baseScale = basePixelSize / _indicatorTexture->getHeight();
+        float distWorld = (enemy->getPosition() - _playerShip->getPosition()).length();
+        float dynamicScale = std::max(0.6f, std::min(1.4f, 20.0f / distWorld));
+        indNode->setScale(baseScale * dynamicScale);
+    }
+}
+
+void GameplayController::updateThreatDetection(float dt)
+{
+    // Tick down the bell cooldown regardless of state
+    if (_bellCooldown > 0.0f) {
+        _bellCooldown = std::max(0.0f, _bellCooldown - dt);
+    }
+
+    // Only scan for threats if the deck is open, player exists, and bell is ready
+    if (!_deckIsOpen || _bellCooldown > 0.0f || !_playerShip) {
+        return;
+    }
+
+    cugl::Vec2 shipP = _playerShip->getPosition();
+    cugl::Vec2 shipV = _playerShip->getLinearVelocity();
+
+    // Configurable thresholds
+    float timeThresh = 3.0f; // Warn if impact will happen within 3 seconds
+    float distThresh = 5.0f; // Warn if the closest they will get is within 5 physics units
+
+    // Lambda for collision detection
+    auto checkThreat = [&](cugl::Vec2 threatP, cugl::Vec2 threatV) {
+        cugl::Vec2 pRel = threatP - shipP;
+        cugl::Vec2 vRel = threatV - shipV;
+
+        float dot = pRel.dot(vRel);
+        if (dot >= 0) return false; // Moving apart or parallel
+
+        float vRelSq = vRel.lengthSquared();
+        if (vRelSq < 0.0001f) return false; // Prevent division by zero
+
+        float tca = -dot / vRelSq;
+        if (tca < 0 || tca > timeThresh) return false;
+        cugl::Vec2 minApproach = pRel + (vRel * tca);
+        return minApproach.length() < distThresh;
+        };
+
+    bool ringBell = false;
+
+    // Check all things that might hit the player ship
+    for (const auto& proj : _projectiles) {
+        if (proj->getType() == Projectile::CANNONBALL) {
+            if (checkThreat(proj->getPosition(), proj->getLinearVelocity())) {
+                ringBell = true; break;
+            }
+        }
+    }
+    if (!ringBell) {
+        for (const auto& enemy : _enemies) {
+            if (checkThreat(enemy->getPosition(), enemy->getLinearVelocity())) {
+                ringBell = true; break;
+            }
+        }
+    }
+    if (!ringBell) {
+        for (const auto& obs : _obstacles) {
+            if (checkThreat(obs->getPosition(), cugl::Vec2::ZERO)) {
+                ringBell = true; break;
+            }
+        }
+    }
+
+    // If bell is rung, then reset counter the Bell
+    if (ringBell) {
+
+        // TODO: add bell sound here
+
+        _bellCooldown = 3.0f;
+        _deckController->ringBell();
+    }
 }
 
 cugl::Vec2 GameplayController::getPlayerPos()
@@ -1144,10 +1331,10 @@ bool GameplayController::tryRescueSwimmingWizardWithTap(const Vec2 &tapScreen)
         return false;
     }
     Vec2 tap = tapScreen;
-    if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
-    {
-        return false;
-    }
+    //if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
+    //{
+    //    return false;
+    //}
     tap.y = _screenSize.height - tap.y;
     
     //Vec2 screenCenter(_screenSize.width / 2.0f, _screenSize.height / 2.0f);
@@ -1282,7 +1469,7 @@ void GameplayController::spawnIceberg(const Vec2 &position)
     if (iceOk)
     {
         CULog("spawn iceberg");
-        float lifetime = 600.0f * _deckController->getSpellNums()[2];
+        float lifetime = diminishingPowerCalculator(_deckController->getSpellNums()[2], 600.0f, 0.75f, 0.125f);
         Vec2 pos = clampSpawnToWorld(position, _worldSize, 1.0f);
         iceberg->spawn(pos, lifetime);
 
@@ -1302,10 +1489,28 @@ void GameplayController::spawnIceberg(const Vec2 &position)
 
 bool GameplayController::inSafeArea(Vec2 tap)
 {
-    // cannot place too close to the ship (middle box of screen)
-    bool horizontalShipBounds = tap.x >= _screenSize.width / 2 - _safeArea.width / 2 && tap.x <= _screenSize.width / 2 + _safeArea.width / 2;   // In horizontal middle 5th of screen
-    bool verticalShipBounds = tap.y >= _screenSize.height / 2 - _safeArea.height / 2 && tap.y <= _screenSize.height / 2 + _safeArea.height / 2; // In verticle middle 5th of screen
-    return horizontalShipBounds && verticalShipBounds;                                                                                          // In middle ship box
+    //// cannot place too close to the ship (middle box of screen)
+    //bool horizontalShipBounds = tap.x >= _screenSize.width / 2 - _safeArea.width / 2 && tap.x <= _screenSize.width / 2 + _safeArea.width / 2;   // In horizontal middle 5th of screen
+    //bool verticalShipBounds = tap.y >= _screenSize.height / 2 - _safeArea.height / 2 && tap.y <= _screenSize.height / 2 + _safeArea.height / 2; // In verticle middle 5th of screen
+    //return horizontalShipBounds && verticalShipBounds;                                                                                          // In middle ship box
+
+    if (!_playerShip || !_world) return false;
+
+    // 1. Get current scale and camera offset
+    float currentScale = _world->getScaleX();
+    Vec2 worldPos = _world->getPosition();
+
+    // 2. Convert the ship's world position to Y-up screen coordinates
+    Vec2 shipScreen = (_playerShip->getPosition() * PHYSICS_SCALE * currentScale) + worldPos;
+
+    // 3. Convert the Y-up screen position to Y-down to match the 'tap' coordinate system
+    shipScreen.y = _screenSize.height - shipScreen.y;
+
+    // 4. Check bounds against the ACTUAL screen position of the ship
+    bool horizontalShipBounds = tap.x >= shipScreen.x - _safeArea.width / 2 && tap.x <= shipScreen.x + _safeArea.width / 2;
+    bool verticalShipBounds = tap.y >= shipScreen.y - _safeArea.height / 2 && tap.y <= shipScreen.y + _safeArea.height / 2;
+
+    return horizontalShipBounds && verticalShipBounds;
 }
 
 float GameplayController::nearestOceanCard(float posY)
@@ -1321,7 +1526,8 @@ float GameplayController::nearestOceanCard(float posY)
 //    }
 //    return (posY + diff)/PHYSICS_SCALE + 10;
     float cardHeight = (_oceanCards[0].node->getHeight()/PHYSICS_SCALE);
-    return (((posY + cardHeight / 2) / cardHeight) * cardHeight) + 1;
+    //return (((posY + cardHeight / 2) / cardHeight) * cardHeight) + 1;
+    return (std::floor((posY + cardHeight / 2.0f) / cardHeight) * cardHeight) + 1.0f;
 }
 
 int GameplayController::getGameState() const {
@@ -1338,4 +1544,17 @@ int GameplayController::getGameState() const {
     }
 
     return 0; // Game in progress
+}
+
+float GameplayController::diminishingPowerCalculator(int numWizards, float basePower, float decayRate, float minFloorMultiplier) const {
+    if (numWizards <= 0) return 0.0f;
+    float totalPower = 0.0f;
+    float currentAddition = basePower;
+    float absoluteMinimum = basePower * minFloorMultiplier;
+    for (int i = 0; i < numWizards; ++i)
+    {
+        totalPower += currentAddition;
+        currentAddition = std::fmax(currentAddition * decayRate, absoluteMinimum);
+    }
+    return totalPower;
 }

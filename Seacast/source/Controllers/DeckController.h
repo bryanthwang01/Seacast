@@ -166,6 +166,9 @@ public:
      */
     void setOpen(bool open) { _open = open; };
 
+    // Initiate bell ringing
+    void ringBell();
+
 //#pragma mark Visual
     /**
      * Draws the deck.

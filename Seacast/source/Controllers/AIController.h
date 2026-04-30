@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Enemy.h"
-#include "PlayerShip.h"
-#include "Obstacle.h"
+#include "../Models/Obstacle.h"
+#include "../Models/Enemy.h"
+#include "../Models/PlayerShip.h"
 #include <vector>
 #include <memory>
 #include <unordered_set>
