@@ -1,31 +1,38 @@
 {
     "textures": {
         "loading background": {
-            "file": "textures/title_background.png"
+            "file": "textures/loading/horizon.png"
+        },
+        "loading wave": {
+            "file": "textures/loading/loading_wave.png"
+        },
+        "loading ship": {
+            "file": "textures/loading/loading_ship.png"
         },
         "logo": {
-            "file":      "textures/cugl-logo.png",
+            "file":      "textures/loading/cugl-logo.png",
             "wrapS":     "clamp",
             "wrapT":     "clamp",
             "minfilter": "linear",
             "magfilter": "linear"
         },
+        
         "name": {
-            "file":      "textures/cugl-name.png",
+            "file":      "textures/loading/cugl-name.png",
             "wrapS":     "clamp",
             "wrapT":     "clamp",
             "minfilter": "linear",
             "magfilter": "linear"
         },
         "play": {
-            "file":      "textures/cugl-play.png",
+            "file":      "textures/loading/cugl-play.png",
             "wrapS":     "clamp",
             "wrapT":     "clamp",
             "minfilter": "linear",
             "magfilter": "linear"
         },
         "progress": {
-            "file":      "textures/progress.png",
+            "file":      "textures/loading/progress.png",
             "wrapS":     "clamp",
             "wrapT":     "clamp",
             "minfilter": "linear",
@@ -199,7 +206,7 @@
                     "data": {
                         "texture": "loading background",
                         "anchor": [1, 0.5],
-                        "size": [1280, 720],
+                        "size": [1680, 720],
                         "angle": 0,
                         "position": [0, 0],
                         "visible": true

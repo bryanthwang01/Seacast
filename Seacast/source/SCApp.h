@@ -71,6 +71,8 @@ protected:
     /** Whether all assets are finished loading */
     bool _loaded;
     
+    bool _menusInitd;
+    
 public:
     /**
      * Creates, but does not initialize, a new application.

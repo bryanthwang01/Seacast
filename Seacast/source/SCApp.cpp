@@ -53,6 +53,7 @@ void SeacastApp::onStartup() {
 
     _scene  = State::LOADING;
     _loaded = false;
+    _menusInitd = false;
     _loading.setSpriteBatch(_batch);
     _loading.init(_assets, "json/assets.json");
     
@@ -87,24 +88,27 @@ void SeacastApp::update(float dt) {
         _loading.update(dt);
 
     } else if (!_loaded) {
-        _loading.dispose();
-        _loaded = true;
-
-        _settings.init(_assets);
-        _settings.setSpriteBatch(_batch);
-
-        _pause.init(_assets);
-        _pause.setSpriteBatch(_batch);
-
-        _menu.init(_assets);
-        _menu.setSpriteBatch(_batch);
-        _menu.setActive(true);
-        _menu.open();
-        _scene = MENU;
-
+        if (!_menusInitd){
+            _settings.init(_assets);
+            _settings.setSpriteBatch(_batch);
+            
+            _pause.init(_assets);
+            _pause.setSpriteBatch(_batch);
+            
+            _menu.init(_assets);
+            _menu.setSpriteBatch(_batch);
+            _menu.setActive(true);
+            _menu.open();
+            _menusInitd = true;
+        }
+        _loading.update(dt);
+        _loaded = _loading.isFaded();
+        if (_loaded){
+            _loading.dispose();
+            _scene = MENU;
+        }
     } else {
         switch (_scene) {
-
             case MENU:
                 if (_menu.isOpen()) {
                     _menu.update(dt);
@@ -249,6 +253,9 @@ void SeacastApp::postUpdate(float dt) {
 void SeacastApp::draw() {
     switch (_scene) {
         case LOADING:
+            if (_loading.isComplete() && !_loaded){ //Allow fade out
+                _menu.render();
+            }
             _loading.render();
             break;
 

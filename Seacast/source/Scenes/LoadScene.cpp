@@ -30,8 +30,11 @@ bool LoadScene::init(const std::shared_ptr<cugl::AssetManager>& assets, const st
     }
     
     _loaded = false;
+    _faded = false;
+    _alpha = 1;
     
     Size dimen = getSize();
+    _screen_width = dimen.width;
     
     std::shared_ptr<scene2::SceneNode> scene = assets->get<scene2::SceneNode>("new load");
     scene->setContentSize(dimen);
@@ -42,7 +45,33 @@ bool LoadScene::init(const std::shared_ptr<cugl::AssetManager>& assets, const st
     _bar->setVisible(true);
     
     _percent = std::dynamic_pointer_cast<scene2::Label>(assets->get<scene2::SceneNode>("new load.bar.percent"));
+    _percent->setVisible(false);
     
+    std::shared_ptr<graphics::Texture> wave = assets->get<cugl::graphics::Texture>("loading wave");
+    float hGap = dimen.width*0.2;
+    float vGap = wave->getHeight()/2.5;
+    for (int i = 4; i >= 0; i--){
+        std::shared_ptr<scene2::SpriteNode> node = scene2::SpriteNode::allocWithSheet(wave, 1, 1);
+        node->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
+        float x = hGap * i;
+        x = i % 2 == 1 ? x : -x;
+        node->setPosition(x, (vGap * i)-vGap);
+        addChild(node);
+        OceanCard card;
+        card.node = node;
+        // Tuple values are amplitude, frequency, current phase
+        card.sineParams = std::make_tuple(5, 2, vGap*i); // Hard-coded values (for now)
+        card.yValue = (vGap * i)-vGap;
+        _waveCards.push_back(card);
+        if (i == 3){
+            _ship = scene2::SpriteNode::allocWithSheet(assets->get<cugl::graphics::Texture>("loading ship"), 1, 1);
+            _ship->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
+            _ship->setPosition(0, (vGap * i)-vGap);
+            _angle_max = M_PI/20;
+            _angle_step = _angle_max/40;
+            addChild(_ship);
+        }
+    }
     _loading.start();
     
     return true;
@@ -56,10 +85,42 @@ bool LoadScene::init(const std::shared_ptr<cugl::AssetManager>& assets, const st
  */
 void LoadScene::update(float dt) {
     _loading.update(dt);
-    _bar->setProgress(_loading.getProgress());
-    _percent->setText(to_string(int(_loading.getProgress()*100)) + "%");
+    float progress = _loading.getProgress();
+//    _percent->setText(to_string(int(progress*100)) + "%");
+    for (auto &card : _waveCards)
+    {
+        tuple<float, float, float> &values = card.sineParams;
+        float &phase = get<2>(values);
+        phase += dt * get<1>(values);
+        while (phase > 2 * M_PI)
+            phase -= 2 * M_PI; // Ensure phase within range
+        float amp = get<0>(card.sineParams);
+        card.node->setPositionY(card.yValue + amp * sin(phase));
+    }
+    
+    if(_screen_width * progress > _ship->getWidth()){
+        _ship->setPositionX((_screen_width - _ship->getWidth()) * progress);
+        float ang = _ship->getAngle();
+        ang += _angle_step;
+        if ((ang > _angle_max && _angle_max > 0) || (ang < _angle_max && _angle_max < 0)){
+            ang = _angle_max;
+            _angle_step = -_angle_step;
+            _angle_max = -_angle_max;
+        }
+        _ship->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
+        _ship->setAngle(ang);
+        _ship->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
+    }
+    
     _loaded = _loading.getProgress() >= 1;
-    CULog("loading %f", _loading.getProgress());
+    if (_loaded){
+        _alpha -= dt;
+    }
+    _alpha = _alpha < 0 ? 0 : _alpha;
+    _faded = _alpha == 0;
+    
+    setColor(Color4f(1, 1, 1,_alpha));
+    
 }
 
 /**
@@ -68,5 +129,11 @@ void LoadScene::update(float dt) {
 void LoadScene::dispose() {
     _loading.dispose();
     _bar = nullptr;
+    _percent = nullptr;
+    for (auto &card : _waveCards)
+    {
+        card.node = nullptr;
+    }
+    _ship = nullptr;
     Scene2::dispose();
 }
