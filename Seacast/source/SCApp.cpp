@@ -131,6 +131,8 @@ void SeacastApp::update(float dt) {
                     _game.open();
                     _scene = GAME;
                     setDeterministic(true);
+                    if (_menu.isTutorial())
+                        _game.setTutorial();
                 }
                 break;
 

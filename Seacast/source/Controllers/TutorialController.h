@@ -1,6 +1,5 @@
 #include <cugl/cugl.h>
-#include "GameplayController.h"
-
+class GameplayController;
 enum class TutorialState
 {
     OpenDeck,
@@ -20,8 +19,6 @@ class TutorialController
 {
 public:
     TutorialController(GameplayController* game);
-
-private:
     void tutorialStep();
     
 private:

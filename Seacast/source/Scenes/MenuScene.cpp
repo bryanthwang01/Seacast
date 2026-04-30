@@ -42,6 +42,7 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     
     _isOpen = false;
     _settingsOn = false;
+    _tutorialOn = false;
     
     Size dimen = getSize();
     
@@ -58,11 +59,19 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
         }
     });
     
-    _settingsButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.startmenu.menu.settings"));
-    _settingsButton->addListener([this](const std::string &name, bool down)
+//    _settingsButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.startmenu.menu.settings"));
+//    _settingsButton->addListener([this](const std::string &name, bool down)
+//    {
+//        if (down) {
+//            _settingsOn = true;
+//        }
+//    });
+    
+    _tutorialButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("titlescreen.startmenu.menu.tutorial"));
+    _tutorialButton->addListener([this](const std::string &name, bool down)
     {
         if (down) {
-            _settingsOn = true;
+            _tutorialOn = true;
         }
     });
 

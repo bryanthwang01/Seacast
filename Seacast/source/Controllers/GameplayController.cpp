@@ -189,6 +189,7 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
     _safeArea = Size(500, 500);
     _joystickOuterSize = _screenSize.height * 0.3f;
     _joystickInnerSize = _joystickOuterSize / 3.0f;
+    _tutorialEnabled = false;
     setWorldNode(worldNode);
     setHUDNode(HUDNode);
     reset();
@@ -272,6 +273,9 @@ void GameplayController::reset()
     //    safeArea->setColor(boundsColor);
     //    safeArea->setPosition(_screenSize.width/2, _screenSize.height/2);
     //    _hud->addChild(safeArea);
+    
+    if (_tutorialEnabled)
+        _tutorialController = std::make_shared<TutorialController>();
 
     // This will eventually be removed
     if (_backgroundLayer && _oceanTexture)
@@ -406,6 +410,9 @@ void GameplayController::startGameplay()
 
 void GameplayController::update(float dt)
 {
+    if (_tutorialEnabled)
+        _tutorialController->tutorialStep();
+        
     // Don't just return if player has no wizards - this needs to initiate game over!
     if (_inputController == nullptr || _deckController == nullptr || _physicsController == nullptr || _aiController == nullptr)
         return;

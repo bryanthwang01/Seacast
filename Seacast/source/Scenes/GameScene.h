@@ -76,6 +76,7 @@ public:
     bool isOpen() const { return _isOpen; }
     void open() { _isOpen = true; }
     void updateWizardUI();
+    void setTutorial() {_gameplayController.setTutorial();}
 };
 
 #endif /* __SC_GAME_SCENE_H__ */
