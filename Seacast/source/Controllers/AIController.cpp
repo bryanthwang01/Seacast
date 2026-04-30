@@ -276,15 +276,9 @@ void AIController::updateBasicEnemy(
     enemy->setPathReplanTimer(timer);
 
     bool needReplan = false;
-    if (timer <= 0.0f) {
-        needReplan = true;
-    }
-    if ((enemy->getLastPathGoal() - playerPos).lengthSquared() > (_cellSize * _cellSize)) {
-        needReplan = true;
-    }
-    if (!enemy->hasPathWaypoints()) {
-        needReplan = true;
-    }
+    if (timer <= 0.0f) needReplan = true;
+    if ((enemy->getLastPathGoal() - playerPos).lengthSquared() > (_cellSize * _cellSize)) needReplan = true;
+    if (!enemy->hasPathWaypoints()) needReplan = true;
 
     if (needReplan) {
         std::vector<Vec2> path = computePathAStar(enemyPos, playerPos, obstacles, enemies, enemy);
@@ -332,6 +326,84 @@ void AIController::updateBasicEnemy(
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Eagle state machine
+// ─────────────────────────────────────────────────────────────────────────────
+bool AIController::updateEagle(
+    const std::shared_ptr<Enemy>& enemy,
+    const std::shared_ptr<PlayerShip>& player,
+    float dt)
+{
+    if (enemy == nullptr || player == nullptr) return false;
+
+    Enemy* key = enemy.get();
+
+    if (_eagleStates.find(key) == _eagleStates.end()) {
+        _eagleStates[key]     = EagleState::DIVING;
+        _eagleFleeTimers[key] = 0.0f;
+    }
+
+    EagleState& state = _eagleStates[key];
+    Vec2 eaglePos  = enemy->getPosition();
+    Vec2 playerPos = player->getPosition();
+    float dist     = (playerPos - eaglePos).length();
+
+    bool grabbedThisFrame = false;
+
+    switch (state) {
+        case EagleState::DIVING: {
+            Vec2 dir = playerPos - eaglePos;
+            if (dir.lengthSquared() > 1e-6f) dir.normalize();
+            enemy->faceTowards(playerPos);
+            if (enemy->getBody()) {
+                enemy->getBody()->SetLinearVelocity(
+                    b2Vec2(dir.x * kEagleDiveSpeed, dir.y * kEagleDiveSpeed));
+            }
+            if (dist <= kEagleGrabRange) {
+                state = EagleState::GRABBING;
+            }
+            break;
+        }
+
+        case EagleState::GRABBING: {
+            enemy->stop();
+            grabbedThisFrame = true;
+
+            Vec2 fleeDir = eaglePos - playerPos;
+            if (fleeDir.lengthSquared() < 1e-6f) fleeDir = Vec2(1.0f, 0.0f);
+            fleeDir.normalize();
+            enemy->setChargeDirection(fleeDir);
+            _eagleFleeTimers[key] = 0.0f;
+
+            state = EagleState::FLEEING;
+            break;
+        }
+
+        case EagleState::FLEEING: {
+            _eagleFleeTimers[key] += dt;
+
+            Vec2 fleeDir = enemy->getChargeDirection();
+            if (fleeDir.lengthSquared() < 1e-6f) fleeDir = Vec2(1.0f, 0.0f);
+
+            enemy->faceTowards(eaglePos + fleeDir);
+            if (enemy->getBody()) {
+                enemy->getBody()->SetLinearVelocity(
+                    b2Vec2(fleeDir.x * kEagleFleeSpeed, fleeDir.y * kEagleFleeSpeed));
+            }
+
+            // Destroy after flying away for kEagleFleeDuration seconds
+            if (_eagleFleeTimers[key] >= kEagleFleeDuration) {
+                _eagleStates.erase(key);
+                _eagleFleeTimers.erase(key);
+                enemy->setDestroyed(true);
+            }
+            break;
+        }
+    }
+
+    return grabbedThisFrame;
+}
+
 void AIController::updateEnemy(
     const std::shared_ptr<Enemy>& enemy,
     const std::shared_ptr<PlayerShip>& player,
@@ -340,6 +412,8 @@ void AIController::updateEnemy(
     float dt)
 {
     if (enemy == nullptr || player == nullptr) return;
+
+    if (enemy->getType() == Enemy::EAGLE) return;
 
     Vec2 playerPos = player->getPosition();
     Vec2 enemyPos  = enemy->getPosition();
@@ -383,6 +457,7 @@ bool AIController::shouldShoot(const std::shared_ptr<Enemy>& enemy,
 {
     if (enemy == nullptr || player == nullptr) return false;
     if (enemy->getType() == Enemy::ROWBOAT) return false;
+    if (enemy->getType() == Enemy::EAGLE)   return false;
 
     float dist = (player->getPosition() - enemy->getPosition()).length();
     if (dist <= _shootRange && enemy->canShoot()) {

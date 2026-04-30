@@ -56,9 +56,11 @@ _rightStickFinger(-1)
  *
  * @return true if the initialization was successful
  */
-bool InputController::init(Size screenSize, float joystickRadius) {
+bool InputController::init(Size screenSize, float joystickRadius, float dragThresh) {
     _screenSize = screenSize;
     _joystickRadius = joystickRadius;
+    _dragThresholdDistance = dragThresh;
+    _maxDragDist = 0.0f;
     _lastTap = std::make_tuple(Vec2(), Timestamp());
     
 #ifdef CU_TOUCH_SCREEN
@@ -178,14 +180,50 @@ void InputController::update() {
     // Simple tap / swipe detection based on mouse press and release
     if (didPress(1)) {
         _tapPos = _currPos;
-    } else if (didRelease(1)) {
+        _maxDragDist = 0.0f; // Reset if just tapped
+    }
+    else if (isDown(1)) {
+        // If finger is down, update how far it is from where it started
+        float currentDist = (_currPos - _tapPos).length();
+        if (currentDist > _maxDragDist) {
+            _maxDragDist = currentDist;
+        }
+    }
+    else if (didRelease(1)) {
 //        if (_leftStickFinger == _touchID1){
-            _leftStickFinger = -1;
+        _leftStickFinger = -1;
 //        } else if (_rightStickFinger == _touchID1){
 //        }
-        Vec2 diff = _currPos - _tapPos;
-        const float SWIPE_THRESHOLD = 10.0f;
-        if (diff.length() < SWIPE_THRESHOLD) {
+        //Vec2 diff = _currPos - _tapPos;
+        //const float SWIPE_THRESHOLD = 10.0f;
+        //if (diff.length() < SWIPE_THRESHOLD) {
+        //    //Check for double tap
+        //    Vec2 lastPos = get<0>(_lastTap);
+        //    Timestamp lastTime = get<1>(_lastTap);
+        //    _doubleTap = (abs(lastPos.x - _tapPos.x) <= DOUBLETAPDIST) && (Timestamp::ellapsedMillis(lastTime, _currTime) <= DOUBLETAPTIME);
+        //    _tapThisFrame = !_doubleTap; //_tapThisFrame is only for single taps
+        //    
+        //    if(_doubleTap){
+        //        _doubleTapPos = (lastPos + _tapPos)/2;
+        //        //Clear last tap to avoid double counting double taps
+        //        _lastTap = std::make_tuple(Vec2(-1000,-1000), Timestamp());
+        //    }else{
+        //        _lastTap = std::make_tuple(_tapPos, _currTime);
+        //    }
+        //} else {
+        //    _swipeThisFrame = true;
+        //    _swipeDelta = diff;
+        //}
+
+        // Tests if the current tap started in the bottom left corner of the screen
+        bool startedInJoystick = (_tapPos.y >= 2 * _screenSize.height / 3 &&
+            _tapPos.x <= _screenSize.width / 3);
+        if (startedInJoystick && _maxDragDist >= _dragThresholdDistance) {
+            // This is a joystick drag
+        }
+        else if (_maxDragDist < _dragThresholdDistance) {
+            // This is just a tap
+
             //Check for double tap
             Vec2 lastPos = get<0>(_lastTap);
             Timestamp lastTime = get<1>(_lastTap);
@@ -199,12 +237,13 @@ void InputController::update() {
             }else{
                 _lastTap = std::make_tuple(_tapPos, _currTime);
             }
-        } else {
+        }
+        else {
+            // Swipe (not in joystick area)
             _swipeThisFrame = true;
-            _swipeDelta = diff;
+            _swipeDelta = _currPos - _tapPos;
         }
     }
-    
     
         
     // Basic joystick vectors derived from drag direction

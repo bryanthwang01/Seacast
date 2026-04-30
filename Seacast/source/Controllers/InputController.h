@@ -46,6 +46,9 @@ protected:
     /** Whether there was an active button/touch press last frame*/
     bool _prevDown2;
 
+    float _dragThresholdDistance; // How far a pressed finger must move before registering as a drag instead of a tap
+    float _maxDragDist; // The maximum distance of the current gesture
+
 protected:
 	/** The key for the mouse listeners */
 	Uint32 _mouseKey;
@@ -138,7 +141,7 @@ public:
      *
      * @return true if the initialization was successful
      */
-    bool init(Size screenSize, float joystickRadius);
+    bool init(Size screenSize, float joystickRadius, float dragThresh = 10.0f);
         
     /**
      * Disposes this input controller, deactivating all listeners.

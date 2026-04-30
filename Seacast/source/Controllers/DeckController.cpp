@@ -337,3 +337,7 @@ vector<int> DeckController::getSpellNums(){
     }
     return nums;
 }
+
+void DeckController::ringBell() {
+
+}

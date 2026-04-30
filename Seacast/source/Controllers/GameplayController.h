@@ -108,6 +108,10 @@ private:
     float transitionState;
     float transitionRate;
 
+    // Values for the bell ringing
+    float _bellRingRate;
+    float _bellCooldown;
+
     void setWorldNode(const std::shared_ptr<scene2::SceneNode>& node);
 
     void setHUDNode(const std::shared_ptr<scene2::SceneNode>& node);
@@ -134,6 +138,20 @@ private:
     void spawnSwimmingWizard(const cugl::Vec2 &worldPos, const cugl::Vec2 &velWorld);
 
     bool tryRescueSwimmingWizardWithTap(const cugl::Vec2 &tapScreen);
+
+    void updateEnemyIndicators();
+
+    void updateThreatDetection(float dt);
+
+    /**
+    * Helper function for diminishing wizard strengths
+    * 
+    * @param numWizards             how many wizards involved
+    * @param basePower              initial strength
+    * @param decayRate              how much decay
+    * @param minFloorMultiplier     minimum contribution value (as a proportion of base)
+    */
+    float diminishingPowerCalculator(int numWizards, float basePower, float decayRate, float minFloorMultiplier) const;
 
     struct PendingIceberg
     {
@@ -175,6 +193,13 @@ private:
     };
     // Storage of all spawn points in game
     std::vector<EnemySpawnPoint> _spawnPoints;
+
+    // Ocean world off-screen enemy indicators
+    struct EnemyIndicator {
+        std::shared_ptr<cugl::scene2::PolygonNode> node; // The visual for the indicator
+        std::weak_ptr<Enemy> enemy; // The enemy this indicator refers to
+    };
+    std::vector<EnemyIndicator> _indicators;
 
     std::vector<cugl::Vec2> _obstaclePositions; // Where obstacles should spawn in a new level
     std::vector<cugl::Vec2> _enemySpawnPositions; // Where enemy spawn points should be
@@ -219,6 +244,8 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _swimmingWizardTexture;
     std::shared_ptr<cugl::graphics::Texture> _obstacleTexture;
     std::shared_ptr<cugl::graphics::Texture> _cannonballTexture;
+
+    std::shared_ptr<cugl::graphics::Texture> _indicatorTexture;
 
     cugl::Size _worldSize; // Physics units
 
