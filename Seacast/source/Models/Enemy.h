@@ -28,7 +28,10 @@ private:
     std::shared_ptr<scene2::SceneNode>       _node;
     std::shared_ptr<scene2::SpriteNode>      _shadowNode;
     std::shared_ptr<scene2::SpriteNode>      _enemyNode;
+    std::shared_ptr<scene2::SpriteNode>      _deathNode;
     std::shared_ptr<cugl::graphics::Texture> _texture;
+    std::shared_ptr<cugl::graphics::Texture> _death;
+
 
     float _animationSpeed;
     float _currFrame;
@@ -36,6 +39,8 @@ private:
     float _numAngles;
     int   _currDirection;
     bool  _prevWest;
+    
+    float _deathFrame;
 
     float _moveSpeed;
     float _shootCooldown;
@@ -61,7 +66,7 @@ public:
 
     bool init(Type type, cugl::Size screenSize, float physics_scale,
               std::shared_ptr<cugl::graphics::Texture> texture,
-              std::shared_ptr<cugl::graphics::Texture> shadow);
+              std::shared_ptr<cugl::graphics::Texture> shadow,std::shared_ptr<cugl::graphics::Texture> death);
 
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
     Type getType() const;

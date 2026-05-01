@@ -34,10 +34,11 @@ Enemy::Enemy()
  
 bool Enemy::init(Type type, Size screenSize, float physics_scale,
                  std::shared_ptr<graphics::Texture> texture,
-                 std::shared_ptr<graphics::Texture> shadow) {
+                 std::shared_ptr<graphics::Texture> shadow, std::shared_ptr<cugl::graphics::Texture> death) {
     PHYSICS_SCALE = physics_scale;
     _type         = type;
     _texture      = texture;
+    _death = death;
  
     float w = 0;
     switch (_type) {
@@ -159,8 +160,18 @@ bool Enemy::beginDying() {
         return false;
     }
     _isDestroyed = true;
+    _body->SetAwake(false);
     _lifeState = LifeState::DYING;
     _deathTimer = _deathDuration;
+    _deathNode = scene2::SpriteNode::allocWithSheet(_death, DeathData::EXPLOSION_ROWS, DeathData::EXPLOSION_COLS);
+    float scale =  _enemyNode->getWidth() / (_death->getWidth() / DeathData::EXPLOSION_ROWS);
+    _deathNode->setScale(scale);
+    _deathNode->setAnchor(_enemyNode->getAnchor());
+    _deathNode->setPosition(_enemyNode->getPosition());
+    _deathFrame      = 0;
+    _deathNode->setFrame(_deathFrame);
+    _node->addChild(_deathNode);
+    
     stop();
  
     b2Filter filter = getFilterData();
@@ -238,6 +249,7 @@ void Enemy::updateNodeAndLogic(float dt) {
  
     if (_body == nullptr || _node == nullptr) return;
  
+    //Death
     if (_lifeState == LifeState::DYING) {
         _deathTimer -= dt;
         if (_deathTimer < 0.0f) {
@@ -249,8 +261,11 @@ void Enemy::updateNodeAndLogic(float dt) {
         Color4f dyingColor(1.0f, 1.0f, 1.0f, t);
         _shadowNode->setColor(dyingColor);
         _enemyNode->setColor(dyingColor);
+        
+        _deathFrame = std::min(_deathFrame + DeathData::EXPLOSION_ANIMATION_SPEED, float(DeathData::EXPLOSION_FRAMES-1));
+        _deathNode->setFrame(_deathFrame);
  
-        if (_deathTimer <= 0.0f) {
+        if (_deathFrame == DeathData::EXPLOSION_FRAMES-1) {
             _lifeState = LifeState::DEAD;
         }
     }

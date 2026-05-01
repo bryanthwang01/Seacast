@@ -83,7 +83,10 @@
 	},
 	"bell": {
 	    "file": "textures/bell.png"
-	}
+	},
+    "explosion": {
+        "file": "textures/explosion.png"
+    }
     },
     "fonts": {
         "trade windsRegular150": {

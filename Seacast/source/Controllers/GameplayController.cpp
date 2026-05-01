@@ -72,6 +72,8 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _cannonballTexture = assets->get<cugl::graphics::Texture>("cannonball");
     _indicatorTexture = assets->get<cugl::graphics::Texture>("enemy indicator");
     _bellTexture = assets->get<cugl::graphics::Texture>("bell");
+    _explosionTexture = assets->get<cugl::graphics::Texture>("explosion");
+
 
     _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
@@ -186,7 +188,7 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
         }
  
         std::shared_ptr<Enemy> enemy = std::make_shared<Enemy>();
-        enemy->init(type, _screenSize, PHYSICS_SCALE, tex, _shadowTexture);
+        enemy->init(type, _screenSize, PHYSICS_SCALE, tex, _shadowTexture, _explosionTexture);
  
         if (type == Enemy::ROWBOAT) {
             enemy->setMoveSpeed(EnemyData::MOVE_SPEED_ROWBOAT);
@@ -396,7 +398,7 @@ void GameplayController::startGameplay()
     // DEBUG: spawn a test eagle near the player
     if (_eagleTexture) {
         std::shared_ptr<Enemy> testEagle = std::make_shared<Enemy>();
-        testEagle->init(Enemy::EAGLE, _screenSize, PHYSICS_SCALE, _eagleTexture, _shadowTexture);
+        testEagle->init(Enemy::EAGLE, _screenSize, PHYSICS_SCALE, _eagleTexture, _shadowTexture, _explosionTexture);
         testEagle->setMoveSpeed(EnemyData::MOVE_SPEED_EAGLE);
         Vec2 eagleSpawnPos = _playerSpawnPosition + Vec2(5.0f, 0.0f);
         testEagle->spawn(eagleSpawnPos, Vec2::ZERO);

@@ -212,3 +212,13 @@ static constexpr int STAR_FRAMES = 1;
 static constexpr float STAR_ANIMATION_SPEED = 0.1f;
 
 }
+
+namespace DeathData {
+
+// ===== ANIMATION =====
+static constexpr int EXPLOSION_FRAMES = 12;
+static constexpr float EXPLOSION_ANIMATION_SPEED = 0.3f;
+constexpr int EXPLOSION_ROWS = 3;
+constexpr int EXPLOSION_COLS = 4;
+
+}
