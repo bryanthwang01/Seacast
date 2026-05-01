@@ -426,13 +426,13 @@ void DeckController::removeWizard(int num, bool flingOff){
         auto w = _wizards.back();
         _wizards.pop_back();
 
-        //if (!_open) {
-        //    // Deck is closed: instant removal, no animation
-        //    if (w->getNode()) {
-        //        w->getNode()->removeFromParent();
-        //    }
-        //}
-        //else {
+        if (!_open) {
+            // Deck is closed: instant removal, no animation
+            if (w->getNode()) {
+                w->getNode()->removeFromParent();
+            }
+        }
+        else {
             // Deck is open: move to animation list
             DyingWizard dw;
             dw.wiz = w;
@@ -447,7 +447,7 @@ void DeckController::removeWizard(int num, bool flingOff){
             }
 
             _dyingWizards.push_back(dw);
-        //}
+        }
     }
 }
 
