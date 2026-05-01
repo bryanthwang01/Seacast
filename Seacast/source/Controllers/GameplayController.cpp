@@ -71,6 +71,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _obstacleTexture = assets->get<cugl::graphics::Texture>("obstacle");
     _cannonballTexture = assets->get<cugl::graphics::Texture>("cannonball");
     _indicatorTexture = assets->get<cugl::graphics::Texture>("enemy indicator");
+    _bellTexture = assets->get<cugl::graphics::Texture>("bell");
 
     _joystickInside = assets->get<cugl::graphics::Texture>("joystick_inside");
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
@@ -278,7 +279,7 @@ void GameplayController::reset()
     //_deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
 
     _deckController = std::make_shared<DeckController>();
-    _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture, _deckTopTexture);
+    _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture, _deckTopTexture, _bellTexture);
     _deckController->preUpdate(0);
     _hud->addChild(_deckController->getNode());
 

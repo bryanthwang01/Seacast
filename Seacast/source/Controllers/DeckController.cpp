@@ -41,7 +41,8 @@ _numTime(0){
  */
 
 void DeckController::init(Size screenSize, std::shared_ptr<InputController> input, int num, 
-    std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture) {
+    std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture, 
+    std::shared_ptr<cugl::graphics::Texture> bellTexture) {
 
     _screenSize = screenSize;
     _wizardRadius = (screenSize.height * 0.15) / 2;
@@ -57,6 +58,19 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     _node->addChild(bg);
     
     setBounds(Size(screenSize.width / 2.8, screenSize.height / 2.45f));
+
+    // Initialize the bell
+    _bellRadius = _wizardRadius * 1.5f;
+    _bellPos = Vec2(screenSize.width / 2.0f, screenSize.height * 0.95f - _bellRadius);
+    _bellNode = scene2::SpriteNode::allocWithSheet(bellTexture, 9, 9, 77);
+    _bellNode->setAnchor(Vec2::ANCHOR_CENTER);
+    _bellNode->setPosition(_bellPos);
+    float bellFrameWidth = bellTexture->getWidth() / 9.0f; // Get width of one of the cells
+    _bellNode->setScale((_bellRadius * 2.0f) / bellFrameWidth);
+    _bellNode->setFrame(0);
+    _isBellRinging = false;
+    _bellFrame = 0.0f;
+    _node->addChild(_bellNode);
 
     for (int i = 0; i < num; i++) {
         addWizard();
@@ -133,6 +147,16 @@ void DeckController::setBounds(Size bound) {
 void DeckController::preUpdate(float dt){
     if (_input == nullptr) return;
 
+    // Bell animation update
+    if (_isBellRinging) {
+        _bellFrame += _animationSpeed * 5.0f; // Bell ring faster
+        if (_bellFrame >= 77.0f) {
+            _bellFrame = 0.0f;
+            _isBellRinging = false;
+        }
+        _bellNode->setFrame(std::floor(_bellFrame));
+    }
+
     int numFingers = 1;
 #ifdef CU_TOUCH_SCREEN
     //numFingers = 2;
@@ -165,6 +189,11 @@ void DeckController::preUpdate(float dt){
 
         if (_input->isDown(i) && _grabbedWizards.count(i)) {
             int wizIdx = _grabbedWizards[i];
+            // Fallback safeguard. If the index is somehow invalid, drop the grab and skip.
+            if (wizIdx >= _wizards.size()) {
+                _grabbedWizards.erase(i);
+                continue;
+            }
             Vec2 currLocal = _node->screenToNodeCoords(_input->getPosition(i));
             Vec2 prevLocal = _node->screenToNodeCoords(_input->getPrevious(i));
             //Vec2 diff = currLocal - prevLocal;
@@ -184,6 +213,8 @@ void DeckController::preUpdate(float dt){
     float boundsH = _node->getSize().height;
     float minTargetDist = _wizardRadius * 2.0f;
     float minTargetDistSq = minTargetDist * minTargetDist;
+    float bellMinDist = _wizardRadius + _bellRadius;
+    float bellMinDistSq = bellMinDist * bellMinDist;
 
     for (int iter = 0; iter < solverIterations; iter++) {
 
@@ -192,10 +223,25 @@ void DeckController::preUpdate(float dt){
             Vec2 pos = w->getPosition();
             pos.x = std::clamp(pos.x, _wizardRadius, boundsW - _wizardRadius);
             pos.y = std::clamp(pos.y, _wizardRadius, boundsH - _wizardRadius);
+
+            // Next, make sure no wizards are inside the bell
+            Vec2 diffToBell = pos - _bellPos;
+            float distToBellSq = diffToBell.lengthSquared();
+
+            if (distToBellSq < bellMinDistSq) {
+                float dist = std::sqrt(distToBellSq);
+                // Push outward from the bell center. If perfect overlap, default push down.
+                Vec2 normal = (dist > 0.0001f) ? (diffToBell / dist) : Vec2(0, -1);
+                float depth = bellMinDist - dist;
+
+                // Pushes the wizard out. The bell has infinite mass and doesn't move.
+                pos += normal * depth;
+            }
+
             w->setPosition(pos);
             w->update(dt);
         }
-
+                
         // Next, make sure no wizards are overlapping
         for (size_t i = 0; i < _wizards.size(); i++) {
             for (size_t j = i + 1; j < _wizards.size(); j++) {
@@ -264,9 +310,11 @@ void DeckController::postUpdate(float remain){
 void DeckController::addWizard(){
 
     Vec2 center = Vec2(_node->getSize().width / 2, _node->getSize().height / 2);
-    // TODO: create a spawn buffer size, add the wizard to the closest position to the center not within spawn buffer of another wizard
     Vec2 pos = center;
     float buffer = _wizardRadius * 1.5f; // Safe distance between wizards
+
+    // Minimum spawn distance from bell
+    float safeBellDistSq = (_bellRadius + buffer) * (_bellRadius + buffer);
 
     // Spiral search to find an empty spot
     bool spotFound = false;
@@ -275,6 +323,11 @@ void DeckController::addWizard(){
     while (!spotFound) {
         spotFound = true;
         pos = center + Vec2(cos(angle), sin(angle)) * dist;
+
+        // Check against bell
+        if (pos.distanceSquared(_bellPos) < safeBellDistSq) {
+            spotFound = false;
+        }
 
         for (const auto& w : _wizards) {
             if (w->getPosition().distanceSquared(pos) < (buffer * buffer)) {
@@ -307,8 +360,19 @@ void DeckController::removeWizard(int num){
     for(int i = 0; i < num; i++)
     {
         if (_wizards.empty()) return; // Don't remove more wizards than there are
-        //Remove wizard at the back of the list
 
+        // Clean up tracking map: erase any touch that is holding the wizard we are deleting
+        for (auto it = _grabbedWizards.begin(); it != _grabbedWizards.end(); ) {
+            if (it->second == (int)_wizards.size() - 1) {
+                it = _grabbedWizards.erase(it); // Erase and move on
+                break;
+            }
+            else {
+                ++it;
+            }
+        }
+
+        //Remove wizard at the back of the list
         auto w = _wizards.back();
         if (w->getNode()) {
             w->getNode()->removeFromParent();
@@ -339,5 +403,9 @@ vector<int> DeckController::getSpellNums(){
 }
 
 void DeckController::ringBell() {
-
+    if (!_isBellRinging) {
+        _isBellRinging = true;
+        _bellFrame = 0.0f;
+        _bellNode->setFrame(0);
+    }
 }

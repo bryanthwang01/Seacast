@@ -80,6 +80,9 @@
         },
 	"enemy indicator": {
 	    "file": "textures/arrow.png"
+	},
+	"bell": {
+	    "file": "textures/bell.png"
 	}
     },
     "fonts": {
