@@ -106,6 +106,25 @@ float scissormask(vec2 pt) {
     return clamp(sc.x,0.0,1.0) * clamp(sc.y,0.0,1.0);
 }
 
+
+// 1D Gaussian kernel weights
+const float K0 = 1.0;
+const float K1 = 4.0;
+const float K2 = 6.0;
+
+/**
+ * Returns the result of a single blur sample
+ *
+ * This function is the interior of our unrolled loop
+ *
+ * coord:  The texture coordinate to blur
+ * offset: The sampling offset
+ * weight: The sampling weight
+ */
+vec4 blurTap(vec2 coord, vec2 offset, float weight) {
+    return texture(uTexture, coord + offset) * weight;
+}
+
 /**
  * Returns the result of a simple kernel blur
  *
@@ -117,24 +136,44 @@ float scissormask(vec2 pt) {
  * coord: The texture coordinate to blur
  */
 vec4 blursample(vec2 coord) {
-    // Separable gaussian
-    float factor[5] = float[]( 1.0,  4.0, 6.0, 4.0, 1.0 );
-    // Sample steps
-    float steps[5]  = float[]( -1.0, -0.5, 0.0, 0.5, 1.0 );
+    vec2 bx = vec2(uBlur.x, 0.0);
+    vec2 by = vec2(0.0, uBlur.y);
 
-    // Sample from the texture and average
     vec4 result = vec4(0.0);
-    for(int ii = 0; ii < 5; ii++) {
-        vec4 row = vec4(0.0);
-        for(int jj = 0; jj < 5; jj++) {
-            vec2 offs = vec2(uBlur.x*steps[ii],uBlur.y*steps[jj]);
-            row += texture(uTexture, coord + offs)*factor[jj];
-        }
-        result += row*factor[ii];
-    }
 
-    result /= vec4(256);
-    return result;
+    // Offsets correspond to [-1, -0.5, 0, 0.5, 1]
+    // We build the 2D kernel as outer product of [K0 K1 K2 K1 K0]
+    result += blurTap(coord, -bx - by,       K0*K0);
+    result += blurTap(coord, -bx - by*0.5,   K0*K1);
+    result += blurTap(coord, -bx,            K0*K2);
+    result += blurTap(coord, -bx + by*0.5,   K0*K1);
+    result += blurTap(coord, -bx + by,       K0*K0);
+
+    result += blurTap(coord, -bx*0.5 - by,     K1*K0);
+    result += blurTap(coord, -bx*0.5 - by*0.5, K1*K1);
+    result += blurTap(coord, -bx*0.5,          K1*K2);
+    result += blurTap(coord, -bx*0.5 + by*0.5, K1*K1);
+    result += blurTap(coord, -bx*0.5 + by,     K1*K0);
+
+    result += blurTap(coord, -by,        K2*K0);
+    result += blurTap(coord, -by*0.5,    K2*K1);
+    result += blurTap(coord, vec2(0.0),  K2*K2);
+    result += blurTap(coord, +by*0.5,    K2*K1);
+    result += blurTap(coord, +by,        K2*K0);
+
+    result += blurTap(coord, +bx*0.5 - by,     K1*K0);
+    result += blurTap(coord, +bx*0.5 - by*0.5, K1*K1);
+    result += blurTap(coord, +bx*0.5,          K1*K2);
+    result += blurTap(coord, +bx*0.5 + by*0.5, K1*K1);
+    result += blurTap(coord, +bx*0.5 + by,     K1*K0);
+
+    result += blurTap(coord, +bx - by,       K0*K0);
+    result += blurTap(coord, +bx - by*0.5,   K0*K1);
+    result += blurTap(coord, +bx,            K0*K2);
+    result += blurTap(coord, +bx + by*0.5,   K0*K1);
+    result += blurTap(coord, +bx + by,       K0*K0);
+
+    return result * (1.0 / 256.0);
 }
 
 /**
@@ -142,10 +181,13 @@ vec4 blursample(vec2 coord) {
  */
 void main(void) {
     vec4 result;
-    float fType = float(uType);
+    
+    bool useTexture  = (uType - (uType / 2) * 2) != 0;
+    bool useGradient = ((uType / 2) - (uType / 4) * 2) != 0;
+    bool useScissor  = ((uType / 4) - (uType / 8) * 2) != 0;
+    bool useBlur     = uType >= 8;
 
-    // Result is either a solid color or gradient
-    if (mod(fType, 4.0) >= 2.0) {
+    if (useGradient) {
         // Apply a gradient color
         mat3  cmatrix = gdMatrix;
         vec2  cextent = gdExtent;
@@ -159,14 +201,14 @@ void main(void) {
     }
     
     // Apply scissor mask
-    if (mod(fType, 8.0) >= 4.0) {
+    if (useScissor) {
         result.w *= scissormask(outPosition);
     }
 
     // Include texture (tinted by color and/or gradient)
     // This is done last as it might be premultiplied
-    if (mod(fType, 2.0) == 1.0) {
-        vec4 texel = (uType >= 8) ? blursample(outTexCoord) : texture(uTexture, outTexCoord);
+    if (useTexture) {
+        vec4 texel = (useBlur) ? blursample(outTexCoord) : texture(uTexture, outTexCoord);
         if (uPremult > 0) {
             vec4 color = result;
             result.a   = color.a * texel.a;
