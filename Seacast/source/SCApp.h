@@ -21,6 +21,7 @@
 #include "Scenes/MenuScene.h"
 #include "Scenes/PauseScene.h"
 #include "Scenes/SettingsScene.h"
+#include "Controllers/TutorialController.h"
 
 
 /**
@@ -65,6 +66,9 @@ protected:
     PauseScene _pause;
     /** The scene for the settings screen */
     SettingsScene _settings;
+    
+    // Tutorial Controller
+    TutorialController* _tutorial;
     
     /** The current active scene */
     State _scene;

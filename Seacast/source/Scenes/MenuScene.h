@@ -16,8 +16,10 @@ class MenuScene : public cugl::scene2::Scene2 {
 protected:
     bool _isOpen;
     bool _settingsOn;
+    bool _tutorialOn;
     shared_ptr<scene2::Button> _startButton;
     shared_ptr<scene2::Button> _settingsButton;
+    shared_ptr<scene2::Button> _tutorialButton;
     
 public:
 #pragma mark -
@@ -72,6 +74,7 @@ public:
     void open(){if (!_isOpen){_isOpen = true; _startButton->activate();}}; //_settingsButton->activate();}};
     
     bool isOpen(){return _isOpen;};
+    bool isTutorial(){return _tutorialOn;};
     
     bool settingsOpen(){return _settingsOn;};
     void setSettingsOpen(bool open){_isOpen = open;};

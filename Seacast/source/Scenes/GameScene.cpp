@@ -112,9 +112,22 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
         }else{
             CULog("Wizard UI BAD");
         }
-        
-        
     }
+
+    std::shared_ptr<cugl::graphics::Font> font = assets->get<cugl::graphics::Font>("trade windsRegular100");
+    _tutorialLabel = std::make_shared<cugl::scene2::Label>();
+    _tutorialLabel->initWithText("THIS SHOULD BE THE BEGINNING OF SEACAST TUTORIAL", font);
+
+    _tutorialLabel->setHorizontalAlignment(cugl::graphics::HorizontalAlign::CENTER);
+    
+    _tutorialLabel->setAnchor(Vec2(0.5f, 0.5f));
+    _tutorialLabel->setPosition(Vec2(getSize().width * 0.5f,
+                                     getSize().height * 0.2f));
+
+    _tutorialLabel->setForeground(Color4::BLACK);
+    _tutorialLabel->setVisible(false);
+
+    _ui->addChild(_tutorialLabel);
 
     return true;
 }
@@ -216,7 +229,6 @@ void GameScene::preUpdate(float dt)
         _totalWizards->setText("x" + to_string(_gameplayController.getWizardNum()));
     }
     
-    
 }
 
 void GameScene::fixedUpdate(Uint64 step) {}
@@ -267,3 +279,13 @@ void GameScene::updateWizardUI(){
 }
 
 void GameScene::buildGeometry() {}
+
+void GameScene::setTutorialText(std::string text)
+{
+    if (_tutorialLabel == nullptr)
+        return;
+
+    _tutorialLabel->setVisible(true);
+    _tutorialLabel->setText(text);
+
+}
