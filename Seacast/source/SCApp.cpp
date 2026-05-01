@@ -132,7 +132,7 @@ void SeacastApp::update(float dt) {
                     _scene = GAME;
                     setDeterministic(true);
                     if (_menu.isTutorial())
-                        _game.setTutorial();
+                        _tutorial = new TutorialController(_game.getGameplay());
                 }
                 break;
 
@@ -243,6 +243,11 @@ void SeacastApp::postUpdate(float dt) {
     if (_scene == GAME && !_game.isPaused()) {
         float time = getFixedRemainder() / 1000000.0f;
         _game.postUpdate(time);
+        if (_menu.isTutorial())
+        {
+            _tutorial->tutorialStep();
+            _game.setTutorialText(_tutorial->getCurrentText());
+        }
     } else {
         setDeterministic(false);
     }

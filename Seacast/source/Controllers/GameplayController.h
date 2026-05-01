@@ -12,7 +12,6 @@
 #include "AIController.h"
 #include "PhysicsController.h"
 #include "DeckController.h"
-#include "TutorialController.h"
 #include "../Data.h"
 
 class GameplayController
@@ -86,8 +85,6 @@ public:
     bool iceIsCast() {return _iceCast; }
     bool isShipDisplaced() {return _playerShip->getPosition().x != _playerSpawnPosition.x; }
     bool wizardIsRescued() {return _wizardRescued; }
-    
-    void setTutorial() {_tutorialEnabled = true;}
     
 private:
 
@@ -206,7 +203,6 @@ private:
     std::shared_ptr<AIController> _aiController;
     std::shared_ptr<PhysicsController> _physicsController;
     std::shared_ptr<DeckController> _deckController;
-    std::shared_ptr<TutorialController> _tutorialController;
 
     std::shared_ptr<cugl::graphics::Texture> _shipTexture;
     std::shared_ptr<cugl::graphics::Texture> _playerShipTexture;
@@ -243,7 +239,6 @@ private:
     std::vector<std::shared_ptr<cugl::audio::Sound>> _buffer;
     
     /** Boolean for tutorial*/
-    bool _tutorialEnabled;
     bool _forceCast;
     bool _iceCast;
     bool _wizardRescued;

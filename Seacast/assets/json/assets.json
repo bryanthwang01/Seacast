@@ -275,7 +275,7 @@
                                         "padding": [0, 30, 0, 0]
                                     }
                                 },
-                                "settings": {
+                                "tutorial": {
                                     "type": "Button",
                                     "format": {
                                         "type": "Anchored"
@@ -329,7 +329,7 @@
                                                         "angle": 0,
                                                         "visible": true,
                                                         "font": "trade windsRegular95",
-                                                        "text": "Settings",
+                                                        "text": "Tutorial",
                                                         "foreground": "#431d04ff",
                                                         "background": "#00000000",
                                                         "padding": [0, 0, 0, 0],

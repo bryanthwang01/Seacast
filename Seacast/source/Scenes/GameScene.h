@@ -40,6 +40,9 @@ protected:
 
     cugl::Spline2 _spline;
     cugl::Poly2 capsule;
+    
+    /** UI for tutorial*/
+    std::shared_ptr<cugl::scene2::Label> _tutorialLabel;
 
     void buildGeometry();
 
@@ -76,7 +79,10 @@ public:
     bool isOpen() const { return _isOpen; }
     void open() { _isOpen = true; }
     void updateWizardUI();
-    void setTutorial() {_gameplayController.setTutorial();}
+    
+    GameplayController* getGameplay() {return &_gameplayController;}
+    
+    void setTutorialText(const std::string text);
 };
 
 #endif /* __SC_GAME_SCENE_H__ */

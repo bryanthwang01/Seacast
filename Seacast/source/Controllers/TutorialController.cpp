@@ -39,7 +39,7 @@ void TutorialController::tutorialStep()
             
         case TutorialState::MoveShip:
         {
-            CULog("Use the left-bottom joystick to controll the movement of the ship");
+            CULog("Use the left-bottom joystick to move");
             if (_game->isShipDisplaced()) // test the user path
             {
                 _state = TutorialState::EncounterEnemy;
@@ -109,8 +109,50 @@ void TutorialController::tutorialStep()
             
         case TutorialState::Complete:
         {
-            CULog("Now you completed the tutorial! Feel free to try other spells in this tutorial, or set sail!");
+            CULog("Now you completed the tutorial!");
             break;
         }
+    }
+}
+
+std::string TutorialController::getCurrentText()
+{
+    switch (_state)
+    {
+        case TutorialState::OpenDeck:
+            return string("Double tap on the ship to open the deck");
+        
+        case TutorialState::DragWind:
+            return string("Drag the wizard to 'Wind' slot");
+            
+        case TutorialState::CloseDeck:
+            return string("Double tap the screen to close the deck");
+            
+        case TutorialState::MoveShip:
+            return string("Use the left-bottom joystick to move");
+            
+        case TutorialState::EncounterEnemy:
+            return string("Now you encountered an enemy!");
+            
+        case TutorialState::DragForce:
+            return string("Drag the wizard to 'Force' slot");
+            
+        case TutorialState::CastForce:
+            return string("Swipe from the ship to enemy to cast the force spell");
+        
+        case TutorialState::DragIce:
+            return string("You can also try other spells, what about ice?");
+            
+        case TutorialState::CastIce:
+            return string("Tap on the screen to spawn an iceberg there");
+            
+        case TutorialState::WizardRescue:
+            return string("Tap on the floating wizard to rescue them");
+            
+        case TutorialState::Complete:
+            return string("Now you completed the tutorial!");
+        
+        default:
+            return string("");
     }
 }
