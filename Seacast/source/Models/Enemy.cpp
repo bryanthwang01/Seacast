@@ -57,6 +57,11 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
             _numFrames = EnemyData::EAGLE_FRAMES;
             _numAngles = EnemyData::EAGLE_ANGLES;
             break;
+        case SHARK:
+            w = EnemyData::SHARK_WIDTH;
+            _numFrames = EnemyData::FRAMES;
+            _numAngles = EnemyData::ANGLES;
+            break;
         default:
             break;
     }
@@ -103,6 +108,10 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
         _node->addChild(_shadowNode);
         _node->addChild(_enemyNode);
         _shadowNode->setPosition(_node->getWidth() / 2, _node->getHeight() / 2);
+    }
+
+    if (_type == SHARK) {
+        _enemyNode->setColor(Color4(120, 200, 255, 255));
     }
  
     if (physics2::PolygonObstacle::init(shadowPoly)) {
@@ -278,7 +287,8 @@ void Enemy::updateNodeAndLogic(float dt) {
     float prevDirection = _currDirection;
  
     // Eagle has only 1 angle so skip direction logic
-    if (_lifeState == LifeState::ALIVE && (_type == BASIC || _type == ROWBOAT)) {
+    if (_lifeState == LifeState::ALIVE &&
+        (_type == BASIC || _type == ROWBOAT || _type == SHARK)) {
         const float hys = range * 0.15f;
  
         auto angDist = [&](float angle, int dir) -> float {

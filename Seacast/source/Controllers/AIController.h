@@ -49,6 +49,8 @@ public:
 private:
     std::unordered_map<Enemy*, EagleState> _eagleStates;
     std::unordered_map<Enemy*, float>      _eagleFleeTimers;
+    std::unordered_map<Enemy*, cugl::Vec2> _sharkSmoothedDir;
+    std::unordered_map<Enemy*, float>      _sharkWanderPhase;
 
     struct GridCell {
         int x;
@@ -115,6 +117,12 @@ private:
                                    const std::vector<std::shared_ptr<Obstacle>>& obstacles,
                                    const std::vector<std::shared_ptr<Enemy>>& enemies);
 
+    void updateShark(const std::shared_ptr<Enemy>& enemy,
+                     const std::shared_ptr<PlayerShip>& player,
+                     const std::vector<std::shared_ptr<Obstacle>>& obstacles,
+                     const std::vector<std::shared_ptr<Enemy>>& enemies,
+                     float dt);
+
     float _stopDistance         = 10.0f;
     float _distanceTolerance    = 1.0f;
     float _shootRange           = 20.0f;
@@ -129,4 +137,8 @@ private:
     static constexpr float kEagleDiveSpeed   = 8.0f;
     static constexpr float kEagleFleeSpeed   = 10.0f;
     static constexpr float kEagleFleeDuration = 5.0f; // seconds before self-destruct
+
+    static constexpr float kSharkWanderAmp   = 2.2f;
+    static constexpr float kSharkWanderFreq  = 1.7f;
+    static constexpr float kSharkSteerSmooth = 6.0f;
 };
