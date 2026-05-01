@@ -695,10 +695,9 @@ void GameplayController::update(float dt)
         
     if (_playerShip->wasHit())
     {
-        _deckController->removeWizard(1);
-            
         Vec2 src;
-        CULog("was hit!!");
+        bool spawnSwimming = false; // Whether or not the removed wizard becomes a swimming wizard
+
         if (_playerShip->consumePendingHitSource(src))
         {
             Vec2 p = _playerShip->getPosition();
@@ -715,8 +714,11 @@ void GameplayController::update(float dt)
             {
                 CULog("spawn wiz!");
                 spawnSwimmingWizard(p + away * 5.0f, away * 10.0f);
+                spawnSwimming = true;
             }
         }
+
+        _deckController->removeWizard(1, spawnSwimming);
     }
         
     // Do collision resolutions (add things)

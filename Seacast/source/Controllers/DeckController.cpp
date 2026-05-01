@@ -147,6 +147,56 @@ void DeckController::setBounds(Size bound) {
 void DeckController::preUpdate(float dt){
     if (_input == nullptr) return;
 
+    // Update dying wizards
+    for (auto it = _dyingWizards.begin(); it != _dyingWizards.end(); ) {
+        auto node = it->wiz->getNode();
+        bool isAnimationFinished = false;
+
+        if (it->flinging) {
+            // Fling Animation: Move via velocity and apply mock gravity
+            Vec2 pos = it->wiz->getPosition();
+            pos += it->vel;
+            it->vel.y -= 0.8f; // Gravity
+            it->wiz->setPosition(pos);
+
+            // Spin that wizard
+            if (node) {
+                node->setAngle(node->getAngle() + 0.2f);
+            }
+
+            // Finished if off the screen
+            if (pos.y < -_wizardRadius * 2 || pos.y > _screenSize.height + _wizardRadius * 2 ||
+                pos.x < -_wizardRadius * 2 || pos.x > _screenSize.width + _wizardRadius * 2) {
+                isAnimationFinished = true;
+            }
+        }
+        else {
+            // Fade Animation: Reduce alpha
+            it->alpha -= dt * 2.0f; // Fades out completely in 0.5 seconds
+            if (node) {
+                Color4 c = node->getColor();
+                c.a = (int)(std::max(0.0f, it->alpha) * 255);
+                node->setColor(c);
+            }
+
+            // Finished if fully transparent
+            if (it->alpha <= 0.0f) {
+                isAnimationFinished = true;
+            }
+        }
+
+        // Clean up memory and scene graph when done
+        if (isAnimationFinished) {
+            if (node) {
+                node->removeFromParent();
+            }
+            it = _dyingWizards.erase(it);
+        }
+        else {
+            ++it;
+        }
+    }
+
     // Bell animation update
     if (_isBellRinging) {
         _bellFrame += _animationSpeed * 5.0f; // Bell ring faster
@@ -355,7 +405,7 @@ void DeckController::addWizard(){
 *
 * @param num    The number of wizards to remove.
 */
-void DeckController::removeWizard(int num){
+void DeckController::removeWizard(int num, bool flingOff){
     
     for(int i = 0; i < num; i++)
     {
@@ -372,12 +422,32 @@ void DeckController::removeWizard(int num){
             }
         }
 
-        //Remove wizard at the back of the list
+        // Get wizard from the back of the list
         auto w = _wizards.back();
-        if (w->getNode()) {
-            w->getNode()->removeFromParent();
-        }
         _wizards.pop_back();
+
+        //if (!_open) {
+        //    // Deck is closed: instant removal, no animation
+        //    if (w->getNode()) {
+        //        w->getNode()->removeFromParent();
+        //    }
+        //}
+        //else {
+            // Deck is open: move to animation list
+            DyingWizard dw;
+            dw.wiz = w;
+            dw.flinging = flingOff;
+            dw.alpha = 1.0f;
+
+            if (flingOff) {
+                // Give it a random velocity direction
+                float vx = (rand() % 100 - 50) / 10.0f; // -5.0 to 5.0
+                float vy = 15.0f + (rand() % 50) / 10.0f; // 15.0 to 20.0
+                dw.vel = Vec2(vx, vy);
+            }
+
+            _dyingWizards.push_back(dw);
+        //}
     }
 }
 

@@ -37,6 +37,16 @@ private:
     /** The radius of the wizards */
     float _wizardRadius;
 
+    // Struct for wizards mid-death animation
+    struct DyingWizard {
+        std::shared_ptr<Wizard> wiz;
+        bool flinging;
+        cugl::Vec2 vel;
+        float alpha;
+    };
+
+    vector<DyingWizard> _dyingWizards;
+
     /** The number of wizards in each spell */
     int _numSpeed;
     int _numWind;
@@ -141,8 +151,9 @@ public:
      * Removes wizards from the deck at random.
      *
      * @param num    The number of wizards to remove.
+     * @param flingOff   whether to animate the wizard flinging off screen or not
      */
-    void removeWizard(int num);
+    void removeWizard(int num = 1, bool flingOff = false);
 
 #pragma mark Attributes
     /**
