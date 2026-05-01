@@ -458,10 +458,12 @@ void GameplayController::update(float dt)
         if (inSafeArea(_inputController->getDoubleTapPos()) && !_deckIsOpen)
         { // ocean scene
             _deckIsOpen = true;
+            _deckController->setOpen(true);
         }
         else if (_deckIsOpen)
         { // deck scene
             _deckIsOpen = false;
+            _deckController->setOpen(false);
         }
     }
     // Get player spell info
