@@ -22,7 +22,7 @@ Enemy::Enemy()
     _isDestroyed(false),
     _lifeState(LifeState::ALIVE),
     _deathTimer(0.0f),
-    _deathDuration(0.35f),
+    _deathDuration(0.15f),
     _isCharging(false),
     _chargeDirection(Vec2::ZERO),
     _pathWaypoints(),
@@ -46,21 +46,25 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
             w = EnemyData::BASIC_WIDTH;
             _numFrames = EnemyData::FRAMES;
             _numAngles = EnemyData::ANGLES;
+            _animationSpeed = EnemyData::BASIC_ANIMATION_SPEED;
             break;
         case ROWBOAT:
             w = EnemyData::ROWBOAT_WIDTH;
             _numFrames = EnemyData::FRAMES;
             _numAngles = EnemyData::ANGLES;
+            _animationSpeed = EnemyData::BOMB_ANIMATION_SPEED;
             break;
         case EAGLE:
             w = EnemyData::EAGLE_WIDTH;
-            _numFrames = EnemyData::EAGLE_FRAMES;
-            _numAngles = EnemyData::EAGLE_ANGLES;
+            _numFrames = EnemyData::EAGLE_COLS;
+            _numAngles = EnemyData::EAGLE_ROWS;
+            _animationSpeed = EnemyData::EAGLE_ANIMATION_SPEED;
             break;
         case SHARK:
             w = EnemyData::SHARK_WIDTH;
-            _numFrames = EnemyData::FRAMES;
-            _numAngles = EnemyData::ANGLES;
+            _numFrames = EnemyData::SHARK_COLS;
+            _numAngles = EnemyData::SHARK_ROWS;
+            _animationSpeed = EnemyData::SHARK_ANIMATION_SPEED;
             break;
         default:
             break;
@@ -77,11 +81,10 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
                           (h * PHYSICS_SCALE) / shadow->getHeight());
  
     _enemyNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
-    _animationSpeed = EnemyData::ANIMATION_SPEED;
     _currDirection  = 0;
     _currFrame      = 0;
     _enemyNode->setFrame(_currFrame);
-    float scale = w * PHYSICS_SCALE / texture->getWidth() / _numFrames;
+    float scale = w * PHYSICS_SCALE / (texture->getWidth() / _numFrames);
     _enemyNode->setScale(scale);
  
     if (_type == EAGLE) {
@@ -324,10 +327,31 @@ void Enemy::updateNodeAndLogic(float dt) {
     }
  
     if (_lifeState == LifeState::ALIVE) {
-        _currFrame += _numFrames * (_currDirection - prevDirection);
-        _currFrame += _animationSpeed;
-        if (_currFrame > (_numFrames * (_currDirection + 1)) - 1)
-            _currFrame = _currDirection;
+        
+        switch (_type) {
+            case BASIC:
+            case ROWBOAT:
+                _currFrame += _numFrames * (_currDirection - prevDirection);
+                _currFrame += _animationSpeed;
+                if (_currFrame > (_numFrames * (_currDirection + 1)) - 1){
+                    _currFrame = _currDirection;
+                }
+                break;
+            case EAGLE:
+                _currFrame += _animationSpeed;
+                if (_currFrame > EnemyData::EAGLE_FRAMES-1){
+                    _currFrame = 0;
+                }
+                break;
+            case SHARK:
+                _currFrame += _animationSpeed;
+                if (_currFrame > EnemyData::SHARK_FRAMES-1)
+                    _currFrame = 0;
+                break;
+                
+            default:
+                break;
+        }
  
         _enemyNode->setFrame(_currFrame);
     }

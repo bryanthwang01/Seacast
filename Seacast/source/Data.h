@@ -167,14 +167,27 @@ constexpr float SHARK_WIDTH = 4.5f;
 constexpr float HEIGHT_RATIO = 1.0f / 3.0f;
 
 // ===== ANIMATION =====
-constexpr float ANIMATION_SPEED = 0.1f;
+constexpr float BASIC_ANIMATION_SPEED = 0.1f;
+
+
+constexpr float BOMB_ANIMATION_SPEED = 0.1f;
+
+
+// Eagle has its own animation layout (single row, single angle for now)
+constexpr int EAGLE_ROWS = 3;
+constexpr int EAGLE_COLS = 3;
+constexpr int EAGLE_FRAMES = 7;
+constexpr float EAGLE_ANIMATION_SPEED = 0.2f;
+
+
+constexpr int SHARK_ROWS = 1;
+constexpr int SHARK_COLS = 1;
+constexpr int SHARK_FRAMES = 1;
+constexpr float SHARK_ANIMATION_SPEED = 0.1f;
 
 constexpr int ANGLES = 6;
 constexpr int FRAMES = 1;
 
-// Eagle has its own animation layout (single row, single angle for now)
-constexpr int EAGLE_ANGLES = 1;
-constexpr int EAGLE_FRAMES = 1;
 
 }
 
