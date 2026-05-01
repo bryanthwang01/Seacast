@@ -146,6 +146,7 @@ namespace EnemyData {
 constexpr float MOVE_SPEED_BASIC = 3.0f;
 constexpr float MOVE_SPEED_ROWBOAT = 8.0f;
 constexpr float MOVE_SPEED_EAGLE = 6.0f;
+constexpr float MOVE_SPEED_SHARK = 3.8f;
 
 constexpr float SHOOT_COOLDOWN_BASIC = 3.0f;
 
@@ -162,6 +163,7 @@ constexpr uint16 CATEGORY_BITS = 0x0008;
 constexpr float BASIC_WIDTH = 5.0f;
 constexpr float ROWBOAT_WIDTH = 2.5f;
 constexpr float EAGLE_WIDTH = 3.0f;
+constexpr float SHARK_WIDTH = 4.5f;
 constexpr float HEIGHT_RATIO = 1.0f / 3.0f;
 
 // ===== ANIMATION =====

@@ -1,4 +1,5 @@
 #include "AIController.h"
+#include <cstdlib>
 #include <cmath>
 #include <limits>
 #include <algorithm>
@@ -260,6 +261,71 @@ void AIController::applyCloseRangeSeparation(
     }
 }
 
+void AIController::updateShark(
+    const std::shared_ptr<Enemy>& enemy,
+    const std::shared_ptr<PlayerShip>& player,
+    const std::vector<std::shared_ptr<Obstacle>>& obstacles,
+    const std::vector<std::shared_ptr<Enemy>>& enemies,
+    float dt)
+{
+    if (enemy == nullptr || player == nullptr) return;
+
+    Enemy* key = enemy.get();
+
+    if (_sharkSmoothedDir.find(key) == _sharkSmoothedDir.end()) {
+        _sharkSmoothedDir[key] = Vec2(1.0f, 0.0f);
+    }
+    if (_sharkWanderPhase.find(key) == _sharkWanderPhase.end()) {
+        _sharkWanderPhase[key] = static_cast<float>(std::rand() % 6283) / 1000.0f;
+    }
+
+    Vec2 enemyPos = enemy->getPosition();
+    Vec2 playerPos = player->getPosition();
+    float speed = enemy->getMoveSpeed();
+
+    Vec2 toPlayer = playerPos - enemyPos;
+    if (toPlayer.lengthSquared() < 1e-6f) {
+        enemy->stop();
+        return;
+    }
+
+    Vec2 pursue = toPlayer;
+    pursue.normalize();
+
+    Vec2 perp(-pursue.y, pursue.x);
+
+    float& phase = _sharkWanderPhase[key];
+    phase += dt * kSharkWanderFreq;
+    if (phase > 2.0f * static_cast<float>(M_PI)) {
+        phase -= 2.0f * static_cast<float>(M_PI);
+    }
+
+    Vec2 desired = pursue;
+    desired.x += perp.x * kSharkWanderAmp * std::sin(phase);
+    desired.y += perp.y * kSharkWanderAmp * std::sin(phase);
+
+    if (desired.lengthSquared() > 1e-6f) {
+        desired.normalize();
+    } else {
+        desired = pursue;
+    }
+
+    Vec2& smoothed = _sharkSmoothedDir[key];
+    float alpha = std::min(1.0f, dt * kSharkSteerSmooth);
+    smoothed.x = smoothed.x + (desired.x - smoothed.x) * alpha;
+    smoothed.y = smoothed.y + (desired.y - smoothed.y) * alpha;
+    if (smoothed.lengthSquared() > 1e-6f) {
+        smoothed.normalize();
+    } else {
+        smoothed = desired;
+    }
+
+    applyCloseRangeSeparation(enemy, obstacles, enemies);
+
+    enemy->faceTowards(enemyPos + smoothed);
+    enemy->setPhysicsVelocity(smoothed * speed);
+}
+
 void AIController::updateBasicEnemy(
     const std::shared_ptr<Enemy>& enemy,
     const std::shared_ptr<PlayerShip>& player,
@@ -415,6 +481,11 @@ void AIController::updateEnemy(
 
     if (enemy->getType() == Enemy::EAGLE) return;
 
+    if (enemy->getType() == Enemy::SHARK) {
+        updateShark(enemy, player, obstacles, enemies, dt);
+        return;
+    }
+
     Vec2 playerPos = player->getPosition();
     Vec2 enemyPos  = enemy->getPosition();
     float dist     = (playerPos - enemyPos).length();
@@ -458,6 +529,7 @@ bool AIController::shouldShoot(const std::shared_ptr<Enemy>& enemy,
     if (enemy == nullptr || player == nullptr) return false;
     if (enemy->getType() == Enemy::ROWBOAT) return false;
     if (enemy->getType() == Enemy::EAGLE)   return false;
+    if (enemy->getType() == Enemy::SHARK)   return false;
 
     float dist = (player->getPosition() - enemy->getPosition()).length();
     if (dist <= _shootRange && enemy->canShoot()) {

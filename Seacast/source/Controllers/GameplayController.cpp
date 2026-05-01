@@ -178,6 +178,9 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
         } else if (typeStr == "Eagle" || typeStr == "eagle") {
             type = Enemy::EAGLE;
             tex = _eagleTexture ? _eagleTexture : _basicEnemyTexture;
+        } else if (typeStr == "Shark" || typeStr == "shark") {
+            type = Enemy::SHARK;
+            tex = _basicEnemyTexture;
         } else {
             // Unknown type: default to BASIC as a safe fallback
             CULog("GameplayController::loadWaveData: unknown enemy type '%s', defaulting to BASIC", typeStr.c_str());
@@ -192,6 +195,8 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
             enemy->setMoveSpeed(EnemyData::MOVE_SPEED_ROWBOAT);
         } else if (type == Enemy::EAGLE) {
             enemy->setMoveSpeed(EnemyData::MOVE_SPEED_EAGLE);
+        } else if (type == Enemy::SHARK) {
+            enemy->setMoveSpeed(EnemyData::MOVE_SPEED_SHARK);
         } else {
             enemy->setMoveSpeed(EnemyData::MOVE_SPEED_BASIC);
             enemy->setShootCooldown(EnemyData::SHOOT_COOLDOWN_BASIC);
@@ -564,7 +569,7 @@ void GameplayController::update(float dt)
         if (enemy->isDead())
         {
             Enemy::Type et = enemy->getType();
-            if (et == Enemy::BASIC)
+            if (et == Enemy::BASIC || et == Enemy::SHARK)
             {
                 spawnSwimmingWizard(enemy->getPosition(), Vec2::ZERO);
             }
