@@ -189,13 +189,12 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
         enemy->init(type, _screenSize, PHYSICS_SCALE, tex, _shadowTexture);
  
         if (type == Enemy::ROWBOAT) {
-            enemy->setMoveSpeed(12.0f);
+            enemy->setMoveSpeed(EnemyData::MOVE_SPEED_ROWBOAT);
         } else if (type == Enemy::EAGLE) {
             enemy->setMoveSpeed(EnemyData::MOVE_SPEED_EAGLE);
         } else {
-            // BASIC and any other future types
-            enemy->setMoveSpeed(3.0f);
-            enemy->setShootCooldown(3.0f);
+            enemy->setMoveSpeed(EnemyData::MOVE_SPEED_BASIC);
+            enemy->setShootCooldown(EnemyData::SHOOT_COOLDOWN_BASIC);
         }
  
         _enemyQueue.push_back(enemy);
@@ -360,7 +359,7 @@ void GameplayController::initializeOceanCards()
 
             // Lower tiles rendered first
             // Also note the flat added rate to ensure player ship visibility
-            card.node->setPriority(card.yValue + _screenSize.height * 0.25);
+            card.node->setPriority(card.yValue + _screenSize.height * 0.2);
 
             _oceanCards.push_back(card);
 
@@ -1079,7 +1078,7 @@ void GameplayController::postUpdate(float dt)
         if (tooLow)
         {
             card.yValue += _oceanGridHeight;
-            card.node->setPriority(card.yValue + _screenSize.height * 0.25);
+            card.node->setPriority(card.yValue + _screenSize.height * 0.2);
         }
         
         else
@@ -1088,7 +1087,7 @@ void GameplayController::postUpdate(float dt)
             if (tooHigh)
             {
                 card.yValue -= _oceanGridHeight;
-                card.node->setPriority(card.yValue + _screenSize.height * 0.25);
+                card.node->setPriority(card.yValue + _screenSize.height * 0.2);
             }
         }
         
@@ -1390,7 +1389,7 @@ void GameplayController::spawnIncomingWaterWave(bool fromLeft)
         return;
 
     
-    const float py = _playerShip->getPosition().y;
+    const float py = nearestOceanCard(_playerShip->getPosition().y);
     cugl::Vec2 pos;
     cugl::Vec2 vel;
     float angle = 0.0f;
@@ -1413,9 +1412,10 @@ void GameplayController::spawnIncomingWaterWave(bool fromLeft)
 
     _physicsController->addObstacle(std::static_pointer_cast<physics2::PolygonObstacle>(field));
     _fields.push_back(field);
-    if (_topLayer && field->getNode())
-    {
-        _topLayer->addChild(field->getNode());
+    if (_inWaterLayer && field->getNode()) {
+        auto node = field->getNode();
+        node->setPriority(pos.y * PHYSICS_SCALE); // Or tie it to nearestOceanCard(pos.y)
+        _inWaterLayer->addChild(node);
     }
 }
 
@@ -1438,7 +1438,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
 
     float muzzleOffset = 3.5f;
     cugl::Vec2 spawnPos = enemyPos + forward * muzzleOffset;
-    float projectileSpeed = 5.0f;
+    float projectileSpeed = 4.0f;
 
     cugl::Vec2 aimDir = playerPos - spawnPos;
     if (aimDir.lengthSquared() <= 0.0001f)

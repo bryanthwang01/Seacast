@@ -422,7 +422,7 @@ void AIController::updateEnemy(
 
     if (enemy->getType() == Enemy::ROWBOAT) {
         const float trackSpeed  = speed * 0.4f;
-        const float chargeSpeed = speed;
+        const float chargeSpeed = speed * 0.55f; // More subtle effect
         const float chargeRange = 8.0f;
 
         if (enemy->isCharging()) {

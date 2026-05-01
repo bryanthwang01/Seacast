@@ -144,7 +144,7 @@ namespace EnemyData {
 
 // ===== AI =====
 constexpr float MOVE_SPEED_BASIC = 3.0f;
-constexpr float MOVE_SPEED_ROWBOAT = 2.0f;
+constexpr float MOVE_SPEED_ROWBOAT = 8.0f;
 constexpr float MOVE_SPEED_EAGLE = 6.0f;
 
 constexpr float SHOOT_COOLDOWN_BASIC = 3.0f;
