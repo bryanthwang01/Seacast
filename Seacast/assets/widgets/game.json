@@ -1,0 +1,149 @@
+
+{
+    "variables" : {
+    },
+    "contents": {
+        "type": "Node",
+        "format": {
+            "type": "Float",
+            "x_alignment": "center",
+            "y_alignment": "middle"
+        },
+        "data": {
+            "anchor": [0, 0],
+            "size": [1280, 720],
+            "angle": 0,
+            "position": [0, 0],
+            "visible": true
+        },
+        "children": {
+            "left": {
+                "type": "Node",
+                "format": {
+                    "type": "Float",
+                    "orientation": "horizontal",
+                    "x_alignment": "left",
+                    "y_alignment": "top"
+                },
+                "children": {
+                    "wizards": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "wizard",
+                            "variables": {
+                            }
+                        },
+                        "layout": {
+                            "priority": 0,
+                            "padding": [40, 0, 0, 40]
+                        }
+                    },
+                    "number": {
+                        "type": "Label",
+                        "data": {
+                            "anchor": [0, 1],
+                            "size": [200, 150],
+                            "position": [0, 0],
+                            "angle": 0,
+                            "visible": true,
+                            "font": "trade windsRegular95",
+                            "text": "",
+                            "foreground": "#ffffff",
+                            "background": "#000000aa",
+                            "padding": [0, 0, 0, 0],
+                            "valign": "middle",
+                            "halign": "center"
+                        },
+                        "children": {},
+                        "layout": {
+                            "priority": 0,
+                            "padding": [1, 0, 0, 40]
+                        }
+                    }
+                }
+            },
+            "middle": {
+                "type": "Node",
+                "format": {
+                    "type": "Float",
+                    "orientation": "horizontal",
+                    "x_alignment": "center",
+                    "y_alignment": "top"
+                },
+                "children": {
+                    "wave": {
+                        "type": "Label",
+                        "data": {
+                            "anchor": [0.5, 1],
+                            "size": [300, 100],
+                            "position": [0, 0],
+                            "angle": 0,
+                            "visible": true,
+                            "font": "trade windsRegular50",
+                            "text": "",
+                            "foreground": "#ffffff",
+                            "background": "#000000",
+                            "padding": [0, 0, 0, 10],
+                            "valign": "middle",
+                            "halign": "center"
+                        },
+                        "children": {},
+                        "layout": {
+                            "priority": 0,
+                            "padding": [0, 0, 10, 0]
+                        }
+                    },
+                    "enemies": {
+                        "type": "Label",
+                        "data": {
+                            "anchor": [0.5, 1],
+                            "size": [350, 100],
+                            "position": [0, 0],
+                            "angle": 0,
+                            "visible": true,
+                            "font": "trade windsRegular50",
+                            "text": "",
+                            "foreground": "#ff0000",
+                            "background": "#000000",
+                            "padding": [0, 0, 0, 10],
+                            "valign": "middle",
+                            "halign": "center"
+                        },
+                        "children": {},
+                        "layout": {
+                            "priority": 0,
+                            "padding": [10, 0, 0, 0]
+                        }
+                    }
+                }
+            },
+            "right": {
+                "type": "Node",
+                "format": {
+                    "type": "Float",
+                    "orientation": "horizontal",
+                    "x_alignment": "right",
+                    "y_alignment": "top"
+                },
+                "children": {
+                    "pause": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "uibutton",
+                            "variables": {
+                                "size": [150, 150],
+                                "anchor": [1,1],
+                                "up": "pause icon",
+                                "down": "pause icon"
+                            }
+                        },
+                        "layout": {
+                            "priority": 0,
+                            "padding": [0, 0, 40, 40]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

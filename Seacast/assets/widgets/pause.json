@@ -1,0 +1,132 @@
+{
+    "variables" : {
+    },
+    "contents": {
+        "type": "Node",
+        "format": {
+            "type": "Anchored"
+        },
+        "data": {
+            "anchor": [0, 0],
+            "size": [1280, 720],
+            "angle": 0,
+            "position": [0, 0],
+            "visible": true
+        },
+        "children": {
+            "dim": {
+                "type": "Polygon",
+                "data": {
+                    "anchor": [0, 0],
+                    "size": [1280, 720],
+                    "angle": 0,
+                    "position": [0, 0],
+                    "visible": true,
+                    "color": "#000000aa"
+                },
+                "layout": {
+                    "x_anchor": "fill",
+                    "y_anchor": "fill",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": 0
+                }
+            },
+            "buttons": {
+                "type": "Node",
+                "format": {
+                    "type"   : "Grid",
+                    "width"  : 2,
+                    "height" : 2
+                },
+                "data" : {
+                    "anchor" : [0.5,0.5],
+                    "size":  [600,400],
+                    "position": [0, 0]
+                },
+                "children": {
+                    "resume": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "uibutton",
+                            "variables": {
+                                "size": [150, 150],
+                                "anchor": [0.5,0.5],
+                                "up": "resume icon",
+                                "down": "resume icon"
+                            }
+                        },
+                        "layout": {
+                            "x_index": 0,
+                            "y_index": 1,
+                            "x_anchor": "center",
+                            "y_anchor": "middle"
+                        }
+                    },
+                    "restart": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "uibutton",
+                            "variables": {
+                                "size": [150, 150],
+                                "anchor": [0.5,0.5],
+                                "up": "restart icon",
+                                "down": "restart icon"
+                            }
+                        },
+                        "layout": {
+                            "x_index": 1,
+                            "y_index": 1,
+                            "x_anchor": "center",
+                            "y_anchor": "middle"
+                        }
+                    },
+                    "settings": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "uibutton",
+                            "variables": {
+                                "size": [150, 150],
+                                "anchor": [0.5,0.5],
+                                "up": "settings icon",
+                                "down": "settings icon"
+                            }
+                        },
+                        "layout": {
+                            "x_index": 0,
+                            "y_index": 0,
+                            "x_anchor": "center",
+                            "y_anchor": "middle"
+                        }
+                    },
+                    "exit": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "uibutton",
+                            "variables": {
+                                "size": [150, 150],
+                                "anchor": [0.5,0.5],
+                                "up": "exit icon",
+                                "down": "exit icon"
+                            }
+                        },
+                        "layout": {
+                            "x_index": 1,
+                            "y_index": 0,
+                            "x_anchor": "center",
+                            "y_anchor": "middle"
+                        }
+                    }
+                },
+                "layout" : {
+                    "x_anchor" : "center",
+                    "y_anchor" : "middle"
+                }
+            }
+        },
+        "layout" : {
+            "x_anchor" : "center",
+            "y_anchor" : "middle"
+        }
+    }
+}

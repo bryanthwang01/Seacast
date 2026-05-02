@@ -1,0 +1,205 @@
+{
+    "variables" : {
+    },
+    "contents": {
+        "type": "Node",
+        "format": {
+            "type": "Anchored"
+        },
+        "data": {
+            "anchor": [0, 0],
+            "size": [1280, 720],
+            "angle": 0,
+            "position": [0, 0],
+            "visible": true
+        },
+        "children": {
+            "dim": {
+                "type": "Polygon",
+                "data": {
+                    "anchor": [0, 0],
+                    "size": [1280, 720],
+                    "angle": 0,
+                    "position": [0, 0],
+                    "visible": true,
+                    "color": "#000000aa"
+                },
+                "layout": {
+                    "x_anchor": "fill",
+                    "y_anchor": "fill",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": 0
+                }
+            },
+            "background": {
+                "type": "Image",
+                "data": {
+                    "texture": "board",
+                    "anchor": [0.5, 0.5],
+                    "size": [700, 600],
+                    "angle": 0,
+                    "position": [0, 0],
+                    "visible": true
+                },
+                "layout": {
+                    "x_anchor": "middle",
+                    "y_anchor": "center",
+                    "absolute": false,
+                    "x_offset": 0.5,
+                    "y_offset": 0.5
+                }
+            },
+            "close": {
+                "type": "Widget",
+                "data": {
+                    "key": "uibutton",
+                    "variables": {
+                        "size": [150, 150],
+                        "anchor": [0,1],
+                        "up": "close icon",
+                        "down": "close icon",
+                        "position": [0, 0]
+                    }
+                },
+                "layout": {
+                    "priority": 0,
+                    "x_anchor": "left",
+                    "y_anchor": "top",
+                    "x_offset": 0.02,
+                    "y_offset": -0.02
+                }
+            },
+            "back": {
+                "type": "Node",
+                "format": {
+                    "type": "Anchored"
+                },
+                "data": {
+                    "anchor": [0, 0],
+                    "size": [700, 600],
+                    "angle": 0,
+                    "position": [0, 0],
+                    "visible": true
+                },
+                "children": {
+                    "menu": {
+                        "type": "Node",
+                        "format": {
+                            "type": "Float",
+                            "x_alignment": "center",
+                            "y_alignment": "middle",
+                            "orientation": "vertical"
+                        },
+                        "data": {
+                            "anchor": [0, 0],
+                            "size": [700, 600],
+                            "angle": 0,
+                            "position": [0, 0],
+                            "visible": true
+                        },
+                        "children": {
+                            "Music": {
+                                "type": "Label",
+                                "data": {
+                                    "anchor": [0, 0],
+                                    "size": [700, 95],
+                                    "position": [0, 0],
+                                    "angle": 0,
+                                    "visible": true,
+                                    "font": "trade windsRegular95",
+                                    "text": "Music",
+                                    "foreground": "#431d04ff",
+                                    "background": "#00000000",
+                                    "padding": [0, 0, 0, 0],
+                                    "valign": "middle",
+                                    "halign": "center"
+                                },
+                                "children": {},
+                                "layout": {
+                                    "priority": 0,
+                                    "padding": [0, 0, 0, 0],
+                                    "x_anchor": "top",
+                                    "y_anchor": "middle"
+                                }
+                            },
+                            "music bar": {
+                                "type": "Widget",
+                                "data": {
+                                    "key": "volume bar",
+                                    "variables": {
+                                    }
+                                },
+                                "layout": {
+                                    "priority": 0,
+                                    "padding": [0, 20, 0, 0],
+                                    "x_anchor": "center",
+                                    "y_anchor": "middle"
+                                }
+                            },
+                            "Sfx": {
+                                "type": "Label",
+                                "data": {
+                                    "anchor": [0, 0],
+                                    "size": [700, 95],
+                                    "position": [0, 0],
+                                    "angle": 0,
+                                    "visible": true,
+                                    "font": "trade windsRegular95",
+                                    "text": "SFX",
+                                    "foreground": "#431d04ff",
+                                    "background": "#00000000",
+                                    "padding": [0, 0, 0, 0],
+                                    "valign": "middle",
+                                    "halign": "center"
+                                },
+                                "children": {},
+                                "layout": {
+                                    "priority": 0,
+                                    "padding": [0, 0, 0, 0]
+                                }
+                            },
+                            "sfx bar": {
+                                "type": "Widget",
+                                "data": {
+                                    "key": "volume bar",
+                                    "variables": {
+                                    }
+                                },
+                                "layout": {
+                                    "priority": 0,
+                                    "padding": [0, 0, 0, 0],
+                                    "x_anchor": "center",
+                                    "y_anchor": "middle"
+                                }
+                            }
+                        },
+                        "layout": {
+                            "x_anchor": "fill",
+                            "y_anchor": "fill",
+                            "absolute": false,
+                            "x_offset": 0,
+                            "y_offset": 0
+                        }
+                    }
+                },
+                "layout": {
+                    "x_anchor": "fill",
+                    "y_anchor": "fill",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": 0.05
+                }
+            }
+        },
+        "layout": {
+            "x_anchor": "fill",
+            "y_anchor": "fill",
+            "absolute": false,
+            "x_offset": 0,
+            "y_offset": 0
+        }
+    }
+}
+
+

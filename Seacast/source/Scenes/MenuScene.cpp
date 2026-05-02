@@ -39,17 +39,51 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     }
     
     
-    
     _isOpen = false;
     _settingsOn = false;
     _tutorialOn = false;
     
     Size dimen = getSize();
     
+    
     std::shared_ptr<scene2::SceneNode> scene = assets->get<scene2::SceneNode>("title screen");
     scene->setContentSize(dimen);
     scene->doLayout();
     addChild(scene);
+    
+    _ship = assets->get<scene2::SceneNode>("title screen.ship");
+
+    float h = dimen.height*0.025;
+    _yMax = _ship->getPositionY() + h;
+    _yMin = _ship->getPositionY() - h;
+    _yStep = 0.2;
+    
+    std::shared_ptr<scene2::SceneNode> wave1 = assets->get<scene2::SceneNode>("title screen.wave1");
+    std::shared_ptr<scene2::SceneNode> wave2 = assets->get<scene2::SceneNode>("title screen.wave2");
+
+    float width = 3*dimen.width/2;
+    float scale = width / wave1->getWidth();
+    float y = dimen.height*0.3;
+    float vGap = scale*wave1->getHeight()/4;
+    
+    wave1->setScale(scale);
+    wave1->setPosition(dimen.width/2, y);
+    OceanCard card1;
+    card1.node = wave1;
+    // Tuple values are amplitude, frequency, current phase
+    card1.sineParams = std::make_tuple(7, 3, y); // Hard-coded values (for now)
+    card1.yValue = y;
+    _waveCards.push_back(card1);
+
+    wave2->setScale(scale);
+    wave2->setPosition(dimen.width/2, y - vGap);
+    OceanCard card2;
+    card2.node = wave2;
+    // Tuple values are amplitude, frequency, current phase
+    card2.sineParams = std::make_tuple(10, 3, y - vGap); // Hard-coded values (for now)
+    card2.yValue = y - vGap;
+    _waveCards.push_back(card2);
+    
     
     _startButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.startmenu.menu.start"));
     _startButton->addListener([this](const std::string &name, bool down)
@@ -59,13 +93,21 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
         }
     });
     
-    _settingsButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.startmenu.menu.tutorial"));
-    _settingsButton->addListener([this](const std::string &name, bool down)
+    _tutorialButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.startmenu.menu.tutorial"));
+    _tutorialButton->addListener([this](const std::string &name, bool down)
     {
         if (down) {
             CULog("Click button");
             _isOpen = false;
             _tutorialOn = true;
+        }
+    });
+    
+    _settingsButton = std::dynamic_pointer_cast<scene2::Button>(assets->get<scene2::SceneNode>("title screen.settings"));
+    _settingsButton->addListener([this](const std::string &name, bool down)
+    {
+        if (down) {
+            _settingsOn = true;
         }
     });
 
@@ -77,6 +119,16 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
 void MenuScene::dispose() {
     _startButton = nullptr;
     _settingsButton = nullptr;
+    _tutorialButton = nullptr;
+    
+    for (auto &card : _waveCards)
+    {
+        card.node = nullptr;
+    }
+    _waveCards.clear();
+    _ship = nullptr;
+    
+    
     Scene2::dispose();
 }
 
@@ -91,12 +143,32 @@ void MenuScene::dispose() {
 void MenuScene::update(float dt) {
     if (_settingsOn){
         _startButton->deactivate();
+        _tutorialButton->deactivate();
         _settingsButton->deactivate();
+        _settingsButton->setVisible(false);
         _settingsButton->setDown(false);
     }else{
         _startButton->activate();
+        _settingsButton->setVisible(true);
         _settingsButton->activate();
+        _tutorialButton->activate();
     }
+    for (auto &card : _waveCards)
+    {
+        tuple<float, float, float> &values = card.sineParams;
+        float &phase = get<2>(values);
+        phase += dt * get<1>(values);
+        while (phase > 2 * M_PI)
+            phase -= 2 * M_PI; // Ensure phase within range
+        float amp = get<0>(card.sineParams);
+        card.node->setPositionY(card.yValue + amp * sin(phase));
+    }
+    float y = _ship->getPositionY();
+    y += _yStep;
+    if ((y >= _yMax) || (y <= _yMin)){
+        _yStep = -_yStep;
+    }
+    _ship->setPositionY(y);
 }
 
 /**
@@ -108,13 +180,6 @@ void MenuScene::update(float dt) {
  * SpriteBatch for drawing, but this is not required.
  */
 void MenuScene::render() {
-
-//    if (getSpriteBatch() == nullptr) {
-//        std::cout << "BATCH IS NULL\n";
-//    }
-//    else {
-//        std::cout << "BATCH OK\n";
-//    }
 
     Scene2::render();
 }

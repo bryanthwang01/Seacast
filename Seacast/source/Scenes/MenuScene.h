@@ -21,6 +21,22 @@ protected:
     shared_ptr<scene2::Button> _settingsButton;
     shared_ptr<scene2::Button> _tutorialButton;
     
+    struct OceanCard {
+        // Node
+        std::shared_ptr < cugl::scene2::SceneNode> node;
+        // Used for sinusoidal motion effects - amplitude, frequency, current phase value
+        std::tuple<float, float, float> sineParams;
+        // Used for positioning to ignore sinusoidal effects
+        float yValue = 0;
+    };
+    vector<OceanCard> _waveCards;
+    
+    shared_ptr<scene2::SceneNode> _ship;
+    float _yMax;
+    float _yMin;
+    float _yStep;
+    
+    
 public:
 #pragma mark -
 #pragma mark Constructors
@@ -77,7 +93,7 @@ public:
     bool isTutorial(){return _tutorialOn;};
     
     bool settingsOpen(){return _settingsOn;};
-    void setSettingsOpen(bool open){_isOpen = open;};
+    void setSettingsOpen(bool open){_settingsOn = open;};
     
 };
 

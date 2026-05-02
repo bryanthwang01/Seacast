@@ -1,0 +1,37 @@
+{
+    "variables" : {
+    },
+    "contents": {
+        "type": "Node",
+        "format": {
+            "type": "Float",
+            "orientation": "vertical",
+            "x_alignment": "center",
+            "y_alignment": "middle"
+        },
+        "children": {
+            "win": {
+                "type": "Label",
+                "data": {
+                    "anchor": [0.5, 0.5],
+                    "size": [900, 300],
+                    "position": [0, 0],
+                    "angle": 0,
+                    "visible": true,
+                    "font": "trade windsRegular150",
+                    "text": "VICTORY!",
+                    "foreground": "#008000",
+                    "background": "#000000",
+                    "padding": [0, 0, 0, 0],
+                    "valign": "middle",
+                    "halign": "center"
+                },
+                "children": {},
+                "layout": {
+                    "priority": 0,
+                    "padding": [0, 0, 0, 0]
+                }
+            }
+        }
+    }
+}
