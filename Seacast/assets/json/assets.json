@@ -6,6 +6,9 @@
         "title background": {
             "file": "textures/title_background.png"
         },
+        "title ship": {
+            "file": "textures/title_ship.png"
+        },
         "joystick_inside": {
             "file": "textures/Joystick_inside.png"
         },
@@ -75,20 +78,45 @@
         "exit icon": {
             "file": "textures/exit.png"
         },
+        "close icon": {
+            "file": "textures/close.png"
+        },
+        "volume icon": {
+            "file": "textures/volume.png"
+        },
+        "bar": {
+            "file": "textures/bar.png"
+        },
+        "knob": {
+            "file": "textures/knob.png"
+        },
+        "mute icon": {
+            "file": "textures/mute.png"
+        },
         "wizard ui": {
             "file": "textures/wizard_UI.png"
         },
-	"enemy indicator": {
-	    "file": "textures/arrow.png"
-	},
-	"bell": {
-	    "file": "textures/bell.png"
-	}
+        "enemy indicator": {
+            "file": "textures/arrow.png"
+        },
+        "bell": {
+            "file": "textures/bell.png"
+        },
+        "explosion": {
+            "file": "textures/explosion.png"
+        },
+        "board": {
+            "file": "textures/board.png"
+        }
     },
     "fonts": {
         "trade windsRegular150": {
             "file": "fonts/TradeWinds-Regular.ttf",
             "size": 150
+        },
+        "trade windsRegular125": {
+            "file": "fonts/TradeWinds-Regular.ttf",
+            "size": 125
         },
         "trade windsRegular100": {
             "file": "fonts/TradeWinds-Regular.ttf",
@@ -117,621 +145,50 @@
         "labelbox": "widgets/labelbox.json",
         "joystick": "widgets/Joystick.json",
         "wizard": "widgets/wizard.json",
-        "wizard row": "widgets/wizardrow.json"
+        "wizard row": "widgets/wizardrow.json",
+        "volume bar": "widgets/volumebar.json",
+        "settings scene": "widgets/settings.json",
+        "menu scene": "widgets/menu.json",
+        "pause scene": "widgets/pause.json",
+        "game scene": "widgets/game.json",
+        "win scene": "widgets/win.json",
+        "lose scene": "widgets/lose.json"
     },
     "scene2s": {
-        "title screen": {
-            "type": "Node",
-            "format": {
-                "type": "Anchored"
-            },
-            "data": {
-                "anchor": [0, 0],
-                "size": [1280, 720],
-                "angle": 0,
-                "position": [0, 0],
-                "visible": true
-            },
-            "children": {
-                "background": {
-                    "type": "Image",
-                    "data": {
-                        "texture": "title background",
-                        "anchor": [1, 0.5],
-                        "size": [1680, 720],
-                        "angle": 0,
-                        "position": [0, 0],
-                        "visible": true
-                    },
-                    "layout": {
-                        "x_anchor": "right",
-                        "y_anchor": "fill",
-                        "absolute": false,
-                        "x_offset": 0,
-                        "y_offset": 0
-                    }
-                },
-                "settings": {
-                    "type": "Widget",
-                    "data": {
-                        "key": "uibutton",
-                        "variables": {
-                            "size": [150, 150],
-                            "anchor": [1,0],
-                            "texture": "settings icon",
-                            "position": [0, 0]
-                        }
-                    },
-                    "layout": {
-                        "priority": 0,
-                        "x_anchor": "right",
-                        "y_anchor": "bottom",
-                        "x_offset": -0.02,
-                        "y_offset": 0.02
-                    }
-                },
-                    
-                "startmenu": {
-                    "type": "Node",
-                    "format": {
-                        "type": "Anchored"
-                    },
-                    "data": {
-                        "anchor": [0, 0.5],
-                        "size": [650, 610],
-                        "angle": 0,
-                        "position": [41, 55],
-                        "visible": true
-                    },
-                    "children": {
-                        "menu": {
-                            "type": "Node",
-                            "format": {
-                                "type": "Float",
-                                "x_alignment": "center",
-                                "y_alignment": "middle",
-                                "orientation": "vertical"
-                            },
-                            "data": {
-                                "anchor": [0.5, 0.5],
-                                "size": [650, 610],
-                                "angle": 0,
-                                "position": [0, 0],
-                                "visible": true
-                            },
-                            "children": {
-                                "title": {
-                                    "type": "Label",
-                                    "data": {
-                                        "anchor": [0.5, 0.5],
-                                        "size": [650, 154],
-                                        "position": [325, 95],
-                                        "angle": 0,
-                                        "visible": true,
-                                        "font": "trade windsRegular150",
-                                        "text": "Seacast",
-                                        "foreground": "#b52804ff",
-                                        "background": "#00000000",
-                                        "padding": [0, 0, 0, 0],
-                                        "valign": "middle",
-                                        "halign": "center"
-                                    },
-                                    "children": {},
-                                    "layout": {
-                                        "priority": 0,
-                                        "padding": [0, 30, 0, 0]
-                                    }
-                                },
-                                "start": {
-                                    "type": "Button",
-                                    "format": {
-                                        "type": "Anchored"
-                                    },
-                                    "data": {
-                                        "anchor": [0.5, 0.5],
-                                        "size": [649, 180],
-                                        "angle": 0,
-                                        "position": [325, 292],
-                                        "visible": true,
-                                        "upnode": "up"
-                                    },
-                                    "children": {
-                                        "up": {
-                                            "type": "Node",
-                                            "format": {
-                                                "type": "Anchored"
-                                            },
-                                            "data": {
-                                                "anchor": [0, 1],
-                                                "size": [650, 180],
-                                                "angle": 0,
-                                                "position": [0.5, 0],
-                                                "visible": true
-                                            },
-                                            "children": {
-                                                "button": {
-                                                    "type": "Image",
-                                                    "data": {
-                                                        "texture": "button",
-                                                        "anchor": [0.5, 0.5],
-                                                        "size": [650, 180],
-                                                        "angle": 0,
-                                                        "position": [0, 0],
-                                                        "visible": true
-                                                    },
-                                                    "layout": {
-                                                        "x_anchor": "fill",
-                                                        "y_anchor": "fill",
-                                                        "absolute": false,
-                                                        "x_offset": 0,
-                                                        "y_offset": 0
-                                                    }
-                                                },
-                                                "text": {
-                                                    "type": "Label",
-                                                    "data": {
-                                                        "anchor": [0.5, 0.5],
-                                                        "size": [391, 145],
-                                                        "position": [130, 17],
-                                                        "angle": 0,
-                                                        "visible": true,
-                                                        "font": "trade windsRegular95",
-                                                        "text": "Set Sail",
-                                                        "foreground": "#431d04ff",
-                                                        "background": "#00000000",
-                                                        "padding": [0, 0, 0, 0],
-                                                        "valign": "middle",
-                                                        "halign": "center"
-                                                    },
-                                                    "children": {},
-                                                    "layout": {
-                                                        "x_anchor": "center",
-                                                        "y_anchor": "middle",
-                                                        "absolute": false,
-                                                        "x_offset": 0,
-                                                        "y_offset": -0.15
-                                                    }
-                                                }
-                                            },
-                                            "layout": {
-                                                "x_anchor": "left",
-                                                "y_anchor": "top",
-                                                "absolute": false,
-                                                "x_offset": 0,
-                                                "y_offset": 0
-                                            }
-                                        }
-                                    },
-                                    "layout": {
-                                        "priority": 1,
-                                        "padding": [0, 30, 0, 0]
-                                    }
-                                },
-                                "tutorial": {
-                                    "type": "Button",
-                                    "format": {
-                                        "type": "Anchored"
-                                    },
-                                    "data": {
-                                        "anchor": [0.5, 0.5],
-                                        "size": [649, 180],
-                                        "angle": 0,
-                                        "position": [325, 502],
-                                        "visible": true,
-                                        "upnode": "up"
-                                    },
-                                    "children": {
-                                        "up": {
-                                            "type": "Node",
-                                            "format": {
-                                                "type": "Anchored"
-                                            },
-                                            "data": {
-                                                "anchor": [0, 1],
-                                                "size": [650, 180],
-                                                "angle": 0,
-                                                "position": [0.5, 0],
-                                                "visible": true
-                                            },
-                                            "children": {
-                                                "button": {
-                                                    "type": "Image",
-                                                    "data": {
-                                                        "texture": "button",
-                                                        "anchor": [0.5, 0.5],
-                                                        "size": [650, 180],
-                                                        "angle": 0,
-                                                        "position": [0, 0],
-                                                        "visible": true
-                                                    },
-                                                    "layout": {
-                                                        "x_anchor": "fill",
-                                                        "y_anchor": "fill",
-                                                        "absolute": false,
-                                                        "x_offset": 0,
-                                                        "y_offset": 0
-                                                    }
-                                                },
-                                                "text": {
-                                                    "type": "Label",
-                                                    "data": {
-                                                        "anchor": [0.5, 0.5],
-                                                        "size": [394, 146],
-                                                        "position": [129, 8],
-                                                        "angle": 0,
-                                                        "visible": true,
-                                                        "font": "trade windsRegular95",
-                                                        "text": "Tutorial",
-                                                        "foreground": "#431d04ff",
-                                                        "background": "#00000000",
-                                                        "padding": [0, 0, 0, 0],
-                                                        "valign": "middle",
-                                                        "halign": "center"
-                                                    },
-                                                    "children": {},
-                                                    "layout": {
-                                                        "x_anchor": "center",
-                                                        "y_anchor": "middle",
-                                                        "absolute": false,
-                                                        "x_offset": 0,
-                                                        "y_offset": -0.15
-                                                    }
-                                                }
-                                            },
-                                            "layout": {
-                                                "x_anchor": "left",
-                                                "y_anchor": "top",
-                                                "absolute": false,
-                                                "x_offset": 0,
-                                                "y_offset": 0
-                                            }
-                                        }
-                                    },
-                                    "layout": {
-                                        "priority": 2,
-                                        "padding": [0, 0, 0, 0]
-                                    }
-                                }
-                            },
-                            "layout": {
-                                "x_anchor": "center",
-                                "y_anchor": "middle",
-                                "absolute": false,
-                                "x_offset": 0,
-                                "y_offset": 0
-                            }
-                        }
-                    },
-                    "layout": {
-                        "x_anchor": "left",
-                        "y_anchor": "middle",
-                        "absolute": false,
-                        "x_offset": 0.075,
-                        "y_offset": 0
-                    }
-                }
+        "title screen" : {
+            "type"      : "Widget",
+            "data"   : {
+                "key"     : "menu scene"
             }
         },
-        "pause": {
-            "type": "Node",
-            "format": {
-                "type": "Anchored"
-            },
-            "data": {
-                "anchor": [0, 0],
-                "size": [1280, 720],
-                "angle": 0,
-                "position": [0, 0],
-                "visible": true
-            },
-            "children": {
-                "dim": {
-                    "type": "Polygon",
-                    "data": {
-                        "anchor": [0, 0],
-                        "size": [1280, 720],
-                        "angle": 0,
-                        "position": [0, 0],
-                        "visible": true,
-                        "color": "#000000aa"
-                    },
-                    "layout": {
-                        "x_anchor": "fill",
-                        "y_anchor": "fill",
-                        "absolute": false,
-                        "x_offset": 0,
-                        "y_offset": 0
-                    }
-                },
-                "buttons": {
-                    "type": "Node",
-                    "format": {
-                        "type"   : "Grid",
-                        "width"  : 2,
-                        "height" : 2
-                    },
-                    "data" : {
-                        "anchor" : [0.5,0.5],
-                        "size":  [600,400],
-                        "position": [0, 0]
-                    },
-                    "children": {
-                        "resume": {
-                            "type": "Widget",
-                            "data": {
-                                "key": "uibutton",
-                                "variables": {
-                                    "size": [150, 150],
-                                    "anchor": [0.5,0.5],
-                                    "texture": "resume icon"
-                                }
-                            },
-                            "layout": {
-                                "x_index": 0,
-                                "y_index": 1,
-                                "x_anchor": "center",
-                                "y_anchor": "middle"
-                            }
-                        },
-                        "restart": {
-                            "type": "Widget",
-                            "data": {
-                                "key": "uibutton",
-                                "variables": {
-                                    "size": [150, 150],
-                                    "anchor": [0.5,0.5],
-                                    "texture": "restart icon"
-                                }
-                            },
-                            "layout": {
-                                "x_index": 1,
-                                "y_index": 1,
-                                "x_anchor": "center",
-                                "y_anchor": "middle"
-                            }
-                        },
-                        "settings": {
-                            "type": "Widget",
-                            "data": {
-                                "key": "uibutton",
-                                "variables": {
-                                    "size": [150, 150],
-                                    "anchor": [0.5,0.5],
-                                    "texture": "settings icon"
-                                }
-                            },
-                            "layout": {
-                                "x_index": 0,
-                                "y_index": 0,
-                                "x_anchor": "center",
-                                "y_anchor": "middle"
-                            }
-                        },
-                        "exit": {
-                            "type": "Widget",
-                            "data": {
-                                "key": "uibutton",
-                                "variables": {
-                                    "size": [150, 150],
-                                    "anchor": [0.5,0.5],
-                                    "texture": "exit icon"
-                                }
-                            },
-                            "layout": {
-                                "x_index": 1,
-                                "y_index": 0,
-                                "x_anchor": "center",
-                                "y_anchor": "middle"
-                            }
-                        }
-                    },
-                    "layout" : {
-                        "x_anchor" : "center",
-                        "y_anchor" : "middle"
-                    }
-                }
-            },
-            "layout" : {
-                "x_anchor" : "center",
-                "y_anchor" : "middle"
+        "pause" : {
+            "type"      : "Widget",
+            "data"   : {
+                "key"     : "pause scene"
             }
         },
-        "game over": {
-            "type": "Node",
-            "format": {
-                "type": "Float",
-                "orientation": "vertical",
-                "x_alignment": "center",
-                "y_alignment": "middle"
-            },
-            "children": {
-                "win": {
-                    "type": "Label",
-                    "data": {
-                        "anchor": [0.5, 0.5],
-                        "size": [900, 300],
-                        "position": [0, 0],
-                        "angle": 0,
-                        "visible": true,
-                        "font": "trade windsRegular150",
-                        "text": "VICTORY!",
-                        "foreground": "#008000",
-                        "background": "#000000",
-                        "padding": [0, 0, 0, 0],
-                        "valign": "middle",
-                        "halign": "center"
-                    },
-                    "children": {},
-                    "layout": {
-                        "priority": 0,
-                        "padding": [0, 0, 0, 0]
-                    }
-                },
-                "lose": {
-                    "type": "Label",
-                    "data": {
-                        "anchor": [0.5, 0.5],
-                        "size": [900, 300],
-                        "position": [0, 0],
-                        "angle": 0,
-                        "visible": true,
-                        "font": "trade windsRegular150",
-                        "text": "DEFEAT.",
-                        "foreground": "#ff0000",
-                        "background": "#000000",
-                        "padding": [0, 0, 0, 0],
-                        "valign": "middle",
-                        "halign": "center"
-                    },
-                    "children": {},
-                    "layout": {
-                        "priority": 0,
-                        "padding": [0, 0, 0, 0]
-                    }
-                }
+        "game ui" : {
+            "type"      : "Widget",
+            "data"   : {
+                "key"     : "game scene"
             }
         },
-        "game ui": {
-            "type": "Node",
-            "format": {
-                "type": "Float",
-                "x_alignment": "center",
-                "y_alignment": "middle"
-            },
-            "data": {
-                "anchor": [0, 0],
-                "size": [1280, 720],
-                "angle": 0,
-                "position": [0, 0],
-                "visible": true
-            },
-            "children": {
-                "left": {
-                    "type": "Node",
-                    "format": {
-                        "type": "Float",
-                        "orientation": "horizontal",
-                        "x_alignment": "left",
-                        "y_alignment": "top"
-                    },
-                    "children": {
-                        "wizards": {
-                            "type": "Widget",
-                            "data": {
-                                "key": "wizard",
-                                "variables": {
-                                }
-                            },
-                            "layout": {
-                                "priority": 0,
-                                "padding": [40, 0, 0, 40]
-                            }
-                        },
-                        "number": {
-                            "type": "Label",
-                            "data": {
-                                "anchor": [0, 1],
-                                "size": [200, 150],
-                                "position": [0, 0],
-                                "angle": 0,
-                                "visible": true,
-                                "font": "trade windsRegular95",
-                                "text": "",
-                                "foreground": "#ffffff",
-                                "background": "#000000aa",
-                                "padding": [0, 0, 0, 0],
-                                "valign": "middle",
-                                "halign": "center"
-                            },
-                            "children": {},
-                            "layout": {
-                                "priority": 0,
-                                "padding": [1, 0, 0, 40]
-                            }
-                        }
-                    }
-                },
-                "middle": {
-                    "type": "Node",
-                    "format": {
-                        "type": "Float",
-                        "orientation": "horizontal",
-                        "x_alignment": "center",
-                        "y_alignment": "top"
-                    },
-                    "children": {
-                        "wave": {
-                            "type": "Label",
-                            "data": {
-                                "anchor": [0.5, 1],
-                                "size": [300, 100],
-                                "position": [0, 0],
-                                "angle": 0,
-                                "visible": true,
-                                "font": "trade windsRegular50",
-                                "text": "",
-                                "foreground": "#ffffff",
-                                "background": "#000000",
-                                "padding": [0, 0, 0, 10],
-                                "valign": "middle",
-                                "halign": "center"
-                            },
-                            "children": {},
-                            "layout": {
-                                "priority": 0,
-                                "padding": [0, 0, 10, 0]
-                            }
-                        },
-                        "enemies": {
-                            "type": "Label",
-                            "data": {
-                                "anchor": [0.5, 1],
-                                "size": [350, 100],
-                                "position": [0, 0],
-                                "angle": 0,
-                                "visible": true,
-                                "font": "trade windsRegular50",
-                                "text": "",
-                                "foreground": "#ff0000",
-                                "background": "#000000",
-                                "padding": [0, 0, 0, 10],
-                                "valign": "middle",
-                                "halign": "center"
-                            },
-                            "children": {},
-                            "layout": {
-                                "priority": 0,
-                                "padding": [10, 0, 0, 0]
-                            }
-                        }
-                    }
-                },
-                "right": {
-                    "type": "Node",
-                    "format": {
-                        "type": "Float",
-                        "orientation": "horizontal",
-                        "x_alignment": "right",
-                        "y_alignment": "top"
-                    },
-                    "children": {
-                        "pause": {
-                            "type": "Widget",
-                            "data": {
-                                "key": "uibutton",
-                                "variables": {
-                                    "size": [150, 150],
-                                    "anchor": [1,1],
-                                    "texture": "pause icon"
-                                }
-                            },
-                            "layout": {
-                                "priority": 0,
-                                "padding": [0, 0, 40, 40]
-                            }
-                        }
-                    }
-                }
+        "win" : {
+            "type"      : "Widget",
+            "data"   : {
+                "key"     : "win scene"
+            }
+        },
+        "lose" : {
+            "type"      : "Widget",
+            "data"   : {
+                "key"     : "lose scene"
+            }
+        },
+        "settings" : {
+            "type"      : "Widget",
+            "data"   : {
+                "key"     : "settings scene"
             }
         }
     }

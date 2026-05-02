@@ -33,7 +33,7 @@ private:
     };
     vector<OceanCard> _waveCards;
     
-    shared_ptr<scene2::SpriteNode> _ship;
+    shared_ptr<scene2::SceneNode> _ship;
     float _screen_width;
     float _angle_max;
     float _angle_step;

@@ -57,7 +57,7 @@ bool PauseScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
             _menuButton->setVisible(true);
             
             _menuButton->addListener([this](const std::string &name, bool down){
-                
+                if (!down) _settingsOn = true;
             });
         }
         _exitButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("pause.buttons.exit"));

@@ -50,6 +50,11 @@ void SeacastApp::onStartup() {
 
     _level = JsonReader::alloc("json/Ocean Map 1.json")->readJson();
     _wave  = JsonReader::alloc("json/level.json")->readJson();
+    
+    std::string path = cugl::Application::get()->getSaveDirectory() + "settings.json";
+    
+    //Initialize the settings json on first open
+    _savedSettings  = cugl::filetool::file_exists(path) ? JsonReader::alloc(path)->readJson() : JsonReader::alloc("json/default_settings.json")->readJson();;
 
     _scene  = State::LOADING;
     _loaded = false;
@@ -89,7 +94,7 @@ void SeacastApp::update(float dt) {
 
     } else if (!_loaded) {
         if (!_menusInitd){
-            _settings.init(_assets);
+            _settings.init(_assets, _savedSettings);
             _settings.setSpriteBatch(_batch);
             
             _pause.init(_assets);
@@ -98,13 +103,13 @@ void SeacastApp::update(float dt) {
             _menu.init(_assets);
             _menu.setSpriteBatch(_batch);
             _menu.setActive(true);
-            _menu.open();
             _menusInitd = true;
         }
         _loading.update(dt);
         _loaded = _loading.isFaded();
         if (_loaded){
             _loading.dispose();
+            _menu.open();
             _scene = MENU;
         }
     } else {
@@ -116,12 +121,14 @@ void SeacastApp::update(float dt) {
                     if (_menu.settingsOpen()) {
                         if (!_settings.isActive()) {
                             _settings.setActive(true);
+                            _settings.open();
                         }
-                        CULog("menu settings");
+                        //CULog("menu settings");
                         _settings.update(dt);
 
                         if (!_settings.isOpen()) {
                             _settings.setActive(false);
+                            _settings.update(dt);
                             _menu.setSettingsOpen(false);
                         }
                     }
@@ -142,17 +149,19 @@ void SeacastApp::update(float dt) {
 
             case GAME:
                 if (_game.isOpen() && _game.isPaused()) {
-                    CULog("game paused");
+                    //CULog("game paused");
 
                     if (_pause.settingsOpen()) {
                         if (!_settings.isActive()) {
+                            _settings.open();
                             _settings.setActive(true);
                         }
-                        CULog("game settings");
+                        //CULog("game settings");
                         _settings.update(dt);
 
                         if (!_settings.isOpen()) {
                             _settings.setActive(false);
+                            _settings.update(dt);
                             _pause.setSettingsOpen(false);
                         }
                     } else {

@@ -1,0 +1,95 @@
+{
+    "variables" : {
+    },
+    "contents": {
+        "type": "Node",
+        "format": {
+            "type"   : "Float",
+            "orientation" : "horizontal"
+        },
+        "data" : {
+            "anchor" : [0,0.5],
+            "size":  [500,100],
+            "position": [0, 0]
+        },
+        "children": {
+            "mute": {
+                "type": "Widget",
+                "data": {
+                    "key": "uibutton",
+                    "variables": {
+                        "size": [100, 100],
+                        "anchor": [0,0.5],
+                        "up": "volume icon",
+                        "down": "mute icon",
+                        "toggle": true
+                    }
+                },
+                "layout": {
+                    "priority": 0,
+                    "padding": [0, 0, 20, 0],
+                    "x_anchor": "center",
+                    "y_anchor": "middle",
+                    "x_index": 0,
+                    "y_index": 0
+                }
+            },
+            "bar"  : {
+                "type"   : "Slider",
+                "format" : {
+                    "type" : "Anchored",
+                    "x_alignment" : "center",
+                    "y_alignment" : "middle"
+                },
+                "data"   : {
+                    "bounds" : [0,20,300,0],
+                    "size"   : [300, 60],
+                    "range"  : [0.0,1.0],
+                    "value"  : 1.0,
+                    "tick"   : 0.01,
+                    "snap"   : true,
+                    "anchor" : [0.5,0.5],
+                    "path"   : "track",
+                    "knob"   : "handle"
+                },
+                "children": {
+                  "track": {
+                      "type": "Image",
+                      "data": {
+                          "texture": "bar",
+                          "size": [300, 60],
+                          "position": [0, 20],
+                          "anchor" : [0,0.5]
+                      }
+                  },
+                  "handle": {
+                      "type": "Widget",
+                      "data": {
+                          "key": "uibutton",
+                          "variables": {
+                              "position": [0, 0],
+                              "size": [75, 75],
+                              "up": "knob",
+                              "down": "knob"
+                          }
+                      }
+                  }
+                },
+                "layout" : {
+                    "x_anchor" : "center",
+                    "y_anchor" : "middle",
+                    "absolute" : false,
+                    "x_index": 1,
+                    "y_index": 0
+                }
+            }
+        },
+        "layout" : {
+            "x_anchor" : "left",
+            "y_anchor" : "middle",
+            "padding": [0, 0, 0, 0]
+        }
+    }
+}
+
+

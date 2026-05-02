@@ -2,8 +2,10 @@
     "variables" : {
         "size"   : ["data", "size"],
         "anchor" : ["data", "anchor"],
-        "texture"  : ["children","up","data","texture"],
-        "position": ["data", "position"]
+        "up"  : ["children","up","data","texture"],
+        "down"  : ["children","down","data","texture"],
+        "position": ["data", "position"],
+        "toggle": ["data", "toggle"]
     },
     "contents": {
         "type"   : "Button",
@@ -12,17 +14,29 @@
         },
         "data"   : {
             "upnode"  : "up",
+            "downnode"  : "down",
             "anchor"  : [0.5,0.5],
             "size"    : [60, 60],
-            "position": [0,0]
+            "position": [0,0],
+            "toggle": false
         },
         "children": {
             "up" : {
-                "type" : "NinePatch",
+                "type" : "Image",
                 "data": {
                     "texture":  "pause",
-                    "anchor"   : [0.5, 0.5],
-                    "interior" : [0,0,0,0]
+                    "anchor"   : [0.5, 0.5]
+                },
+                "layout" : {
+                    "x_anchor" : "fill",
+                    "y_anchor" : "fill"
+                }
+            },
+            "down" : {
+                "type" : "Image",
+                "data": {
+                    "texture":  "pause",
+                    "anchor"   : [0.5, 0.5]
                 },
                 "layout" : {
                     "x_anchor" : "fill",

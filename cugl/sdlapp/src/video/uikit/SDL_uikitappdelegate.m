@@ -27,8 +27,6 @@
 #import "SDL_uikitappdelegate.h"
 #import "SDL_uikitmodes.h"
 #import "SDL_uikitwindow.h"
-@import FirebaseCore;
-
 
 #include "../../events/SDL_events_c.h"
 
@@ -413,9 +411,7 @@ static UIImage *SDL_LoadLaunchImageNamed(NSString *name, int screenh)
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
-    
-[FIRApp configure];
-   
+       
     
     NSBundle *bundle = [NSBundle mainBundle];
 

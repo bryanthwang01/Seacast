@@ -48,13 +48,18 @@ bool LoadScene::init(const std::shared_ptr<cugl::AssetManager>& assets, const st
     _percent->setVisible(false);
     
     std::shared_ptr<graphics::Texture> wave = assets->get<cugl::graphics::Texture>("loading wave");
+    int numWaves = 5;
+    float height = (2*dimen.height/3)/(numWaves/2);
+    float scale = height / wave->getHeight();
     float hGap = dimen.width*0.2;
-    float vGap = wave->getHeight()/2.5;
-    for (int i = 4; i >= 0; i--){
+    float vGap = scale*wave->getHeight()/2.5;
+    
+    for (int i = numWaves-1; i >= 0; i--){
         std::shared_ptr<scene2::SpriteNode> node = scene2::SpriteNode::allocWithSheet(wave, 1, 1);
         node->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
         float x = hGap * i;
         x = i % 2 == 1 ? x : -x;
+        node->setScale(scale);
         node->setPosition(x, (vGap * i)-vGap);
         addChild(node);
         OceanCard card;
@@ -72,6 +77,7 @@ bool LoadScene::init(const std::shared_ptr<cugl::AssetManager>& assets, const st
             addChild(_ship);
         }
     }
+    wave = nullptr;
     _loading.start();
     
     return true;
@@ -134,6 +140,7 @@ void LoadScene::dispose() {
     {
         card.node = nullptr;
     }
+    _waveCards.clear();
     _ship = nullptr;
     Scene2::dispose();
 }

@@ -49,20 +49,27 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
 
     Size dimen = getSize();
 
-    std::shared_ptr<scene2::SceneNode> gameoverScene = _assets->get<scene2::SceneNode>("game over");
-    if (gameoverScene != nullptr)
+    std::shared_ptr<scene2::SceneNode> win = _assets->get<scene2::SceneNode>("win");
+    if (win != nullptr)
     {
-        gameoverScene->setContentSize(dimen);
-        gameoverScene->doLayout();
-        addChild(gameoverScene);
-
-        _winMessage = std::dynamic_pointer_cast<scene2::Label>(
-            gameoverScene->getChildByName("win"));
+        win->setContentSize(dimen);
+        win->doLayout();
+        addChild(win);
+        
+        _winMessage = std::dynamic_pointer_cast<scene2::Label>(win->getChildByName("win"));
         if (_winMessage != nullptr)
             _winMessage->setVisible(false);
-
+    }
+    
+    std::shared_ptr<scene2::SceneNode> lose = _assets->get<scene2::SceneNode>("lose");
+    if (lose != nullptr)
+    {
+        lose->setContentSize(dimen);
+        lose->doLayout();
+        addChild(lose);
+        
         _loseMessage = std::dynamic_pointer_cast<scene2::Label>(
-            gameoverScene->getChildByName("lose"));
+            lose->getChildByName("lose"));
         if (_loseMessage != nullptr)
             _loseMessage->setVisible(false);
     }

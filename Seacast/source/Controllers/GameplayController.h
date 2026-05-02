@@ -251,6 +251,9 @@ private:
 
     std::shared_ptr<cugl::graphics::Texture> _indicatorTexture;
     std::shared_ptr<cugl::graphics::Texture> _bellTexture;
+    
+    std::shared_ptr<cugl::graphics::Texture> _explosionTexture;
+
 
     cugl::Size _worldSize; // Physics units
 
