@@ -35,12 +35,7 @@ public:
     
     void setPosition(const Vec2& position);
     
-    /**
-     * Draws this wizard on the screen.
-     *
-     * @param batch     The sprite batch to draw to
-     */
-    //void draw(const shared_ptr<graphics::SpriteBatch>& batch);
+    void dispose();
 };
 
 #endif

@@ -182,9 +182,11 @@ void GameScene::resume()
 #pragma mark -
 #pragma mark Gameplay Handling
 
-void GameScene::preUpdate(float dt)
+void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
 {
     _gameplayController.update(dt);
+    _gameplayController.setMusicVolume(musicVolume);
+    _gameplayController.setSFXVolume(sfxVolume);
 
     //Pause button
     if (!_pauseButton->isActive())

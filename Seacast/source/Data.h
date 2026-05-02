@@ -177,7 +177,7 @@ constexpr float BOMB_ANIMATION_SPEED = 0.1f;
 constexpr int EAGLE_ROWS = 3;
 constexpr int EAGLE_COLS = 3;
 constexpr int EAGLE_FRAMES = 7;
-constexpr float EAGLE_ANIMATION_SPEED = 0.2f;
+constexpr float EAGLE_ANIMATION_SPEED = 0.15f;
 
 
 constexpr int SHARK_ROWS = 1;

@@ -14,6 +14,7 @@
 #include "DeckController.h"
 #include "../Data.h"
 
+
 class GameplayController
 {
 private:
@@ -85,6 +86,8 @@ public:
     bool iceIsCast() {return _iceCast; }
     bool isShipDisplaced() {return _playerShip->getPosition().x != _playerSpawnPosition.x; }
     bool wizardIsRescued() {return _wizardRescued; }
+    void setMusicVolume(float volume){_musicVolume = volume;};
+    void setSFXVolume(float volume){_sfxVolume = volume;};
     
 private:
 
@@ -115,6 +118,8 @@ private:
     // Values for the bell ringing
     float _bellRingRate;
     float _bellCooldown;
+    
+    
 
     void setWorldNode(const std::shared_ptr<scene2::SceneNode>& node);
 
@@ -270,10 +275,15 @@ private:
     /** The audio buffers*/
     std::vector<std::shared_ptr<cugl::audio::Sound>> _buffer;
     
+    float _musicVolume;
+    float _sfxVolume;
+    std::shared_ptr<cugl::AssetManager> _assets;
+    
     /** Boolean for tutorial*/
     bool _forceCast;
     bool _iceCast;
     bool _wizardRescued;
+    
 };
 
 #endif

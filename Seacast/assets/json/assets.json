@@ -132,10 +132,65 @@
         }
     },
     "sounds" : {
+        "menu" : {
+            "type": "sample",
+            "file": "sounds/game1.ogg",
+            "stream": true
+        },
         "game track 1" : {
             "type": "sample",
             "file": "sounds/game1.ogg",
             "stream": true
+        },
+        "ocean" : {
+            "type": "sample",
+            "file": "sounds/game1.ogg",
+            "stream": true
+        },
+        "win" : {
+            "type": "sample",
+            "file": "sounds/bell.wav",
+            "stream": false
+        },
+        "lose" : {
+            "type": "sample",
+            "file": "sounds/bell.wav",
+            "stream": false
+        },
+        "bell" : {
+            "type": "sample",
+            "file": "sounds/bell.wav",
+            "stream": false
+        },
+        "crash" : {
+            "type": "sample",
+            "file": "sounds/bell.wav",
+            "stream": false
+        },
+        "caw" : {
+            "type": "sample",
+            "file": "sounds/bell.wav",
+            "stream": false
+        },
+        "scream" : {
+            "type": "sample",
+            "file": "sounds/bell.wav",
+            "stream": false
+        },
+        "explosion" : {
+            "type": "sample",
+            "file": "sounds/bell.wav",
+            "stream": false
+        },
+        "help" : {
+            "type": "sample",
+            "file": "sounds/bell.wav",
+            "stream": false
+        },
+        "yay" : {
+            "type": "sample",
+            "file": "sounds/bell.wav",
+            "stream": false
         }
     },
     "widgets": {

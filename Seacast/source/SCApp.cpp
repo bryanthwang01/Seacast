@@ -62,7 +62,7 @@ void SeacastApp::onStartup() {
     _loading.setSpriteBatch(_batch);
     _loading.init(_assets, "json/assets.json");
     
-//    AudioEngine::start();
+    AudioEngine::start();
 //    AudioEngine::get()->getMusicQueue()->setListener([this](const std::string id, bool succes) {
 //            });
 //            AudioEngine::get()->setListener([this](const std::string key, bool succes) {
@@ -79,14 +79,25 @@ void SeacastApp::onShutdown() {
     _pause.dispose();
     _assets = nullptr;
     _batch  = nullptr;
+    
+    _level = nullptr;
+    _wave = nullptr;
+    
+    _savedSettings = nullptr;
 
+    // Shutdown input
+#ifdef CU_TOUCH_SCREEN
+    Input::deactivate<Touchscreen>();
+#else
     Input::deactivate<Mouse>();
-    //AudioEngine::stop();
+#endif
+    
+    AudioEngine::stop();
     Application::onShutdown();
 }
 
-void SeacastApp::onSuspend() {}//AudioEngine::get()->pause();}
-void SeacastApp::onResume()  {}//AudioEngine::get()->resume();}
+void SeacastApp::onSuspend() {AudioEngine::get()->pause();}
+void SeacastApp::onResume()  {AudioEngine::get()->resume();}
 
 void SeacastApp::update(float dt) {
     if (!_loading.isComplete()) {
@@ -241,7 +252,7 @@ void SeacastApp::preUpdate(float dt) {
         return;
     }
 
-    _game.preUpdate(dt);
+    _game.preUpdate(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
 }
 
 void SeacastApp::fixedUpdate(Uint64 step) {

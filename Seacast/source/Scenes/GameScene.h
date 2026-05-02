@@ -4,6 +4,8 @@
 #include <cugl/cugl.h>
 #include <vector>
 #include "../Controllers/GameplayController.h"
+#include "SettingsScene.h"
+
 
 using namespace cugl;
 using namespace std;
@@ -71,7 +73,7 @@ public:
 
 #pragma mark -
 #pragma mark Gameplay Handling
-    void preUpdate(float dt);
+    void preUpdate(float dt, float musicVolume, float sfxVolume);
     void fixedUpdate(Uint64 step);
     void postUpdate(float remain);
     void render() override;

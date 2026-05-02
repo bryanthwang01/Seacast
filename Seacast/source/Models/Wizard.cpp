@@ -37,3 +37,7 @@ void Wizard::update(float dt) {
     }
     _node->setFrame(_currFrame);
 }
+
+void Wizard::dispose(){
+    _node = nullptr;
+}

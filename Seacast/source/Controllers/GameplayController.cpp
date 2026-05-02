@@ -53,6 +53,7 @@ GameplayController::GameplayController() {}
 
 void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &assets)
 {
+    _assets = assets;
     _oceanTexture = assets->get<cugl::graphics::Texture>("horizon");
     _oceanCardTexture = assets->get<cugl::graphics::Texture>("ocean card");
     _shadowTexture = assets->get<cugl::graphics::Texture>("shadow");
@@ -288,7 +289,7 @@ void GameplayController::reset()
     //_deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
 
     _deckController = std::make_shared<DeckController>();
-    _deckController->init(_screenSize, _inputController, 5, _deckWizardTexture, _deckTexture, _deckTopTexture, _bellTexture);
+    _deckController->init(_screenSize, _inputController, 5, _assets);
     _deckController->preUpdate(0);
     _hud->addChild(_deckController->getNode());
 
@@ -1294,7 +1295,7 @@ void GameplayController::updateThreatDetection(float dt)
         // TODO: add bell sound here
 
         _bellCooldown = 3.0f;
-        _deckController->ringBell();
+        _deckController->ringBell(_sfxVolume);
     }
 }
 

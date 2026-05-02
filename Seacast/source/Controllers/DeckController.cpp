@@ -6,6 +6,7 @@
 
 using namespace cugl;
 using namespace std;
+using namespace audio;
 
 #pragma mark Constructors
 /**
@@ -40,20 +41,16 @@ _numTime(0){
  * @param deckTopTexture       The spritesheet for the deck stars.
  */
 
-void DeckController::init(Size screenSize, std::shared_ptr<InputController> input, int num, 
-    std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture, 
-    std::shared_ptr<cugl::graphics::Texture> bellTexture) {
-
+void DeckController::init(Size screenSize, std::shared_ptr<InputController> input, int num, const std::shared_ptr<cugl::AssetManager> &assets) {
+    
     _screenSize = screenSize;
     _wizardRadius = (screenSize.height * 0.15) / 2;
     _input = input;
 
-    _wizardTexture = wizardTexture;
-    _deckTexture = deckTexture;
-    _deckTopTexture = deckTopTexture;
+    _wizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
 
     _node = scene2::SceneNode::allocWithBounds(screenSize);
-    auto bg = scene2::PolygonNode::allocWithTexture(_deckTexture);
+    auto bg = scene2::PolygonNode::allocWithTexture(assets->get<cugl::graphics::Texture>("deck"));
     bg->setContentSize(screenSize);
     _node->addChild(bg);
     
@@ -62,15 +59,17 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     // Initialize the bell
     _bellRadius = _wizardRadius * 1.5f;
     _bellPos = Vec2(screenSize.width / 2.0f, screenSize.height * 0.95f - _bellRadius);
-    _bellNode = scene2::SpriteNode::allocWithSheet(bellTexture, 9, 9, 77);
+    _bellNode = scene2::SpriteNode::allocWithSheet(assets->get<cugl::graphics::Texture>("bell"), 9, 9, 77);
     _bellNode->setAnchor(Vec2::ANCHOR_CENTER);
     _bellNode->setPosition(_bellPos);
-    float bellFrameWidth = bellTexture->getWidth() / 9.0f; // Get width of one of the cells
+    float bellFrameWidth = _bellNode->getWidth(); // Get width of one of the cells
     _bellNode->setScale((_bellRadius * 2.0f) / bellFrameWidth);
     _bellNode->setFrame(0);
     _isBellRinging = false;
     _bellFrame = 0.0f;
     _node->addChild(_bellNode);
+    
+    _bellSFX = assets->get<cugl::audio::Sound>("bell");
 
     for (int i = 0; i < num; i++) {
         addWizard();
@@ -80,13 +79,11 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     _animationSpeed = 0.1f;
     _currFrame = 0;
     
-    _topNode = scene2::SpriteNode::allocWithSheet(deckTopTexture, 1, 1);
+    _topNode = scene2::SpriteNode::allocWithSheet(assets->get<cugl::graphics::Texture>("deck top"), 1, 1);
     
-    float w = deckTopTexture->getWidth()/1;
-    float h = deckTopTexture->getHeight()/1;
     _topNode->setAnchor(Vec2::ANCHOR_CENTER);
     _topNode->setPosition(screenSize/2);
-    _topNode->setScale(screenSize.width/w, screenSize.height/h);
+    _topNode->setScale(screenSize.width/_topNode->getWidth(), screenSize.height/_topNode->getHeight());
     _topNode->setFrame(_currFrame);
     
     _node->addChild(_topNode);
@@ -96,8 +93,22 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
  * Disposes this deck controller
  */
 void DeckController::dispose(){
+    _node = nullptr;
+    _input = nullptr;
+    _wizardTexture = nullptr;
+    _topNode = nullptr;
+    _bellNode = nullptr;
+    _bellSFX = nullptr;
+    for (auto &w : _wizards)
+    {
+        w->dispose();
+    }
+    for (auto &w : _dyingWizards)
+    {
+        w.wiz->dispose();
+    }
     _wizards.clear();
-    
+    _dyingWizards.clear();
 }
 
 void DeckController::setBounds(Size bound) {
@@ -472,9 +483,10 @@ vector<int> DeckController::getSpellNums(){
     return nums;
 }
 
-void DeckController::ringBell() {
+void DeckController::ringBell(float volume) {
     if (!_isBellRinging) {
         _isBellRinging = true;
+        AudioEngine::get()->play("bell", _bellSFX, false, volume, true);
         _bellFrame = 0.0f;
         _bellNode->setFrame(0);
     }

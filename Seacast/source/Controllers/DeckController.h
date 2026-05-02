@@ -59,15 +59,15 @@ private:
     std::unordered_map<int, int> _grabbedWizards; // TouchID -> Wizard Index
     
     std::shared_ptr<cugl::graphics::Texture> _wizardTexture;
-    std::shared_ptr<cugl::graphics::Texture> _deckTexture;
-    std::shared_ptr<cugl::graphics::Texture> _deckTopTexture;
-    std::shared_ptr<scene2::SpriteNode> _topNode;
 
+    std::shared_ptr<scene2::SpriteNode> _topNode;
     std::shared_ptr<cugl::scene2::SpriteNode> _bellNode;
     cugl::Vec2 _bellPos;
     float _bellRadius;
     float _bellFrame;
     bool _isBellRinging;
+    
+    std::shared_ptr<cugl::audio::Sound> _bellSFX;
     
     float _animationSpeed;
     float _currFrame;
@@ -102,9 +102,7 @@ public:
      */
     //void init(std::shared_ptr<InputController> input, int num, std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture);
 
-    void init(Size screenSize, std::shared_ptr<InputController> input, int num, 
-        std::shared_ptr<cugl::graphics::Texture> wizardTexture, std::shared_ptr<cugl::graphics::Texture> deckTexture, std::shared_ptr<cugl::graphics::Texture> deckTopTexture, 
-        std::shared_ptr<cugl::graphics::Texture> bellTexture);
+    void init(Size screenSize, std::shared_ptr<InputController> input, int num, const std::shared_ptr<cugl::AssetManager> &assets);
 
     /**
      * Sets the regoins of the deck which counts wizards for certain spells.
@@ -186,7 +184,7 @@ public:
     void setOpen(bool open) { _open = open; };
 
     // Initiate bell ringing
-    void ringBell();
+    void ringBell(float volume);
 
 //#pragma mark Visual
     /**
