@@ -123,20 +123,14 @@
                         },
                         "children": {
                             "title": {
-                                "type": "Label",
+                                "type": "Image",
                                 "data": {
+                                    "texture": "title",
                                     "anchor": [0.5, 0.5],
-                                    "size": [650, 154],
-                                    "position": [325, 95],
+                                    "size": [599, 124],
                                     "angle": 0,
-                                    "visible": true,
-                                    "font": "trade windsRegular150",
-                                    "text": "Seacast",
-                                    "foreground": "#b52804ff",
-                                    "background": "#00000000",
-                                    "padding": [0, 0, 0, 0],
-                                    "valign": "middle",
-                                    "halign": "center"
+                                    "position": [0, 0],
+                                    "visible": true
                                 },
                                 "children": {},
                                 "layout": {

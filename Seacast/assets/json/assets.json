@@ -1,112 +1,115 @@
 {
     "textures": {
-        "button": {
-            "file": "textures/button.png"
-        },
-        "title background": {
-            "file": "textures/title_background.png"
-        },
-        "title ship": {
-            "file": "textures/title_ship.png"
-        },
-        "joystick_inside": {
-            "file": "textures/Joystick_inside.png"
-        },
-        "joystick_outside": {
-            "file": "textures/Joystick_outside.png"
-        },
-        "horizon": {
-            "file": "textures/horizon.png"
-        },
-        "ocean card": {
-            "file": "textures/ocean_card.png"
-        },
         "shadow": {
             "file": "textures/shadow.png"
         },
-        "deck wizard": {
-            "file": "textures/deck_wizard.png"
+        "horizon": {
+            "file": "textures/backgrounds/horizon.png"
         },
-        "swimming wizard": {
-            "file": "textures/swimming_wizard.png"
-        },
-        "player ship": {
-            "file": "textures/player_ship.png"
-        },
-        "enemy ship": {
-            "file": "textures/enemy_ship.png"
-        },
-        "bomb ship": {
-            "file": "textures/bomb_ship.png"
-        },
-        "eagle": {
-            "file": "textures/eagle.png"
+        "ocean card": {
+            "file": "textures/backgrounds/ocean_card.png"
         },
         "deck": {
-            "file": "textures/deck_background.png"
+            "file": "textures/backgrounds/deck_background.png"
         },
         "deck top": {
-            "file": "textures/deck_stars.png"
+            "file": "textures/backgrounds/deck_stars.png"
         },
-        "force field": {
-            "file": "textures/force.png"
+        "enemy ship": {
+            "file": "textures/enemies/enemy_ship.png"
         },
-        "huge wave": {
-            "file": "textures/huge_wave.png"
+        "bomb ship": {
+            "file": "textures/enemies/bomb_ship.png"
         },
-        "ice field temp": {
-            "file": "textures/iceberg.png"
+        "eagle": {
+            "file": "textures/enemies/eagle.png"
         },
         "cannonball": {
-            "file": "textures/cannonball.png"
-        },
-        "obstacle": {
-            "file": "textures/obstacle.png"
-        },
-        "pause icon": {
-            "file": "textures/pause.png"
-        },
-        "resume icon": {
-            "file": "textures/resume.png"
-        },
-        "settings icon": {
-            "file": "textures/settings.png"
-        },
-        "restart icon": {
-            "file": "textures/restart.png"
-        },
-        "exit icon": {
-            "file": "textures/exit.png"
-        },
-        "close icon": {
-            "file": "textures/close.png"
-        },
-        "volume icon": {
-            "file": "textures/volume.png"
-        },
-        "bar": {
-            "file": "textures/bar.png"
-        },
-        "knob": {
-            "file": "textures/knob.png"
-        },
-        "mute icon": {
-            "file": "textures/mute.png"
-        },
-        "wizard ui": {
-            "file": "textures/wizard_UI.png"
-        },
-        "enemy indicator": {
-            "file": "textures/arrow.png"
-        },
-        "bell": {
-            "file": "textures/bell.png"
+            "file": "textures/enemies/cannonball.png"
         },
         "explosion": {
-            "file": "textures/explosion.png"
+            "file": "textures/environment/explosion.png"
+        },
+        "huge wave": {
+            "file": "textures/environment/huge_wave.png"
+        },
+        "obstacle": {
+            "file": "textures/environment/obstacle.png"
+        },
+        "title background": {
+            "file": "textures/menu/title_background.png"
+        },
+        "title ship": {
+            "file": "textures/menu/title_ship.png"
+        },
+        "title": {
+            "file": "textures/menu/seacast.png"
+        },
+        "bell": {
+            "file": "textures/player/bell.png"
+        },
+        "deck wizard": {
+            "file": "textures/player/deck_wizard.png"
+        },
+        "swimming wizard": {
+            "file": "textures/player/swimming_wizard.png"
+        },
+        "player ship": {
+            "file": "textures/player/player_ship.png"
+        },
+        "force field": {
+            "file": "textures/player/force.png"
+        },
+        "iceberg": {
+            "file": "textures/player/iceberg.png"
+        },
+        "pause icon": {
+            "file": "textures/ui/pause.png"
+        },
+        "resume icon": {
+            "file": "textures/ui/resume.png"
+        },
+        "settings icon": {
+            "file": "textures/ui/settings.png"
+        },
+        "restart icon": {
+            "file": "textures/ui/restart.png"
+        },
+        "exit icon": {
+            "file": "textures/ui/exit.png"
+        },
+        "close icon": {
+            "file": "textures/ui/close.png"
+        },
+        "volume icon": {
+            "file": "textures/ui/volume.png"
+        },
+        "bar": {
+            "file": "textures/ui/bar.png"
+        },
+        "knob": {
+            "file": "textures/ui/knob.png"
+        },
+        "mute icon": {
+            "file": "textures/ui/mute.png"
+        },
+        "wizard ui": {
+            "file": "textures/ui/wizard_UI.png"
+        },
+        "enemy indicator": {
+            "file": "textures/ui/arrow.png"
         },
         "board": {
-            "file": "textures/board.png"
+            "file": "textures/ui/board.png"
+        },
+        "joystick_inside": {
+            "file": "textures/ui/Joystick_inside.png"
+        },
+        "joystick_outside": {
+            "file": "textures/ui/Joystick_outside.png"
+        },
+        "button": {
+            "file": "textures/ui/button.png"
         }
     },
     "fonts": {
@@ -134,62 +137,62 @@
     "sounds" : {
         "menu" : {
             "type": "sample",
-            "file": "sounds/game1.ogg",
+            "file": "sounds/music/game1.ogg",
             "stream": true
         },
         "game track 1" : {
             "type": "sample",
-            "file": "sounds/game1.ogg",
+            "file": "sounds/music/game1.ogg",
             "stream": true
         },
         "ocean" : {
             "type": "sample",
-            "file": "sounds/game1.ogg",
+            "file": "sounds/music/game1.ogg",
             "stream": true
         },
         "win" : {
             "type": "sample",
-            "file": "sounds/bell.wav",
+            "file": "sounds/sfxs/bell.wav",
             "stream": false
         },
         "lose" : {
             "type": "sample",
-            "file": "sounds/bell.wav",
+            "file": "sounds/sfxs/bell.wav",
             "stream": false
         },
         "bell" : {
             "type": "sample",
-            "file": "sounds/bell.wav",
+            "file": "sounds/sfxs/bell.wav",
             "stream": false
         },
         "crash" : {
             "type": "sample",
-            "file": "sounds/bell.wav",
+            "file": "sounds/sfxs/bell.wav",
             "stream": false
         },
         "caw" : {
             "type": "sample",
-            "file": "sounds/bell.wav",
+            "file": "sounds/sfxs/bell.wav",
             "stream": false
         },
         "scream" : {
             "type": "sample",
-            "file": "sounds/bell.wav",
+            "file": "sounds/sfxs/bell.wav",
             "stream": false
         },
         "explosion" : {
             "type": "sample",
-            "file": "sounds/bell.wav",
+            "file": "sounds/sfxs/bell.wav",
             "stream": false
         },
         "help" : {
             "type": "sample",
-            "file": "sounds/bell.wav",
+            "file": "sounds/sfxs/bell.wav",
             "stream": false
         },
         "yay" : {
             "type": "sample",
-            "file": "sounds/bell.wav",
+            "file": "sounds/sfxs/bell.wav",
             "stream": false
         }
     },

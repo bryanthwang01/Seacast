@@ -64,7 +64,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _eagleTexture = assets->get<cugl::graphics::Texture>("eagle");
     _forceFieldTexture = assets->get<cugl::graphics::Texture>("force field");
     _incomingWaveTexture = assets->get<cugl::graphics::Texture>("huge wave");
-    _iceFieldTexture = assets->get<cugl::graphics::Texture>("ice field temp");
+    _iceFieldTexture = assets->get<cugl::graphics::Texture>("iceberg");
     _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
     _deckTexture = assets->get<cugl::graphics::Texture>("deck");
     _deckTopTexture = assets->get<cugl::graphics::Texture>("deck top");
