@@ -92,7 +92,8 @@ bool LoadScene::init(const std::shared_ptr<cugl::AssetManager>& assets, const st
 void LoadScene::update(float dt) {
     _loading.update(dt);
     float progress = _loading.getProgress();
-//    _percent->setText(to_string(int(progress*100)) + "%");
+    float end = _screen_width - _ship->getWidth();
+
     for (auto &card : _waveCards)
     {
         tuple<float, float, float> &values = card.sineParams;
@@ -104,28 +105,34 @@ void LoadScene::update(float dt) {
         card.node->setPositionY(card.yValue + amp * sin(phase));
     }
     
-    if(_screen_width * progress > _ship->getWidth()){
-        _ship->setPositionX((_screen_width - _ship->getWidth()) * progress);
-        float ang = _ship->getAngle();
-        ang += _angle_step;
-        if ((ang > _angle_max && _angle_max > 0) || (ang < _angle_max && _angle_max < 0)){
-            ang = _angle_max;
-            _angle_step = -_angle_step;
-            _angle_max = -_angle_max;
+    //progress position
+    if (!_loaded){
+        float pos = _ship->getPositionX() + end/100;
+        if (pos > end * progress){
+            pos = end * progress;
         }
-        _ship->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
-        _ship->setAngle(ang);
-        _ship->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
+        _ship->setPositionX(pos);
     }
     
-    _loaded = _loading.getProgress() >= 1;
+    //rock the boat
+    float ang = _ship->getAngle();
+    ang += _angle_step;
+    if ((ang > _angle_max && _angle_max > 0) || (ang < _angle_max && _angle_max < 0)){
+        ang = _angle_max;
+        _angle_step = -_angle_step;
+        _angle_max = -_angle_max;
+    }
+    _ship->setAnchor(Vec2::ANCHOR_BOTTOM_CENTER);
+    _ship->setAngle(ang);
+    _ship->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
+    
+    _loaded = (progress >= 1 && _ship->getPositionX() >= end) || _loaded;
     if (_loaded){
         _alpha -= dt;
+        _alpha = _alpha < 0 ? 0 : _alpha;
+        setColor(Color4f(1, 1, 1,_alpha));
+        _faded = _alpha == 0;
     }
-    _alpha = _alpha < 0 ? 0 : _alpha;
-    _faded = _alpha == 0;
-    
-    setColor(Color4f(1, 1, 1,_alpha));
     
 }
 
