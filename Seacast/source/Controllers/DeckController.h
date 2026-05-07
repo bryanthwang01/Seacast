@@ -60,7 +60,6 @@ private:
     
     std::shared_ptr<cugl::graphics::Texture> _wizardTexture;
 
-    std::shared_ptr<scene2::SpriteNode> _topNode;
     std::shared_ptr<cugl::scene2::SpriteNode> _bellNode;
     cugl::Vec2 _bellPos;
     float _bellRadius;

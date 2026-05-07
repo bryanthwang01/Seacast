@@ -97,7 +97,7 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     _tutorialButton->addListener([this](const std::string &name, bool down)
     {
         if (down) {
-            CULog("Click button");
+            //CULog("Click button");
             _isOpen = false;
             _tutorialOn = true;
         }

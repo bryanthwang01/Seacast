@@ -240,7 +240,7 @@ void SeacastApp::preUpdate(float dt) {
     }
 
     if (_game.isPauseRequested()) {
-        CULog("game paused");
+        //CULog("game paused");
         _game.pauseGame();
         _pause.open();
         setDeterministic(false);

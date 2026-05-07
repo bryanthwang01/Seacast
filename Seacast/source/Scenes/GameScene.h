@@ -34,6 +34,14 @@ protected:
     std::shared_ptr<cugl::scene2::Label> _enemiesRemaining;
     std::shared_ptr<cugl::scene2::Label> _totalWizards;
     std::shared_ptr<cugl::scene2::SceneNode> _wizardIcon;
+    
+    std::shared_ptr<cugl::scene2::SceneNode> _force;
+    std::shared_ptr<cugl::scene2::SceneNode> _iceberg;
+    std::shared_ptr<cugl::scene2::PolygonNode> _forceCooldown;
+    std::shared_ptr<cugl::scene2::PolygonNode> _icebergCooldown;
+    int _numVertices;
+    float _cooldownRadius;
+    
 
     /**Whether the game is paused */
     bool _isPaused;
@@ -51,7 +59,7 @@ protected:
 public:
 #pragma mark -
 #pragma mark Constructors
-    GameScene() : cugl::scene2::Scene2(), _isPaused(false), _isOpen(false), _pauseRequested(false) {}
+    GameScene() : cugl::scene2::Scene2(), _isPaused(false), _isOpen(false), _pauseRequested(false), _numVertices(60) {}
 
     ~GameScene() { dispose(); }
 
@@ -85,6 +93,8 @@ public:
     GameplayController* getGameplay() {return &_gameplayController;}
     
     void setTutorialText(const std::string text);
+    
+    void updateCooldowns();
 };
 
 #endif /* __SC_GAME_SCENE_H__ */

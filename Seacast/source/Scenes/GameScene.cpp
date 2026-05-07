@@ -80,13 +80,13 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
         uiScene->setContentSize(dimen);
         uiScene->doLayout();
         addChild(uiScene);
-
+        
         _wave = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("game ui.middle.wave"));
         if (_wave != nullptr){
             _wave->setVisible(true);
         }
         
-
+        
         _enemiesRemaining = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("game ui.middle.enemies"));
         if (_enemiesRemaining != nullptr){
             _enemiesRemaining->setVisible(true);
@@ -100,7 +100,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
         // Listener only sets the flag — SCApp reads it and calls pauseGame()
         _pauseButton->addListener([this](const std::string &name, bool down)
                                   {
-            CULog("pause button pressed: down=%d", down);
+            //CULog("pause button pressed: down=%d", down);
             if (!down && !_isPaused) {
                 _pauseRequested = true;
             } });
@@ -108,17 +108,27 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
         _totalWizards = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("game ui.left.number"));
         if (_totalWizards != nullptr){
             _totalWizards->setVisible(true);
-            CULog("Wizard UI good");
+            //CULog("Wizard UI good");
         }else{
-            CULog("Wizard UI BAD");
+            //CULog("Wizard UI BAD");
         }
         _wizardIcon = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.left.wizards"));
         if (_wizardIcon != nullptr){
             _wizardIcon->setVisible(true);
-            CULog("Wizard UI good");
+            //CULog("Wizard UI good");
         }else{
-            CULog("Wizard UI BAD");
+            //CULog("Wizard UI BAD");
         }
+        
+        _force = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.bottom.force"));
+        _iceberg = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.bottom.iceberg"));
+        PolyFactory factory;
+        _forceCooldown = std::dynamic_pointer_cast<scene2::PolygonNode>(_assets->get<scene2::SceneNode>("game ui.bottom.force.countdown"));
+        _icebergCooldown = std::dynamic_pointer_cast<scene2::PolygonNode>(_assets->get<scene2::SceneNode>("game ui.bottom.iceberg.countdown"));
+        _cooldownRadius = _forceCooldown->getSize().width/2;
+        Poly2 circle = factory.makeCircle(Vec2(), _cooldownRadius);
+        _forceCooldown->setPolygon(circle);
+        _icebergCooldown->setPolygon(circle);
     }
 
     std::shared_ptr<cugl::graphics::Font> font = assets->get<cugl::graphics::Font>("trade windsRegular100");
@@ -148,6 +158,10 @@ void GameScene::dispose()
     _pauseButton = nullptr;
     _winMessage = nullptr;
     _loseMessage = nullptr;
+    _force = nullptr;
+    _iceberg = nullptr;
+    _forceCooldown = nullptr;
+    _icebergCooldown = nullptr;
     Scene2::dispose();
 }
 
@@ -222,9 +236,16 @@ void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
         if (_enemiesRemaining->isVisible()){
             _enemiesRemaining->setVisible(false);
         }
+        if (_force->isVisible()){
+            _force->setVisible(false);
+        }
+        if (_iceberg->isVisible()){
+            _iceberg->setVisible(false);
+        }
         _totalWizards->setVisible(false);
         _wizardIcon->setVisible(false);
     }else{
+        //top screen ui
         if (!_wave->isVisible()){
             _wave->setVisible(true);
         }
@@ -236,6 +257,15 @@ void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
         _totalWizards->setVisible(true);
         _wizardIcon->setVisible(true);
         _totalWizards->setText("x" + to_string(_gameplayController.getWizardNum()));
+        
+        //bottom screen ui
+        if (!_force->isVisible()){
+            _force->setVisible(true);
+        }
+        if (!_iceberg->isVisible()){
+            _iceberg->setVisible(true);
+        }
+        updateCooldowns();
     }
     
 }
@@ -285,6 +315,92 @@ void GameScene::updateWizardUI(){
         }
     }
     
+}
+
+void GameScene::updateCooldowns(){
+    //force
+    float pct = _gameplayController.getForceCooldown();   // 1 -> full, 0 -> empty
+    PolyFactory factory;
+    
+    if (pct == 1){
+        Poly2 circle = factory.makeCircle(Vec2(), _cooldownRadius);
+        _forceCooldown->setPolygon(circle);
+        _forceCooldown->setAnchor(Vec2::ANCHOR_CENTER);
+        _forceCooldown->setPosition(Vec2(_cooldownRadius, _cooldownRadius));
+    }else if (pct == 0){
+        _forceCooldown->setPolygon(Poly2());
+    }else{
+        float start = M_PI_2;
+        float end = M_PI_2 + 2 * M_PI * pct;
+
+        // Build the vertex list: center + arc points
+        std::vector<cugl::Vec2> verts;
+        Vec2 center = Vec2(_cooldownRadius, _cooldownRadius);
+        verts.push_back(center); // center (origin)
+
+        float step = (end - start) / _numVertices;
+        for (int i = 0; i <= _numVertices; i++) {
+            float angle = start + i * step;
+            verts.push_back(cugl::Vec2(center.x + _cooldownRadius * cosf(angle), center.y + _cooldownRadius * sinf(angle)));
+        }
+
+        // Triangulate as a fan from the center
+        std::vector<Uint32> indices;
+        for (int i = 0; i < _numVertices; i++) {
+            indices.push_back(0);       // center
+            indices.push_back(i + 1);   // arc point i
+            indices.push_back(i + 2);   // arc point i+1
+        }
+        
+        Poly2 pie = Poly2(verts, indices);
+        Rect bounds = pie.getBounds();
+        Vec2 anchor((center.x - bounds.origin.x) / bounds.size.width, (center.y - bounds.origin.y) / bounds.size.height);
+    
+        _forceCooldown->setPolygon(pie);
+        _forceCooldown->setAnchor(anchor);
+        _forceCooldown->setPosition(center);
+    }
+    
+    //iceberg
+    pct = _gameplayController.getIcebergCooldown();   // 1 -> full, 0 -> empty
+    if (pct == 1){
+        Poly2 circle = factory.makeCircle(Vec2(), _cooldownRadius);
+        _icebergCooldown->setPolygon(circle);
+        _icebergCooldown->setAnchor(Vec2::ANCHOR_CENTER);
+        _icebergCooldown->setPosition(Vec2(_cooldownRadius, _cooldownRadius));
+    }else if (pct == 0){
+        _icebergCooldown->setPolygon(Poly2());
+    }else{
+        float start = M_PI_2;
+        float end = M_PI_2 + 2 * M_PI * pct;
+
+        // Build the vertex list: center + arc points
+        std::vector<cugl::Vec2> verts;
+        Vec2 center = Vec2(_cooldownRadius, _cooldownRadius);
+        verts.push_back(center); // center (origin)
+
+        float step = (end - start) / _numVertices;
+        for (int i = 0; i <= _numVertices; i++) {
+            float angle = start + i * step;
+            verts.push_back(cugl::Vec2(center.x + _cooldownRadius * cosf(angle), center.y + _cooldownRadius * sinf(angle)));
+        }
+
+        // Triangulate as a fan from the center
+        std::vector<Uint32> indices;
+        for (int i = 0; i < _numVertices; i++) {
+            indices.push_back(0);       // center
+            indices.push_back(i + 1);   // arc point i
+            indices.push_back(i + 2);   // arc point i+1
+        }
+        
+        Poly2 pie = Poly2(verts, indices);
+        Rect bounds = pie.getBounds();
+        Vec2 anchor((center.x - bounds.origin.x) / bounds.size.width, (center.y - bounds.origin.y) / bounds.size.height);
+    
+        _icebergCooldown->setPolygon(pie);
+        _icebergCooldown->setAnchor(anchor);
+        _icebergCooldown->setPosition(center);
+    }
 }
 
 void GameScene::buildGeometry() {}

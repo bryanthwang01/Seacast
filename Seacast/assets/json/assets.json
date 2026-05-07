@@ -12,9 +12,6 @@
         "deck": {
             "file": "textures/backgrounds/deck_background.png"
         },
-        "deck top": {
-            "file": "textures/backgrounds/deck_stars.png"
-        },
         "enemy ship": {
             "file": "textures/enemies/enemy_ship.png"
         },
@@ -110,6 +107,15 @@
         },
         "button": {
             "file": "textures/ui/button.png"
+        },
+        "iceberg cooldown": {
+            "file": "textures/ui/iceberg_cooldown.png"
+        },
+        "force cooldown": {
+            "file": "textures/ui/force_cooldown.png"
+        },
+        "cooldown top": {
+            "file": "textures/ui/cooldown_top.png"
         }
     },
     "fonts": {
@@ -198,6 +204,7 @@
     },
     "widgets": {
         "uibutton": "widgets/button.json",
+        "cooldown": "widgets/cooldown.json",
         "textbutton": "widgets/textbutton.json",
         "textfield": "widgets/textfield.json",
         "labelbox": "widgets/labelbox.json",

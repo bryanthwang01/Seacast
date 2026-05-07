@@ -131,11 +131,11 @@ bool PlayerShip::consumePendingHitSource(Vec2 &outWorldPoint) {
 }
 
 bool PlayerShip::hit() {
-    CULog("hit attempted");
-    CULog("cooldown value: %x", _hitCooldown);
+    //CULog("hit attempted");
+    //CULog("cooldown value: %x", _hitCooldown);
     if (!_wasHit && !onHitCooldown()) {
         _wasHit = true;
-        CULog("washit set to true");
+        //CULog("washit set to true");
         _hitCooldown = _hitCooldownMax;
         return true;
     }

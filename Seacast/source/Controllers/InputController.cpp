@@ -281,12 +281,12 @@ void InputController::update() {
     }
     
     // Double tap debug logging to verify input behavior
-    if (didTap()) {
-        CULog("InputController: Tap at (%f, %f)", _tapPos.x, _tapPos.y);
-    }
-    if (didDoubleTap()) {
-        CULog("InputController: Double Tap at (%f, %f)", _doubleTapPos.x, _doubleTapPos.y);
-    }
+//    if (didTap()) {
+//        CULog("InputController: Tap at (%f, %f)", _tapPos.x, _tapPos.y);
+//    }
+//    if (didDoubleTap()) {
+//        CULog("InputController: Double Tap at (%f, %f)", _doubleTapPos.x, _doubleTapPos.y);
+//    }
 }
 
 #pragma mark -

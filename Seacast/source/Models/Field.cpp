@@ -17,7 +17,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     _type = type;
     if (texture == nullptr)
     {
-        CULog("Field::init failed: texture is null");
+        //CULog("Field::init failed: texture is null");
         return false;
     }
     _within.clear();
@@ -66,7 +66,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
             _numAngles = FieldData::WAVE_ANGLES;
             h = (screenSize.height * FieldData::WAVE_SCREEN_HEIGHT_RATIO)/PHYSICS_SCALE; // size of ocean cards
             w = (h * (texture->getWidth()/_numFrames)/texture->getHeight())/FieldData::WAVE_SHAPE_COMPRESS; // shape to texture
-            CULog("wave: w %f h %f", w, h);
+            //CULog("wave: w %f h %f", w, h);
             
             shadowPoly = factory.makeRect(0, 0, w, h);
             _fieldNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
@@ -83,7 +83,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     bool ok = physics2::PolygonObstacle::init(shadowPoly);
     if (!ok)
     {
-        CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
+        //CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
         return false;
     }
 
@@ -178,7 +178,7 @@ void Field::exertForces()
     {
         if (obs->getBody() != nullptr)
         {
-            CULog("applying force %f", force.x);
+            //CULog("applying force %f", force.x);
             obs->getBody()->ApplyForceToCenter(b2Vec2(force.x, force.y), true);
         }
     }

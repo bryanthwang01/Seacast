@@ -150,14 +150,14 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
 {
     _enemyQueue.clear();
     if (wave == nullptr || !wave->has("waves")) {
-        CULog("GameplayController::loadWaveData: invalid wave or missing 'waves' key");
+        //CULog("GameplayController::loadWaveData: invalid wave or missing 'waves' key");
         return;
     }
     _waveData = wave;
     const std::shared_ptr<cugl::JsonValue> wavesArray = wave->get("waves");
  
     if (waveIdx >= wavesArray->size() || waveIdx < 0) {
-        CULog("GameplayController::loadWaveData: waveIdx %d out of bounds", waveIdx);
+        //CULog("GameplayController::loadWaveData: waveIdx %d out of bounds", waveIdx);
         return;
     }
  
@@ -186,7 +186,7 @@ void GameplayController::loadWaveData(const std::shared_ptr<cugl::JsonValue> &wa
             tex = _basicEnemyTexture;
         } else {
             // Unknown type: default to BASIC as a safe fallback
-            CULog("GameplayController::loadWaveData: unknown enemy type '%s', defaulting to BASIC", typeStr.c_str());
+            //CULog("GameplayController::loadWaveData: unknown enemy type '%s', defaulting to BASIC", typeStr.c_str());
             type = Enemy::BASIC;
             tex = _basicEnemyTexture;
         }
@@ -231,8 +231,10 @@ void GameplayController::reset()
     _spawnTimer = 5;
     _incomingWaveTimer = 0.0f;
     _incomingWaveNextFromLeft = true;
-    _icebergCooldown = 2.5f;
-    _windCooldown = 2.0f; // Wind spell starts ready
+    _icebergMaxCooldown = ObstacleData::ICEBERG_MAX_COOLDOWN;
+    _icebergCooldown = _icebergMaxCooldown;
+    _windMaxCooldown = FieldData::WIND_MAX_COOLDOWN;
+    _windCooldown = _windMaxCooldown; // Wind spell starts ready
     _forceCast = false;
     _iceCast = false;
     _wizardRescued = false;
@@ -476,8 +478,23 @@ void GameplayController::update(float dt)
     int numIce = spells[2];
     int numTime = spells[3];
         
-    _icebergCooldown -= dt;
-    _windCooldown -= dt; // Decrement wind cooldown each frame
+    updateMaxCooldowns();
+    
+    if (numWind > 0){
+        _windCooldown -= dt;
+    }else{
+        _windCooldown = _windMaxCooldown;
+    }
+    _windCooldown = _windCooldown < 0 ? 0 : _windCooldown;
+    
+    if (numIce > 0){
+        _icebergCooldown -= dt;
+    }else{
+        _icebergCooldown = _icebergMaxCooldown;
+    }
+    _icebergCooldown = _icebergCooldown < 0 ? 0 : _icebergCooldown;
+    
+    
     float timeScale = 1.0f;
     if (numTime > 0)
         timeScale = 1.0f / (1.0f + 0.5f * static_cast<float>(numTime));
@@ -725,7 +742,7 @@ void GameplayController::update(float dt)
             }
             if ((std::rand() % 100) < kSwimWizardSpawnOnHitPercent)
             {
-                CULog("spawn wiz!");
+                //CULog("spawn wiz!");
                 spawnSwimmingWizard(p + away * 5.0f, away * 10.0f);
                 spawnSwimming = true;
             }
@@ -822,13 +839,11 @@ void GameplayController::update(float dt)
         Vec2 tap = _inputController->getTapPos();
         if (tap.x <= _screenSize.width * 0.3f && tap.y >= _screenSize.height * 0.5f)
         {
-            CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",
-                    tap.x, tap.y, swipe.x, swipe.y);
+            //CULog("Wind swipe ignored (joystick drag): tap=(%f,%f) swipe=(%f,%f)",tap.x, tap.y, swipe.x, swipe.y);
         }
         else
         {
-            CULog("Wind swipe detected: numWind=%d swipe=(%f,%f) swipeLen2=%f",
-                    numWind, swipe.x, swipe.y, swipe.lengthSquared());
+            //CULog("Wind swipe detected: numWind=%d swipe=(%f,%f) swipeLen2=%f",numWind, swipe.x, swipe.y, swipe.lengthSquared());
             if (swipe.lengthSquared() > 1.0f)
             {
                 swipe.normalize();
@@ -877,7 +892,7 @@ void GameplayController::update(float dt)
                     }
 
                     // Reset wind cooldown after successful spawn
-                    _windCooldown = kWindCooldownDuration;
+                    _windCooldown = _windMaxCooldown;
                     _forceCast = true;
                 }
             }
@@ -898,7 +913,7 @@ void GameplayController::update(float dt)
             bool ignoreTap = false;
             if (!ignoreTap && _icebergCooldown <= 0.0f)
             {
-                _icebergCooldown = 2.5f;
+                _icebergCooldown = _icebergMaxCooldown;
                 Vec2 tapW = tap;
                 tapW.y = _screenSize.height - tapW.y;
 
@@ -1314,13 +1329,13 @@ void GameplayController::spawnSwimmingWizard(const Vec2 &worldPos, const Vec2 &v
     {
         return;
     }
-    CULog("try spawn swimming wizard");
+    //CULog("try spawn swimming wizard");
     auto wiz = std::make_shared<Projectile>();
     if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _swimmingWizardTexture, _shadowTexture))
     {
         return;
     }
-    CULog("spawn swimming wizard");
+    //CULog("spawn swimming wizard");
     float ang = M_PI_2;
     if (velWorld.lengthSquared() > 1e-6f)
     {
@@ -1488,7 +1503,7 @@ void GameplayController::spawnIceberg(const Vec2 &position)
     }
     if (iceOk)
     {
-        CULog("spawn iceberg");
+        //CULog("spawn iceberg");
         float lifetime = diminishingPowerCalculator(_deckController->getSpellNums()[2], 600.0f, 0.75f, 0.125f);
         Vec2 pos = clampSpawnToWorld(position, _worldSize, 1.0f);
         iceberg->spawn(pos, lifetime);
@@ -1577,4 +1592,9 @@ float GameplayController::diminishingPowerCalculator(int numWizards, float baseP
         currentAddition = std::fmax(currentAddition * decayRate, absoluteMinimum);
     }
     return totalPower;
+}
+
+void GameplayController::updateMaxCooldowns(){
+    _windMaxCooldown = FieldData::WIND_MAX_COOLDOWN / (1.0f + FieldData::WIND_COOLDOWN_DECAY * _deckController->getSpellNums()[1]);
+    _icebergMaxCooldown = ObstacleData::ICEBERG_MAX_COOLDOWN / (1.0f + ObstacleData::ICEBERG_COOLDOWN_DECAY * _deckController->getSpellNums()[2]);
 }

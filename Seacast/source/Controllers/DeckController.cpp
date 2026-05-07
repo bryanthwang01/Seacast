@@ -78,15 +78,6 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     _numFrames = 1;
     _animationSpeed = 0.1f;
     _currFrame = 0;
-    
-    _topNode = scene2::SpriteNode::allocWithSheet(assets->get<cugl::graphics::Texture>("deck top"), 1, 1);
-    
-    _topNode->setAnchor(Vec2::ANCHOR_CENTER);
-    _topNode->setPosition(screenSize/2);
-    _topNode->setScale(screenSize.width/_topNode->getWidth(), screenSize.height/_topNode->getHeight());
-    _topNode->setFrame(_currFrame);
-    
-    _node->addChild(_topNode);
 }
         
 /**
@@ -96,7 +87,6 @@ void DeckController::dispose(){
     _node = nullptr;
     _input = nullptr;
     _wizardTexture = nullptr;
-    _topNode = nullptr;
     _bellNode = nullptr;
     _bellSFX = nullptr;
     for (auto &w : _wizards)
@@ -229,9 +219,7 @@ void DeckController::preUpdate(float dt){
         _currFrame += _animationSpeed;
         if (_currFrame > _numFrames - 1){
             _currFrame = 0;
-        }
-        _topNode->setFrame(_currFrame);
-        
+        }        
         
         if (_input->didPress(i)) {
             Vec2 localPos = _node->screenToNodeCoords(_input->getPosition(i));

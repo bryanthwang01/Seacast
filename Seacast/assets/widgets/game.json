@@ -143,6 +143,50 @@
                         }
                     }
                 }
+            },
+            "bottom": {
+                "type": "Node",
+                "format": {
+                    "type": "Float",
+                    "orientation": "horizontal",
+                    "x_alignment": "center",
+                    "y_alignment": "bottom"
+                },
+                "children": {
+                    "force": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "cooldown",
+                            "variables": {
+                                "size": [200, 200],
+                                "texture": "force cooldown",
+                                "color": "#21003de6"
+                            }
+                        },
+                        "layout": {
+                            "priority": 0,
+                            "padding": [0, 0, 50, 0]
+                        }
+                    },
+                    "iceberg": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "cooldown",
+                            "variables": {
+                                "size": [200, 200],
+                                "texture": "iceberg cooldown",
+                                "color": "#00223be6"
+                            }
+                        },
+                        "layout": {
+                            "priority": 0,
+                            "padding": [50, 0, 0, 0]
+                        }
+                    }
+                },
+                "layout": {
+                    "padding": [0, 100, 0, 0]
+                }
             }
         }
     }

@@ -58,7 +58,7 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
 
     bool ok = physics2::PolygonObstacle::init(shadowPoly);
     if (!ok) {
-        CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
+        //CULog("Field::init failed: PolygonObstacle init false (w=%f h=%f)", w, h);
         return false;
     }
 

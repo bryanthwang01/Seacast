@@ -88,6 +88,9 @@ public:
     bool wizardIsRescued() {return _wizardRescued; }
     void setMusicVolume(float volume){_musicVolume = volume;};
     void setSFXVolume(float volume){_sfxVolume = volume;};
+    //Returns the percent of cooldown completed
+    float getForceCooldown(){return _windCooldown/_windMaxCooldown;};
+    float getIcebergCooldown(){return _icebergCooldown/_icebergMaxCooldown;};
     
 private:
 
@@ -151,6 +154,8 @@ private:
     void updateEnemyIndicators();
 
     void updateThreatDetection(float dt);
+    
+    void updateMaxCooldowns();
 
     /**
     * Helper function for diminishing wizard strengths
@@ -192,8 +197,10 @@ private:
     std::shared_ptr<cugl::JsonValue> _waveData;
     
     float _icebergCooldown;
+    float _icebergMaxCooldown;
     float _windCooldown; // Cooldown timer for wind spell
-
+    float _windMaxCooldown;
+    
     // A point where enemies will spawn in the game
     struct EnemySpawnPoint {
         cugl::Vec2 pos; // In physics units

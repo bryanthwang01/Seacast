@@ -42,6 +42,9 @@ constexpr uint16 ICEBERG_CATEGORY_BITS = 0x0010;
 
 constexpr float ICEBERG_MIN_ALPHA = 0.1f;
 
+constexpr float ICEBERG_MAX_COOLDOWN = 3.0f;
+constexpr float ICEBERG_COOLDOWN_DECAY = 0.5f;
+
 // ===== ANIMATION =====
 constexpr int ICEBERG_FRAMES = 6;
 constexpr float ICEBERG_ANIMATION_SPEED = 0.075f;
@@ -117,6 +120,8 @@ constexpr bool WIND_FIXED_ROTATION = true;
 constexpr float WIND_RESTITUTION = 0.0f;
 constexpr float WIND_FRICTION = 0.0f;
 
+constexpr float WIND_MAX_COOLDOWN = 3.0f;
+constexpr float WIND_COOLDOWN_DECAY = 0.5f;
 // ===== WAVE =====
 constexpr float WAVE_SCREEN_HEIGHT_RATIO = 0.35f;
 constexpr float WAVE_SHAPE_COMPRESS = 1.25f;
