@@ -1421,7 +1421,7 @@ void GameplayController::spawnIncomingWaterWave(bool fromLeft)
         return;
 
     
-    const float py = nearestOceanCard(_playerShip->getPosition().y);
+    const float py = nearestOceanCard(_playerShip->getPosition().y)+0.5;
     cugl::Vec2 pos;
     cugl::Vec2 vel;
     float angle = 0.0f;

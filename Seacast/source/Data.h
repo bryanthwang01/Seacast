@@ -126,8 +126,8 @@ constexpr float WIND_COOLDOWN_DECAY = 0.5f;
 constexpr float WAVE_SCREEN_HEIGHT_RATIO = 0.35f;
 constexpr float WAVE_SHAPE_COMPRESS = 1.25f;
 
-constexpr int WAVE_FRAMES = 1;
-constexpr int WAVE_ANGLES = 1;
+constexpr int WAVE_FRAMES = 2;
+constexpr int WAVE_ANGLES = 2;
 
 constexpr float WAVE_DENSITY = 10.0f;
 constexpr float WAVE_LINEAR_DAMPING = 0.0f;
@@ -141,7 +141,9 @@ constexpr uint16 MASK_BITS = 0xFFFF;
 constexpr int GROUP_INDEX = 0;
 
 // ===== ANIMATION =====
-constexpr float ANIMATION_SPEED = 0.1f;
+constexpr float WIND_ANIMATION_SPEED = 0.1f;
+constexpr float WAVE_ANIMATION_SPEED = 0.2f;
+
 
 }
 

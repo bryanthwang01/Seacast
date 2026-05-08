@@ -22,7 +22,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     }
     _within.clear();
     
-    _animationSpeed = FieldData::ANIMATION_SPEED;
+    
     _currFrame = 0;
     _currDirection = 0;
     
@@ -34,6 +34,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
     switch (_type)
     {
         case WIND:
+            _animationSpeed = FieldData::WIND_ANIMATION_SPEED;
             h = FieldData::WIND_HEIGHT;
             w = FieldData::WIND_WIDTH;
             
@@ -62,10 +63,11 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
             _fieldNode->setPosition(_node->getWidth() / 2, 3 * _node->getHeight() / 5);
             break;
         case WAVE:
+            _animationSpeed = FieldData::WAVE_ANIMATION_SPEED;
             _numFrames = FieldData::WAVE_FRAMES;
             _numAngles = FieldData::WAVE_ANGLES;
             h = (screenSize.height * FieldData::WAVE_SCREEN_HEIGHT_RATIO)/PHYSICS_SCALE; // size of ocean cards
-            w = (h * (texture->getWidth()/_numFrames)/texture->getHeight())/FieldData::WAVE_SHAPE_COMPRESS; // shape to texture
+            w = (h * (texture->getWidth()/_numFrames)/(texture->getHeight()/_numAngles))/FieldData::WAVE_SHAPE_COMPRESS; // shape to texture
             //CULog("wave: w %f h %f", w, h);
             
             shadowPoly = factory.makeRect(0, 0, w, h);
@@ -73,7 +75,9 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
             _fieldNode->setAnchor(Vec2::ANCHOR_CENTER);
             scale = w * PHYSICS_SCALE / (texture->getWidth()/_numAngles);
             _fieldNode->setScale(scale);
-            _fieldNode->setColor(Color4(0, 134, 191));
+            //_fieldNode->setColor(Color4(0, 134, 191));
+            _currFrame = 0;
+            _fieldNode->setFrame(_currFrame);
             break;
         default:
             break;
@@ -293,11 +297,19 @@ void Field::updateNodeAndLogic(float dt)
             }
         }
 
-        _currFrame += _numFrames * (_currDirection - prevDirection); // Update row
-        _currFrame += _animationSpeed;
-        if (_currFrame > (_numFrames * (_currDirection + 1)) - 1)
-        {
-            _currFrame = _currDirection;
+        if (_type == WIND){
+            _currFrame += _numFrames * (_currDirection - prevDirection); // Update row
+            _currFrame += _animationSpeed;
+            if (_currFrame > (_numFrames * (_currDirection + 1)) - 1)
+            {
+                _currFrame = _currDirection;
+            }
+        }else if(_type == WAVE){
+            _currFrame += _animationSpeed;
+            if (_currFrame > (3))
+            {
+                _currFrame = 0;
+            }
         }
 
         _fieldNode->setFrame(_currFrame);
