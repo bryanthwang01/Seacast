@@ -15,7 +15,7 @@ private:
     Poly2 _body;
     Vec2 _pos;
     float _radius;
-    std::shared_ptr<scene2::SpriteNode> _node;
+    std::shared_ptr<scene2::SceneNode> _node;
     float _animationSpeed;
     float _currFrame;
     float _numFrames;
@@ -29,7 +29,7 @@ public:
     
     void update(float dt);
     
-    std::shared_ptr<cugl::scene2::SpriteNode> getNode() const { return _node; }
+    std::shared_ptr<cugl::scene2::SceneNode> getNode() const { return _node; }
     
     const Vec2& getPosition(){return _pos;};
     

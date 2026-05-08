@@ -58,12 +58,16 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
 
     // Initialize the bell
     _bellRadius = _wizardRadius * 1.5f;
-    _bellPos = Vec2(screenSize.width / 2.0f, screenSize.height - _bellRadius);
     _bellNode = scene2::SpriteNode::allocWithSheet(assets->get<cugl::graphics::Texture>("bell"), 9, 9, 77);
-    _bellNode->setAnchor(Vec2::ANCHOR_CENTER);
-    _bellNode->setPosition(_bellPos);
+    //_bellPos = Vec2(screenSize.width / 2.0f, screenSize.height);
+    
+    
     float bellFrameWidth = _bellNode->getWidth(); // Get width of one of the cells
     _bellNode->setScale((_bellRadius * 2.0f) / bellFrameWidth);
+    _bellNode->setAnchor(Vec2::ANCHOR_TOP_CENTER);
+    _bellNode->setPosition(Vec2(screenSize.width / 2.0f, screenSize.height + 10));
+    _bellNode->setAnchor(Vec2::ANCHOR_CENTER);
+    _bellPos = _bellNode->getPosition();
     _bellNode->setFrame(0);
     _isBellRinging = false;
     _bellFrame = 0.0f;
@@ -114,28 +118,28 @@ void DeckController::setBounds(Size bound) {
     blNode->setAnchor(Vec2::ANCHOR_BOTTOM_LEFT);
     blNode->setColor(boundsColor);
     blNode->setPosition(0, 0);
-    _node->addChild(blNode);
+    //_node->addChild(blNode);
 
     // Bottom Right (Ice)
     auto brNode = scene2::PolygonNode::allocWithPoly(boundsPoly);
     brNode->setAnchor(Vec2::ANCHOR_BOTTOM_RIGHT);
     brNode->setColor(boundsColor);
     brNode->setPosition(_screenSize.width, 0);
-    _node->addChild(brNode);
+    //_node->addChild(brNode);
 
     // Top Left (Speed)
     auto tlNode = scene2::PolygonNode::allocWithPoly(boundsPoly);
     tlNode->setAnchor(Vec2::ANCHOR_TOP_LEFT);
     tlNode->setColor(boundsColor);
     tlNode->setPosition(0, _screenSize.height);
-    _node->addChild(tlNode);
+    //_node->addChild(tlNode);
 
     // Top Right (Wind)
     auto trNode = scene2::PolygonNode::allocWithPoly(boundsPoly);
     trNode->setAnchor(Vec2::ANCHOR_TOP_RIGHT);
     trNode->setColor(boundsColor);
     trNode->setPosition(_screenSize.width, _screenSize.height);
-    _node->addChild(trNode);
+    //_node->addChild(trNode);
 }
 
 #pragma mark Gameplay Handling
