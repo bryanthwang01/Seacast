@@ -1,0 +1,120 @@
+{
+    "variables" : {
+        "anchor1" : ["children", "background", "data", "anchor"],
+        "anchor2" : ["children", "items","children", "icon", "data", "anchor"],
+        "anchor3" : ["children", "items","children", "number", "data", "anchor"],
+        "texture" : ["children", "items","children", "icon", "data", "texture"],
+        "padding"  : ["layout","padding"],
+        "icon padding"  : ["children", "items","children", "icon", "layout", "padding"],
+        "number padding"  : ["children", "items","children", "number", "layout", "padding"],
+        "x anchor" : [["layout","x_anchor"]]
+    },
+    "contents": {
+        "type": "Node",
+        "format": {
+            "type": "Anchored"
+        },
+        "data": {
+            "anchor": [0, 0],
+            "size": [1280, 720],
+            "angle": 0,
+            "position": [0, 0],
+            "visible": true
+        },
+        "children": {
+            "background": {
+                "type": "Image",
+                "data": {
+                    "texture": "page",
+                    "anchor": [0, 1],
+                    "size": [400, 160],
+                    "visible": true
+                },
+                "layout": {
+                    "x_anchor": "left",
+                    "y_anchor": "top",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": 0
+                }
+            },
+            "items": {
+                "type": "Node",
+                "format": {
+                    "type": "Float",
+                    "x_alignment": "center",
+                    "y_alignment": "middle",
+                    "orientation": "horizontal"
+                },
+                "data": {
+                    "anchor": [0, 1],
+                    "size": [400, 160],
+                    "angle": 0,
+                    "position": [0, 0],
+                    "visible": true
+                },
+                "children":
+                {
+                    "icon": {
+                        "type": "Image",
+                        "data": {
+                            "texture": "wizard ui",
+                            "anchor": [0.5, 0.5],
+                            "size": [150, 126],
+                            "angle": 0,
+                            "position": [0, 0],
+                            "visible": true
+                        },
+                        "layout": {
+                            "priority": 0,
+                            "padding": [0, 0, 0, 10],
+                            "x_anchor": "center",
+                            "y_anchor": "middle",
+                            "absolute": false,
+                            "x_offset": 0,
+                            "y_offset": 0
+                        }
+                        
+                    },
+                    "number": {
+                        "type": "Label",
+                        "data": {
+                            "anchor": [0.5, 0.5],
+                            "size": [190, 160],
+                            "position": [0, 0],
+                            "angle": 0,
+                            "visible": true,
+                            "font": "trade windsRegular95",
+                            "text": "x6",
+                            "foreground": "#431d04",
+                            "padding": [0, 0, 0, 0],
+                            "valign": "middle",
+                            "halign": "center"
+                        },
+                        "children": {},
+                        "layout": {
+                            "priority": 0,
+                            "padding": [0, 0, 0, 30],
+                            "y_offset": -0.02
+                        }
+                    }
+                },"layout": {
+                    "x_anchor": "left",
+                    "y_anchor": "top",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": 0
+                }
+            }
+        },
+        "layout": {
+            "x_anchor": "left",
+            "y_anchor": "top",
+            "absolute": false,
+            "x_offset": 0,
+            "y_offset": 0,
+            "padding": [50, 0, 0, 0]
+        }
+    }
+}
+

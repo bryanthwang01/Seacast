@@ -38,10 +38,10 @@ protected:
     std::shared_ptr<cugl::scene2::Label> _winMessage;
     std::shared_ptr<cugl::scene2::SceneNode> _loseMessage;
     
-    std::shared_ptr<cugl::scene2::Label> _wave;
-    std::shared_ptr<cugl::scene2::Label> _enemiesRemaining;
-    std::shared_ptr<cugl::scene2::Label> _totalWizards;
-    std::shared_ptr<cugl::scene2::SceneNode> _wizardIcon;
+    std::shared_ptr<cugl::scene2::SceneNode> _totalWizards;
+    std::shared_ptr<cugl::scene2::SceneNode> _wave;
+    std::shared_ptr<cugl::scene2::SceneNode> _enemiesRemaining;
+    
     
     std::shared_ptr<cugl::scene2::SceneNode> _force;
     std::shared_ptr<cugl::scene2::SceneNode> _iceberg;

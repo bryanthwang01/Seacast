@@ -58,7 +58,7 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
 
     // Initialize the bell
     _bellRadius = _wizardRadius * 1.5f;
-    _bellPos = Vec2(screenSize.width / 2.0f, screenSize.height * 0.95f - _bellRadius);
+    _bellPos = Vec2(screenSize.width / 2.0f, screenSize.height - _bellRadius);
     _bellNode = scene2::SpriteNode::allocWithSheet(assets->get<cugl::graphics::Texture>("bell"), 9, 9, 77);
     _bellNode->setAnchor(Vec2::ANCHOR_CENTER);
     _bellNode->setPosition(_bellPos);

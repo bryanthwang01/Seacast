@@ -27,39 +27,119 @@
                 },
                 "children": {
                     "wizards": {
-                        "type": "Widget",
+                        "type": "Node",
+                        "format": {
+                            "type": "Anchored"
+                        },
                         "data": {
-                            "key": "wizard",
-                            "variables": {
+                            "anchor": [0, 0],
+                            "size": [1280, 720],
+                            "angle": 0,
+                            "position": [0, 0],
+                            "visible": true
+                        },
+                        "children": {
+                            "background": {
+                                "type": "Image",
+                                "data": {
+                                    "texture": "page",
+                                    "anchor": [0, 1],
+                                    "size": [400, 160],
+                                    "visible": true
+                                },
+                                "layout": {
+                                    "x_anchor": "left",
+                                    "y_anchor": "top",
+                                    "absolute": false,
+                                    "x_offset": 0,
+                                    "y_offset": 0
+                                }
+                            },
+                            "items": {
+                                "type": "Node",
+                                "format": {
+                                    "type": "Float",
+                                    "x_alignment": "center",
+                                    "y_alignment": "middle",
+                                    "orientation": "horizontal"
+                                },
+                                "data": {
+                                    "anchor": [0, 1],
+                                    "size": [400, 160],
+                                    "angle": 0,
+                                    "position": [0, 0],
+                                    "visible": true
+                                },
+                                "children":
+                                {
+                                    "icon": {
+                                        "type": "Image",
+                                        "data": {
+                                            "texture": "wizard ui",
+                                            "anchor": [0.5, 0.5],
+                                            "size": [150, 126],
+                                            "angle": 0,
+                                            "position": [0, 0],
+                                            "visible": true
+                                        },
+                                        "layout": {
+                                            "priority": 0,
+                                            "padding": [0, 0, 0, 10],
+                                            "x_anchor": "center",
+                                            "y_anchor": "middle",
+                                            "absolute": false,
+                                            "x_offset": 0,
+                                            "y_offset": 0
+                                        }
+                                        
+                                    },
+                                    "number": {
+                                        "type": "Label",
+                                        "data": {
+                                            "anchor": [0.5, 0.5],
+                                            "size": [190, 160],
+                                            "position": [0, 0],
+                                            "angle": 0,
+                                            "visible": true,
+                                            "font": "trade windsRegular95",
+                                            "text": "",
+                                            "foreground": "#431d04",
+                                            "padding": [0, 0, 0, 0],
+                                            "valign": "middle",
+                                            "halign": "center"
+                                        },
+                                        "children": {},
+                                        "layout": {
+                                            "priority": 0,
+                                            "padding": [0, 0, 0, 30],
+                                            "y_offset": -0.02
+                                        }
+                                    }
+                                },"layout": {
+                                    "x_anchor": "left",
+                                    "y_anchor": "top",
+                                    "absolute": false,
+                                    "x_offset": 0,
+                                    "y_offset": 0
+                                }
                             }
                         },
                         "layout": {
-                            "priority": 0,
-                            "padding": [40, 0, 0, 40]
-                        }
-                    },
-                    "number": {
-                        "type": "Label",
-                        "data": {
-                            "anchor": [0, 1],
-                            "size": [200, 150],
-                            "position": [0, 0],
-                            "angle": 0,
-                            "visible": true,
-                            "font": "trade windsRegular95",
-                            "text": "",
-                            "foreground": "#ffffff",
-                            "background": "#000000aa",
-                            "padding": [0, 0, 0, 0],
-                            "valign": "middle",
-                            "halign": "center"
-                        },
-                        "children": {},
-                        "layout": {
-                            "priority": 0,
-                            "padding": [1, 0, 0, 40]
+                            "x_anchor": "left",
+                            "y_anchor": "top",
+                            "absolute": false,
+                            "x_offset": 0,
+                            "y_offset": 0,
+                            "padding": [50, 0, 0, 0]
                         }
                     }
+                },
+                "layout": {
+                    "x_anchor": "left",
+                    "y_anchor": "top",
+                    "absolute": false,
+                    "x_offset": 0.02,
+                    "y_offset": 0
                 }
             },
             "middle": {
@@ -72,47 +152,219 @@
                 },
                 "children": {
                     "wave": {
-                        "type": "Label",
-                        "data": {
-                            "anchor": [0.5, 1],
-                            "size": [300, 100],
-                            "position": [0, 0],
-                            "angle": 0,
-                            "visible": true,
-                            "font": "trade windsRegular50",
-                            "text": "",
-                            "foreground": "#ffffff",
-                            "background": "#000000",
-                            "padding": [0, 0, 0, 10],
-                            "valign": "middle",
-                            "halign": "center"
+                        "type": "Node",
+                        "format": {
+                            "type": "Anchored"
                         },
-                        "children": {},
+                        "data": {
+                            "anchor": [0, 0],
+                            "size": [400, 160],
+                            "angle": 0,
+                            "position": [0, 0],
+                            "visible": true
+                        },
+                        "children": {
+                            "background": {
+                                "type": "Image",
+                                "data": {
+                                    "texture": "page",
+                                    "anchor": [0.5, 1],
+                                    "size": [400, 160],
+                                    "visible": true
+                                },
+                                "layout": {
+                                    "x_anchor": "center",
+                                    "y_anchor": "top",
+                                    "absolute": false,
+                                    "x_offset": 0,
+                                    "y_offset": 0
+                                }
+                            },
+                            "items": {
+                                "type": "Node",
+                                "format": {
+                                    "type": "Float",
+                                    "x_alignment": "center",
+                                    "y_alignment": "middle",
+                                    "orientation": "horizontal"
+                                },
+                                "data": {
+                                    "anchor": [0.5, 1],
+                                    "size": [400, 160],
+                                    "angle": 0,
+                                    "position": [0, 0],
+                                    "visible": true
+                                },
+                                "children":
+                                {
+                                    "icon": {
+                                        "type": "Label",
+                                        "data": {
+                                            "anchor": [0.5, 0.5],
+                                            "size": [290, 160],
+                                            "position": [0, 0],
+                                            "angle": 0,
+                                            "visible": true,
+                                            "font": "trade windsRegular75",
+                                            "text": "Wave",
+                                            "foreground": "#431d04",
+                                            "padding": [0, 0, 0, 0],
+                                            "valign": "middle",
+                                            "halign": "center"
+                                        },
+                                        "children": {},
+                                        "layout": {
+                                            "priority": 0,
+                                            "padding": [0, 0, 0, 30]
+                                        }
+                                    },
+                                    "number": {
+                                        "type": "Label",
+                                        "data": {
+                                            "anchor": [0, 0.5],
+                                            "size": [95, 160],
+                                            "position": [0, 0],
+                                            "angle": 0,
+                                            "visible": true,
+                                            "font": "trade windsRegular95",
+                                            "text": "",
+                                            "foreground": "#431d04",
+                                            "padding": [0, 0, 0, 0],
+                                            "valign": "middle",
+                                            "halign": "left"
+                                        },
+                                        "children": {},
+                                        "layout": {
+                                            "priority": 0,
+                                            "padding": [0, 0, 0, 30]
+                                            
+                                        }
+                                    }
+                                },"layout": {
+                                    "x_anchor": "center",
+                                    "y_anchor": "top",
+                                    "absolute": false,
+                                    "x_offset": 0,
+                                    "y_offset": 0
+                                }
+                            }
+                        },
                         "layout": {
                             "priority": 0,
-                            "padding": [0, 0, 10, 0]
+                            "x_anchor": "center",
+                            "y_anchor": "top",
+                            "absolute": false,
+                            "x_offset": 0,
+                            "y_offset": 0,
+                            "padding": [0, 0, 0, 0]
                         }
                     },
                     "enemies": {
-                        "type": "Label",
-                        "data": {
-                            "anchor": [0.5, 1],
-                            "size": [350, 100],
-                            "position": [0, 0],
-                            "angle": 0,
-                            "visible": true,
-                            "font": "trade windsRegular50",
-                            "text": "",
-                            "foreground": "#ff0000",
-                            "background": "#000000",
-                            "padding": [0, 0, 0, 10],
-                            "valign": "middle",
-                            "halign": "center"
+                        "type": "Node",
+                        "format": {
+                            "type": "Anchored"
                         },
-                        "children": {},
+                        "data": {
+                            "anchor": [0, 0],
+                            "size": [400, 160],
+                            "angle": 0,
+                            "position": [0, 0],
+                            "visible": true
+                        },
+                        "children": {
+                            "background": {
+                                "type": "Image",
+                                "data": {
+                                    "texture": "page",
+                                    "anchor": [0.5, 1],
+                                    "size": [400, 160],
+                                    "visible": true
+                                },
+                                "layout": {
+                                    "x_anchor": "center",
+                                    "y_anchor": "top",
+                                    "absolute": false,
+                                    "x_offset": 0,
+                                    "y_offset": 0
+                                }
+                            },
+                            "items": {
+                                "type": "Node",
+                                "format": {
+                                    "type": "Float",
+                                    "x_alignment": "center",
+                                    "y_alignment": "middle",
+                                    "orientation": "horizontal"
+                                },
+                                "data": {
+                                    "anchor": [0.5, 1],
+                                    "size": [400, 160],
+                                    "angle": 0,
+                                    "position": [0, 0],
+                                    "visible": true
+                                },
+                                "children":
+                                {
+                                    "icon": {
+                                        "type": "Image",
+                                        "data": {
+                                            "texture": "enemy ui",
+                                            "anchor": [0.5, 0.5],
+                                            "size": [145, 110],
+                                            "angle": 0,
+                                            "position": [0, 0],
+                                            "visible": true
+                                        },
+                                        "layout": {
+                                            "priority": 0,
+                                            "padding": [0, 0, 0, 10],
+                                            "x_anchor": "center",
+                                            "y_anchor": "middle",
+                                            "absolute": false,
+                                            "x_offset": 0,
+                                            "y_offset": 0
+                                        }
+                                        
+                                    },
+                                    "number": {
+                                        "type": "Label",
+                                        "data": {
+                                            "anchor": [0.5, 0.5],
+                                            "size": [190, 160],
+                                            "position": [0, 0],
+                                            "angle": 0,
+                                            "visible": true,
+                                            "font": "trade windsRegular95",
+                                            "text": "",
+                                            "foreground": "#431d04",
+                                            "padding": [0, 0, 0, 0],
+                                            "valign": "middle",
+                                            "halign": "center"
+                                        },
+                                        "children": {},
+                                        "layout": {
+                                            "priority": 0,
+                                            "padding": [0, 0, 0, 30],
+                                            "y_offset": -0.02
+                                        }
+                                    }
+                                },"layout": {
+                                    "x_anchor": "center",
+                                    "y_anchor": "top",
+                                    "absolute": false,
+                                    "x_offset": 0,
+                                    "y_offset": 0
+                                }
+                            }
+                        },
                         "layout": {
                             "priority": 0,
-                            "padding": [10, 0, 0, 0]
+                            "x_anchor": "center",
+                            "y_anchor": "top",
+                            "absolute": false,
+                            "x_offset": 0,
+                            "y_offset": 0,
+                            "padding": [0, 0, 0, 0]
                         }
                     }
                 }
@@ -139,7 +391,7 @@
                         },
                         "layout": {
                             "priority": 0,
-                            "padding": [0, 0, 40, 40]
+                            "padding": [0, 0, 60, 40]
                         }
                     }
                 }
@@ -185,6 +437,10 @@
                     }
                 },
                 "layout": {
+                    "priority": 0,
+                    "x_anchor": "center",
+                    "y_anchor": "bottom",
+                    "absolute": false,
                     "padding": [0, 100, 0, 0]
                 }
             }

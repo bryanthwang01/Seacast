@@ -35,7 +35,7 @@
             "background": {
                 "type": "Image",
                 "data": {
-                    "texture": "page",
+                    "texture": "big page",
                     "anchor": [0.5, 1],
                     "size": [700, 600],
                     "visible": true

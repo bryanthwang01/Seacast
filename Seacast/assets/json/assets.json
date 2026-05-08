@@ -93,6 +93,9 @@
         "wizard ui": {
             "file": "textures/ui/wizard_UI.png"
         },
+        "enemy ui": {
+            "file": "textures/ui/enemy_UI.png"
+        },
         "enemy indicator": {
             "file": "textures/ui/arrow.png"
         },
@@ -119,6 +122,9 @@
         },
         "page": {
             "file": "textures/ui/page.png"
+        },
+        "big page": {
+            "file": "textures/ui/big_page.png"
         }
     },
     "fonts": {
@@ -141,6 +147,10 @@
         "trade windsRegular50": {
             "file": "fonts/TradeWinds-Regular.ttf",
             "size": 50
+        },
+        "trade windsRegular75": {
+            "file": "fonts/TradeWinds-Regular.ttf",
+            "size": 75
         }
     },
     "sounds" : {
@@ -220,7 +230,8 @@
         "pause scene": "widgets/pause.json",
         "game scene": "widgets/game.json",
         "win scene": "widgets/win.json",
-        "lose scene": "widgets/lose.json"
+        "lose scene": "widgets/lose.json",
+        "page": "widgets/page.json"
     },
     "scene2s": {
         "title screen" : {

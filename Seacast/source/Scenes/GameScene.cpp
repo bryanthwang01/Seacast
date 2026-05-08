@@ -57,22 +57,19 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
         uiScene->doLayout();
         addChild(uiScene);
         
-        _wave = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("game ui.middle.wave"));
-        if (_wave != nullptr){
-            _wave->setVisible(true);
-        }
+        _totalWizards = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.left.wizards"));
+        _totalWizards->setVisible(true);
+        
+        _wave = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.middle.wave"));
+        _wave->setVisible(true);
         
         
-        _enemiesRemaining = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("game ui.middle.enemies"));
-        if (_enemiesRemaining != nullptr){
-            _enemiesRemaining->setVisible(true);
-        }
-        
+        _enemiesRemaining = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.middle.enemies"));
+        _enemiesRemaining->setVisible(true);
         
         _pauseButton = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("game ui.right.pause"));
-        if (_pauseButton != nullptr){
-            _pauseButton->setVisible(true);
-        }
+        _pauseButton->setVisible(true);
+        
         // Listener only sets the flag — SCApp reads it and calls pauseGame()
         _pauseButton->addListener([this](const std::string &name, bool down)
                                   {
@@ -80,21 +77,6 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
             if (!down && !_isPaused) {
                 _pauseRequested = true;
             } });
-        
-        _totalWizards = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("game ui.left.number"));
-        if (_totalWizards != nullptr){
-            _totalWizards->setVisible(true);
-            //CULog("Wizard UI good");
-        }else{
-            //CULog("Wizard UI BAD");
-        }
-        _wizardIcon = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.left.wizards"));
-        if (_wizardIcon != nullptr){
-            _wizardIcon->setVisible(true);
-            //CULog("Wizard UI good");
-        }else{
-            //CULog("Wizard UI BAD");
-        }
         
         _force = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.bottom.force"));
         _iceberg = std::dynamic_pointer_cast<scene2::SceneNode>(_assets->get<scene2::SceneNode>("game ui.bottom.iceberg"));
@@ -108,16 +90,12 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
     }
     
     std::shared_ptr<scene2::SceneNode> win = _assets->get<scene2::SceneNode>("win");
-    if (win != nullptr)
-    {
-        win->setContentSize(dimen);
-        win->doLayout();
-        addChild(win);
-        
-        _winMessage = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("win.win"));
-        if (_winMessage != nullptr)
-            _winMessage->setVisible(false);
-    }
+    win->setContentSize(dimen);
+    win->doLayout();
+    addChild(win);
+    
+    _winMessage = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("win.win"));
+    _winMessage->setVisible(false);
     
     _loseMessage = _assets->get<scene2::SceneNode>("lose");
     _loseMessage->setContentSize(dimen);
@@ -195,6 +173,9 @@ void GameScene::dispose()
     _iceberg = nullptr;
     _forceCooldown = nullptr;
     _icebergCooldown = nullptr;
+    _totalWizards = nullptr;
+    _wave = nullptr;
+    _enemiesRemaining = nullptr;
     Scene2::dispose();
 }
 
@@ -333,35 +314,44 @@ void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
     
     //UI
     if (_gameplayController.deckIsOpen()){
+        //top screen ui
+        if (_totalWizards->isVisible()){
+            _totalWizards->setVisible(false);
+        }
+        
         if (_wave->isVisible()){
             _wave->setVisible(false);
         }
         if (_enemiesRemaining->isVisible()){
             _enemiesRemaining->setVisible(false);
         }
+        //cooldowns
         if (_force->isVisible()){
             _force->setVisible(false);
         }
         if (_iceberg->isVisible()){
             _iceberg->setVisible(false);
         }
-        _totalWizards->setVisible(false);
-        _wizardIcon->setVisible(false);
     }else{
-        //top screen ui
+        //Num wizards
+        if (!_totalWizards->isVisible()){
+            _totalWizards->setVisible(true);
+        }
+        std::dynamic_pointer_cast<scene2::Label>(_totalWizards->getChildByName("items")->getChildByName("number"))->setText("x" + to_string(_gameplayController.getWizardNum()));
+        
+        //Current wave
         if (!_wave->isVisible()){
             _wave->setVisible(true);
         }
-        _wave->setText("Wave " + to_string(_gameplayController.getWave()+1));
+        std::dynamic_pointer_cast<scene2::Label>(_wave->getChildByName("items")->getChildByName("number"))->setText(to_string(_gameplayController.getWave()+1));
+        
+        //Num enemies
         if (!_enemiesRemaining->isVisible()){
             _enemiesRemaining->setVisible(true);
         }
-        _enemiesRemaining->setText("Enemies: " + to_string(_gameplayController.getEnemiesRemaining()));
-        _totalWizards->setVisible(true);
-        _wizardIcon->setVisible(true);
-        _totalWizards->setText("x" + to_string(_gameplayController.getWizardNum()));
+        std::dynamic_pointer_cast<scene2::Label>(_enemiesRemaining->getChildByName("items")->getChildByName("number"))->setText("x" + to_string(_gameplayController.getEnemiesRemaining()));
         
-        //bottom screen ui
+        //cooldowns
         if (!_force->isVisible()){
             _force->setVisible(true);
         }
