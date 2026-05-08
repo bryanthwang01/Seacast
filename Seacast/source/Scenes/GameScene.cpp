@@ -28,6 +28,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
     _isOpen = false;
     _isPaused = false;
     _pauseRequested = false;
+    _restartRequested = false;
 
     // Initialize scene nodes
     _world = scene2::SceneNode::allocWithBounds(getSize()); // Make these the same size as screen
@@ -48,31 +49,6 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
     buildGeometry();
 
     Size dimen = getSize();
-
-    std::shared_ptr<scene2::SceneNode> win = _assets->get<scene2::SceneNode>("win");
-    if (win != nullptr)
-    {
-        win->setContentSize(dimen);
-        win->doLayout();
-        addChild(win);
-        
-        _winMessage = std::dynamic_pointer_cast<scene2::Label>(win->getChildByName("win"));
-        if (_winMessage != nullptr)
-            _winMessage->setVisible(false);
-    }
-    
-    std::shared_ptr<scene2::SceneNode> lose = _assets->get<scene2::SceneNode>("lose");
-    if (lose != nullptr)
-    {
-        lose->setContentSize(dimen);
-        lose->doLayout();
-        addChild(lose);
-        
-        _loseMessage = std::dynamic_pointer_cast<scene2::Label>(
-            lose->getChildByName("lose"));
-        if (_loseMessage != nullptr)
-            _loseMessage->setVisible(false);
-    }
     
     std::shared_ptr<scene2::SceneNode> uiScene = _assets->get<scene2::SceneNode>("game ui");
     if (uiScene != nullptr)
@@ -130,7 +106,58 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
         _forceCooldown->setPolygon(circle);
         _icebergCooldown->setPolygon(circle);
     }
-
+    
+    std::shared_ptr<scene2::SceneNode> win = _assets->get<scene2::SceneNode>("win");
+    if (win != nullptr)
+    {
+        win->setContentSize(dimen);
+        win->doLayout();
+        addChild(win);
+        
+        _winMessage = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("win.win"));
+        if (_winMessage != nullptr)
+            _winMessage->setVisible(false);
+    }
+    
+    _loseMessage = _assets->get<scene2::SceneNode>("lose");
+    _loseMessage->setContentSize(dimen);
+    _loseMessage->doLayout();
+    addChild(_loseMessage);
+    _loseMessage->setVisible(false);
+    
+    Vec2 pos = _loseMessage->getChildByName("background")->getPosition();
+    _loseMessage->getChildByName("background")->setContentSize(dimen.width/2, 4*dimen.height/5);
+    _loseMessage->getChildByName("background")->setPosition(pos);
+    pos = _loseMessage->getChildByName("menu")->getPosition();
+    _loseMessage->getChildByName("menu")->setContentSize(dimen.width/2, 4*dimen.height/5);
+    _loseMessage->getChildByName("menu")->setPosition(pos);
+    
+    _loseSettings = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("lose.settings"));
+    _loseSettings->addListener([this](const std::string &name, bool down)
+                               {
+        if (down) {
+            _settingsOn = true;
+        }
+    });
+    
+    _loseRestart = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("lose.menu.buttons.retry"));
+    _loseRestart->addListener([this](const std::string &name, bool down)
+                               {
+        if (down) {
+            _restartRequested = true;
+        }
+    });
+    
+    _loseExit = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("lose.menu.buttons.exit"));
+    _loseExit->addListener([this](const std::string &name, bool down)
+                               {
+        if (down) {
+            _isOpen = false;
+        }
+    });
+    
+    
+    
     std::shared_ptr<cugl::graphics::Font> font = assets->get<cugl::graphics::Font>("trade windsRegular100");
     _tutorialLabel = std::make_shared<cugl::scene2::Label>();
     _tutorialLabel->initWithText("THIS SHOULD BE THE BEGINNING OF SEACAST TUTORIAL", font);
@@ -156,6 +183,12 @@ void GameScene::dispose()
     _ui = nullptr;
     _assets = nullptr;
     _pauseButton = nullptr;
+    _loseSettings = nullptr;
+    _loseRestart = nullptr;
+    _loseExit = nullptr;
+    _winSettings = nullptr;
+    _winRestart = nullptr;
+    _winExit = nullptr;
     _winMessage = nullptr;
     _loseMessage = nullptr;
     _force = nullptr;
@@ -201,26 +234,96 @@ void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
     _gameplayController.update(dt);
     _gameplayController.setMusicVolume(musicVolume);
     _gameplayController.setSFXVolume(sfxVolume);
-
-    //Pause button
-    if (!_pauseButton->isActive())
-    {
-        _pauseButton->activate();
-    }
+    
     if (_pauseButton->isDown())
     {
         _pauseButton->setDown(false);
     }
+    if (_loseSettings->isDown())
+    {
+        _loseSettings->setDown(false);
+    }
+    if (_loseRestart->isDown())
+    {
+        _loseRestart->setDown(false);
+    }
+    if (_loseExit->isDown())
+    {
+        _loseExit->setDown(false);
+    }
+
+    if (_gameplayController.getGameState() == 0)
+    {
+        // Pause goes away when game ends
+        if (!_pauseButton->isActive())
+        {
+            _pauseButton->activate();
+        }
+        if (!_pauseButton->isVisible())
+        {
+            _pauseButton->setVisible(true);
+        }
+        if (_pauseButton->isDown())
+        {
+            _pauseButton->setDown(false);
+        }
+    }else{
+        if (_pauseButton->isActive())
+        {
+            _pauseButton->deactivate();
+        }
+        if (_pauseButton->isVisible())
+        {
+            _pauseButton->setVisible(false);
+        }
+        if (_pauseButton->isDown())
+        {
+            _pauseButton->setDown(false);
+        }
+    }
 
     //Game over states
-    if (_gameplayController.getGameState() == 1)
+    if (_gameplayController.getGameState() == 1 && !_settingsOn)
     {
         if (!_loseMessage->isVisible())
         {
             _loseMessage->setVisible(true);
         }
+        //buttons
+        if (!_loseSettings->isActive())
+        {
+            _loseSettings->activate();
+        }
+        if (!_loseRestart->isActive())
+        {
+            _loseRestart->activate();
+        }
+        if (!_loseExit->isActive())
+        {
+            _loseExit->activate();
+        }
+        
+    }else {
+        if (_loseMessage->isVisible())
+        {
+            _loseMessage->setVisible(false);
+        }
+        //buttons
+        if (_loseSettings->isActive())
+        {
+            _loseSettings->deactivate();
+        }
+        if (_loseRestart->isActive())
+        {
+            _loseRestart->deactivate();
+        }
+        if (_loseExit->isActive())
+        {
+            _loseExit->deactivate();
+        }
     }
-    else if (_gameplayController.getGameState() == 2)
+    
+    if (_gameplayController.getGameState() == 2)
     {
         if (!_winMessage->isVisible())
         {
@@ -278,11 +381,6 @@ void GameScene::postUpdate(float remain)
         return;
 
     _gameplayController.postUpdate(remain);
-
-//    Vec2 playerPos = _gameplayController.getPlayerPos() * GameplayController::PHYSICS_SCALE;
-//    Vec2 center(getSize().width / 2.0f, getSize().height / 2.0f);
-//    Vec2 offset = center - playerPos;
-//    _world->setPosition(offset);
 }
 
 void GameScene::render()

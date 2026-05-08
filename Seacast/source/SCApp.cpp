@@ -145,6 +145,7 @@ void SeacastApp::update(float dt) {
                     }
                 } else {
                     _menu.setActive(false);
+                    _tutorialActive = _menu.isTutorial();
                     _menu.dispose();
 
                     _game.init(_assets, _level, _wave);
@@ -153,7 +154,7 @@ void SeacastApp::update(float dt) {
                     _game.open();
                     _scene = GAME;
                     setDeterministic(true);
-                    if (_menu.isTutorial())
+                    if (_tutorialActive)
                         _tutorial = new TutorialController(_game.getGameplay());
                 }
                 break;
@@ -208,6 +209,7 @@ void SeacastApp::update(float dt) {
                             
                             //AudioEngine::get()->pause();
 
+                            _tutorialActive = false;
                             _scene = MENU;
                             _menu.init(_assets);
                             _menu.setSpriteBatch(_batch);
@@ -215,16 +217,54 @@ void SeacastApp::update(float dt) {
                             _menu.open();
                         }
                     }
-                } else if (!_game.isOpen()) {
+                }else if (_game.isOver()){
+                    if (_game.isRestartRequested()){ //restart
+                        _game.setActive(false);
+                        _game.dispose();
+
+                        _game.init(_assets, _level, _wave);
+                        _game.setSpriteBatch(_batch);
+                        _game.setActive(true);
+                        _game.open();
+                        setDeterministic(true);
+                    }else if (!_game.isOpen()){ //exit
+                        _game.setActive(false);
+                        _game.dispose();
+                        setDeterministic(false);
+                        
+                        _tutorialActive = false;
+                        _scene = MENU;
+                        _menu.init(_assets);
+                        _menu.setSpriteBatch(_batch);
+                        _menu.setActive(true);
+                        _menu.open();
+                    } else if (_game.isSettingsOpen()){ //settings
+                        if (!_settings.isActive()) {
+                            _settings.open();
+                            _settings.setActive(true);
+                        }
+                        
+                        _settings.update(dt);
+                        
+                        if (!_settings.isOpen()) {
+                            _settings.setActive(false);
+                            _settings.update(dt);
+                            _game.closeSettings();
+                            setDeterministic(true);
+                        }
+                    }
+                    
+                }else if (!_game.isOpen()) {
                     _game.setActive(false);
                     _game.dispose();
                     setDeterministic(false);
-
+                    
+                    _tutorialActive = false;
                     _scene = MENU;
                     _menu.init(_assets);
                     _menu.setSpriteBatch(_batch);
                     _menu.setActive(true);
-                }
+                } 
                 break;
 
             default:
@@ -239,6 +279,9 @@ void SeacastApp::preUpdate(float dt) {
         return;
     }
 
+    if (_game.isOver()){
+        setDeterministic(false);
+    }
     if (_game.isPauseRequested()) {
         //CULog("game paused");
         _game.pauseGame();
@@ -267,7 +310,7 @@ void SeacastApp::postUpdate(float dt) {
     if (_scene == GAME && !_game.isPaused()) {
         float time = getFixedRemainder() / 1000000.0f;
         _game.postUpdate(time);
-        if (_menu.isTutorial())
+        if (_tutorialActive)
         {
             _tutorial->tutorialStep();
             _game.setTutorialText(_tutorial->getCurrentText());
@@ -300,6 +343,10 @@ void SeacastApp::draw() {
                     _settings.render();
                 } else {
                     _pause.render();
+                }
+            }else if (_game.isOver()){
+                if(_game.isSettingsOpen()){
+                    _settings.render();
                 }
             }
             break;

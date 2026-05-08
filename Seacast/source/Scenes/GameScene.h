@@ -26,9 +26,17 @@ protected:
 
     /** The pause button */
     std::shared_ptr<cugl::scene2::Button> _pauseButton;
+    
+    std::shared_ptr<cugl::scene2::Button> _loseSettings;
+    std::shared_ptr<cugl::scene2::Button> _loseRestart;
+    std::shared_ptr<cugl::scene2::Button> _loseExit;
+    
+    std::shared_ptr<cugl::scene2::Button> _winSettings;
+    std::shared_ptr<cugl::scene2::Button> _winRestart;
+    std::shared_ptr<cugl::scene2::Button> _winExit;
 
     std::shared_ptr<cugl::scene2::Label> _winMessage;
-    std::shared_ptr<cugl::scene2::Label> _loseMessage;
+    std::shared_ptr<cugl::scene2::SceneNode> _loseMessage;
     
     std::shared_ptr<cugl::scene2::Label> _wave;
     std::shared_ptr<cugl::scene2::Label> _enemiesRemaining;
@@ -47,6 +55,8 @@ protected:
     bool _isPaused;
     bool _isOpen;
     bool _pauseRequested;
+    bool _settingsOn;
+    bool _restartRequested;
 
     cugl::Spline2 _spline;
     cugl::Poly2 capsule;
@@ -59,7 +69,7 @@ protected:
 public:
 #pragma mark -
 #pragma mark Constructors
-    GameScene() : cugl::scene2::Scene2(), _isPaused(false), _isOpen(false), _pauseRequested(false), _numVertices(60) {}
+    GameScene() : cugl::scene2::Scene2(), _isPaused(false), _isOpen(false), _pauseRequested(false), _numVertices(60), _settingsOn(false), _restartRequested(false) {}
 
     ~GameScene() { dispose(); }
 
@@ -73,11 +83,13 @@ public:
 #pragma mark Pause Handling
     // Called by SCApp to check if player pressed pause
     bool isPauseRequested() const { return _pauseRequested; }
+    bool isRestartRequested() const { return _restartRequested; }
     // Called by SCApp to enter paused state
     void pauseGame();
     // Called by SCApp after PauseScene closes
     void resume();
     bool isPaused() const { return _isPaused; }
+    bool isOver(){return _gameplayController.getGameState() != 0;};
 
 #pragma mark -
 #pragma mark Gameplay Handling
@@ -87,6 +99,8 @@ public:
     void render() override;
 
     bool isOpen() const { return _isOpen; }
+    bool isSettingsOpen() const { return _settingsOn; }
+    void closeSettings() { _settingsOn = false; };
     void open() { _isOpen = true; }
     void updateWizardUI();
     
@@ -95,6 +109,8 @@ public:
     void setTutorialText(const std::string text);
     
     void updateCooldowns();
+    
+    
 };
 
 #endif /* __SC_GAME_SCENE_H__ */

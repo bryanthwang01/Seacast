@@ -43,11 +43,11 @@
                     "visible": true
                 },
                 "layout": {
-                    "x_anchor": "middle",
-                    "y_anchor": "center",
+                    "x_anchor": "center",
+                    "y_anchor": "middle",
                     "absolute": false,
-                    "x_offset": 0.5,
-                    "y_offset": 0.5
+                    "x_offset": 0,
+                    "y_offset": 0
                 }
             },
             "close": {

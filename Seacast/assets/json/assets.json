@@ -116,6 +116,9 @@
         },
         "cooldown top": {
             "file": "textures/ui/cooldown_top.png"
+        },
+        "page": {
+            "file": "textures/ui/page.png"
         }
     },
     "fonts": {

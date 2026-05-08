@@ -72,6 +72,7 @@ protected:
     
     // Tutorial Controller
     TutorialController* _tutorial;
+    bool _tutorialActive;
     
     /** The current active scene */
     State _scene;
