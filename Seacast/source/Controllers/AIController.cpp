@@ -17,6 +17,14 @@ AIController::AIController()
     _gridMarginCells(8) {
 }
 
+void AIController::removeEnemy(const Enemy* enemy) {
+    Enemy* key = const_cast<Enemy*>(enemy);
+    _eagleStates.erase(key);
+    _eagleTimers.erase(key);
+    _sharkSmoothedDir.erase(key);
+    _sharkWanderPhase.erase(key);
+}
+
 AIController::GridCell AIController::worldToCell(const Vec2& p) const
 {
     GridCell c;
@@ -346,6 +354,13 @@ void AIController::updateBasicEnemy(
     if ((enemy->getLastPathGoal() - playerPos).lengthSquared() > (_cellSize * _cellSize)) needReplan = true;
     if (!enemy->hasPathWaypoints()) needReplan = true;
 
+    // Prevent oscillating between retreating and advancing by clearing the path
+    // when within the stop/shoot distance, so it stays locked onto the player.
+    if (dist <= _stopDistance + _distanceTolerance) {
+        needReplan = false;
+        enemy->clearPathWaypoints();
+    }
+
     if (needReplan) {
         std::vector<Vec2> path = computePathAStar(enemyPos, playerPos, obstacles, enemies, enemy);
         enemy->setPathWaypoints(path);
@@ -405,8 +420,8 @@ bool AIController::updateEagle(
     Enemy* key = enemy.get();
 
     if (_eagleStates.find(key) == _eagleStates.end()) {
-        _eagleStates[key]     = EagleState::DIVING;
-        _eagleFleeTimers[key] = 0.0f;
+        _eagleStates[key]     = EagleState::CIRCLING;
+        _eagleTimers[key]     = 0.0f;
     }
 
     EagleState& state = _eagleStates[key];
@@ -417,6 +432,38 @@ bool AIController::updateEagle(
     bool grabbedThisFrame = false;
 
     switch (state) {
+        case EagleState::CIRCLING: {
+            _eagleTimers[key] += dt;
+
+            // Calculate angle based on time and an offset derived from the pointer to avoid clumping
+            float offset = static_cast<float>(reinterpret_cast<std::uintptr_t>(key) % 100) / 100.0f * 6.28318f;
+            float angle = _eagleTimers[key] * kEagleCircleSpeed + offset;
+
+            Vec2 targetPos = playerPos;
+            targetPos.x += kEagleCircleRadius * std::cos(angle);
+            targetPos.y += kEagleCircleRadius * std::sin(angle);
+
+            Vec2 dir = targetPos - eaglePos;
+            if (dir.lengthSquared() > 1e-6f) {
+                dir.normalize();
+            } else {
+                dir = Vec2(1.0f, 0.0f);
+            }
+
+            enemy->faceTowards(eaglePos + dir);
+            if (enemy->getBody()) {
+                // Use dive speed or maybe a separate circle speed?
+                // We will just use dive speed for flying towards the circle path
+                enemy->getBody()->SetLinearVelocity(
+                    b2Vec2(dir.x * kEagleDiveSpeed, dir.y * kEagleDiveSpeed));
+            }
+
+            if (_eagleTimers[key] >= kEagleCircleDuration) {
+                state = EagleState::DIVING;
+            }
+            break;
+        }
+
         case EagleState::DIVING: {
             Vec2 dir = playerPos - eaglePos;
             if (dir.lengthSquared() > 1e-6f) dir.normalize();
@@ -439,14 +486,14 @@ bool AIController::updateEagle(
             if (fleeDir.lengthSquared() < 1e-6f) fleeDir = Vec2(1.0f, 0.0f);
             fleeDir.normalize();
             enemy->setChargeDirection(fleeDir);
-            _eagleFleeTimers[key] = 0.0f;
+            _eagleTimers[key] = 0.0f;
 
             state = EagleState::FLEEING;
             break;
         }
 
         case EagleState::FLEEING: {
-            _eagleFleeTimers[key] += dt;
+            _eagleTimers[key] += dt;
 
             Vec2 fleeDir = enemy->getChargeDirection();
             if (fleeDir.lengthSquared() < 1e-6f) fleeDir = Vec2(1.0f, 0.0f);
@@ -458,9 +505,9 @@ bool AIController::updateEagle(
             }
 
             // Destroy after flying away for kEagleFleeDuration seconds
-            if (_eagleFleeTimers[key] >= kEagleFleeDuration) {
+            if (_eagleTimers[key] >= kEagleFleeDuration) {
                 _eagleStates.erase(key);
-                _eagleFleeTimers.erase(key);
+                _eagleTimers.erase(key);
                 enemy->setDestroyed(true);
             }
             break;
