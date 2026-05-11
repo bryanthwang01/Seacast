@@ -212,7 +212,9 @@ void GameScene::resume()
 
 void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
 {
-    _gameplayController.update(dt);
+    if (_gameplayController.getGameState() == 0){
+        _gameplayController.update(dt);
+    }
     _gameplayController.setMusicVolume(musicVolume);
     _gameplayController.setSFXVolume(sfxVolume);
     

@@ -52,6 +52,7 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     addChild(scene);
     
     _ship = assets->get<scene2::SceneNode>("title screen.ship");
+    _ship->setScale(dimen.height/900);
 
     float h = dimen.height*0.025;
     _yMax = _ship->getPositionY() + h;

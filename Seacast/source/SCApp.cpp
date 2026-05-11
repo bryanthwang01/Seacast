@@ -218,6 +218,7 @@ void SeacastApp::update(float dt) {
                         }
                     }
                 }else if (_game.isOver()){
+                    _game.preUpdate(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
                     if (_game.isRestartRequested()){ //restart
                         _game.setActive(false);
                         _game.dispose();

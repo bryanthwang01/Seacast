@@ -177,7 +177,7 @@ constexpr float HEIGHT_RATIO = 1.0f / 3.0f;
 constexpr float BASIC_ANIMATION_SPEED = 0.1f;
 
 
-constexpr float BOMB_ANIMATION_SPEED = 0.1f;
+constexpr float BOMB_ANIMATION_SPEED = 0.2f;
 
 
 // Eagle has its own animation layout (single row, single angle for now)
@@ -193,7 +193,8 @@ constexpr int SHARK_FRAMES = 1;
 constexpr float SHARK_ANIMATION_SPEED = 0.1f;
 
 constexpr int ANGLES = 6;
-constexpr int FRAMES = 1;
+constexpr int BASIC_FRAMES = 1;
+constexpr int ROWBOAT_FRAMES = 24;
 
 
 }

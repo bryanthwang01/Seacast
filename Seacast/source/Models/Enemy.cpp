@@ -44,13 +44,13 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
     switch (_type) {
         case BASIC:
             w = EnemyData::BASIC_WIDTH;
-            _numFrames = EnemyData::FRAMES;
+            _numFrames = EnemyData::BASIC_FRAMES;
             _numAngles = EnemyData::ANGLES;
             _animationSpeed = EnemyData::BASIC_ANIMATION_SPEED;
             break;
         case ROWBOAT:
             w = EnemyData::ROWBOAT_WIDTH;
-            _numFrames = EnemyData::FRAMES;
+            _numFrames = EnemyData::ROWBOAT_FRAMES;
             _numAngles = EnemyData::ANGLES;
             _animationSpeed = EnemyData::BOMB_ANIMATION_SPEED;
             break;
@@ -321,8 +321,34 @@ void Enemy::updateNodeAndLogic(float dt) {
                 (float)(7 * M_PI / 6),
                 (float)(11 * M_PI / 6)
             };
+            
+            Vec2 kPos[6];
+            switch (_type) {
+                case ROWBOAT:
+                    kPos[0] = Vec2(2*_node->getWidth()/3, _node->getHeight()/3); //E
+                    kPos[1] = Vec2(1.75*_node->getWidth()/3, _node->getHeight()/4); //NE
+                    kPos[2] = Vec2(1.25*_node->getWidth()/3, _node->getHeight()/4); //NW
+                    kPos[3] = Vec2(_node->getWidth()/3, _node->getHeight()/3); //W
+                    kPos[4] = Vec2(_node->getWidth()/3, _node->getHeight()/3); //SW
+                    kPos[5] = Vec2(2*_node->getWidth()/3, _node->getHeight()/3); // SE
+                    
+                    break;
+                default:
+                    kPos[0] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //E
+                    kPos[1] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //NE
+                    kPos[2] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //NW
+                    kPos[3] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //W
+                    kPos[4] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //SW
+                    kPos[5] = Vec2(_node->getWidth()/2, _node->getHeight()/2);  //SE
+                    
+                    break;
+            }
+            
+            
+            
             _shadowNode->setAngle(kShadowAngles[_currDirection]);
-            _enemyNode->setPosition(_node->getWidth() / 2, _node->getHeight() / 2);
+            
+            _enemyNode->setPosition(kPos[_currDirection]);
         }
     }
  
@@ -334,7 +360,7 @@ void Enemy::updateNodeAndLogic(float dt) {
                 _currFrame += _numFrames * (_currDirection - prevDirection);
                 _currFrame += _animationSpeed;
                 if (_currFrame > (_numFrames * (_currDirection + 1)) - 1){
-                    _currFrame = _currDirection;
+                    _currFrame = _currDirection * _numFrames;
                 }
                 break;
             case EAGLE:

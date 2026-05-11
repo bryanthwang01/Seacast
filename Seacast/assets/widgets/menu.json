@@ -47,15 +47,15 @@
                 "type": "Image",
                 "data": {
                     "texture": "title ship",
-                    "anchor": [1, 0.5],
-                    "size": [1680, 720],
+                    "anchor": [1, 0],
+                    "size": [937, 1028],
                     "angle": 0,
                     "position": [0, 0],
                     "visible": true
                 },
                 "layout": {
                     "x_anchor": "right",
-                    "y_anchor": "fill",
+                    "y_anchor": "bottom",
                     "absolute": false,
                     "x_offset": 0,
                     "y_offset": 0
