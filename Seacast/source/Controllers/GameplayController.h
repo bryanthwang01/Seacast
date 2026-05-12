@@ -91,6 +91,7 @@ public:
     //Returns the percent of cooldown completed
     float getForceCooldown(){return _windCooldown/_windMaxCooldown;};
     float getIcebergCooldown(){return _icebergCooldown/_icebergMaxCooldown;};
+    tuple<float, int, int, int> getStats(){return make_tuple(_elapsedTime, _enemiesKilled, _forcesPushed, _iceBergsSpawned);};
     
 private:
 
@@ -121,6 +122,12 @@ private:
     // Values for the bell ringing
     float _bellRingRate;
     float _bellCooldown;
+    
+    //Counters for win screen stats
+    float _elapsedTime; //in seconds
+    int _enemiesKilled;
+    int _forcesPushed;
+    int _iceBergsSpawned;
     
     
 

@@ -239,6 +239,10 @@ void GameplayController::reset()
     _iceCast = false;
     _wizardRescued = false;
     _bellCooldown = 0.0f;
+    _elapsedTime = 0.0f;
+    _enemiesKilled = 0;
+    _forcesPushed = 0;
+    _iceBergsSpawned = 0;
 
     // Clear all storage
     _obstacles.clear();
@@ -454,6 +458,12 @@ void GameplayController::update(float dt)
         return;
 
     if (getGameState() != 0) return; // No updates if game is won/lost
+    
+    _elapsedTime += dt;
+    
+    _enemiesKilled = _physicsController->getEnemiesKilled();
+    
+    //CULog("Time: %s     Enemies Killed: %d,     Forces Pushed: %d,      Icebergs Placed: %d", timeString.c_str(), _enemiesKilled, _forcesPushed, _iceBergsSpawned);
     
     // Open or close deck
     if (_inputController->didDoubleTap())
@@ -894,6 +904,7 @@ void GameplayController::update(float dt)
                     // Reset wind cooldown after successful spawn
                     _windCooldown = _windMaxCooldown;
                     _forceCast = true;
+                    _forcesPushed++;
                 }
             }
         }
@@ -1517,6 +1528,7 @@ void GameplayController::spawnIceberg(const Vec2 &position)
             node->setPriority(pos.y * PHYSICS_SCALE);
             _inWaterLayer->addChild(node);
         }
+        _iceBergsSpawned++;
     }
 }
 

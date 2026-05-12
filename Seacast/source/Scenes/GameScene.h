@@ -35,8 +35,10 @@ protected:
     std::shared_ptr<cugl::scene2::Button> _winRestart;
     std::shared_ptr<cugl::scene2::Button> _winExit;
 
-    std::shared_ptr<cugl::scene2::Label> _winMessage;
+    std::shared_ptr<cugl::scene2::SceneNode> _winMessage;
     std::shared_ptr<cugl::scene2::SceneNode> _loseMessage;
+    
+    bool _winInit;
     
     std::shared_ptr<cugl::scene2::SceneNode> _totalWizards;
     std::shared_ptr<cugl::scene2::SceneNode> _wave;
@@ -109,6 +111,8 @@ public:
     void setTutorialText(const std::string text);
     
     void updateCooldowns();
+    
+    void initWinScreen();
     
     
 };

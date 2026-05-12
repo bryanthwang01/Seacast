@@ -36,6 +36,8 @@ private:
     vector<shared_ptr<physics2::BoxObstacle>> walls;
 
     vector<shared_ptr<physics2::PolygonObstacle>> toAdd;
+    
+    int _enemiesKilled;
 
 public:
 
@@ -87,6 +89,8 @@ public:
     shared_ptr<cugl::physics2::ObstacleWorld> getWorld() {return _world;}
 
     vector<shared_ptr<physics2::PolygonObstacle>> update(float dt);
+    
+    int getEnemiesKilled(){return _enemiesKilled;};
 
     void dispose();
 };

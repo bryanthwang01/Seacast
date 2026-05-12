@@ -8,6 +8,8 @@ bool PhysicsController::init(const Size &worldSize)
     _world->init(bounds, Vec2(0, 0));
     createWorldBounds(bounds);
 
+    _enemiesKilled = 0;
+    
     _world->activateCollisionCallbacks(true);
     _world->activateFilterCallbacks(true);
     _world->onBeginContact = [this](b2Contact *contact)
@@ -144,6 +146,14 @@ void PhysicsController::projectileCollision(
     }
     case CollisionCategory::ENEMY:
     {
+        //TODO: enemies should be able to be hit by cannonballs
+//        Enemy *enemy = dynamic_cast<Enemy *>(other);
+//        if (proj->getType() == Projectile::CANNONBALL){
+//            enemy->beginDying(true);
+//            proj->setDestroyed(true);
+//            _enemiesKilled++;
+//        }
+        
         return;
     }
     case CollisionCategory::PLAYER_SHIP:
@@ -258,7 +268,7 @@ void PhysicsController::enemyCollision(
         }
         if (enemy->getType() == Enemy::ROWBOAT)
         {
-            enemy->setDestroyed(true);
+            enemy->beginDying();
         }
         break;
     }
@@ -267,6 +277,7 @@ void PhysicsController::enemyCollision(
         // Eagle is not harmed by obstacles (including icebergs)
         if (enemy->getType() == Enemy::EAGLE) break;
         enemy->beginDying();
+        _enemiesKilled++;
         break;
     }
     case CollisionCategory::WALL:
@@ -274,6 +285,7 @@ void PhysicsController::enemyCollision(
         // Eagle ignores walls so it can fly off-screen
         if (enemy->getType() == Enemy::EAGLE) break;
         enemy->beginDying();
+        _enemiesKilled++;
         break;
     }
     case CollisionCategory::ENEMY:
@@ -285,6 +297,7 @@ void PhysicsController::enemyCollision(
             if (enemy->getType() == Enemy::EAGLE || enemy2->getType() == Enemy::EAGLE) break;
             enemy->beginDying();
             enemy2->beginDying();
+            _enemiesKilled += 2;
         }
         break;
     }

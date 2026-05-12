@@ -231,7 +231,8 @@
         "game scene": "widgets/game.json",
         "win scene": "widgets/win.json",
         "lose scene": "widgets/lose.json",
-        "page": "widgets/page.json"
+        "page": "widgets/page.json",
+        "stat": "widgets/stat.json"
     },
     "scene2s": {
         "title screen" : {

@@ -4,34 +4,256 @@
     "contents": {
         "type": "Node",
         "format": {
-            "type": "Float",
-            "orientation": "vertical",
-            "x_alignment": "center",
-            "y_alignment": "middle"
+            "type": "Anchored"
+        },
+        "data": {
+            "anchor": [0, 0],
+            "size": [1280, 720],
+            "angle": 0,
+            "position": [0, 0],
+            "visible": true
         },
         "children": {
-            "win": {
-                "type": "Label",
+            "dim": {
+                "type": "Polygon",
                 "data": {
-                    "anchor": [0.5, 0.5],
-                    "size": [900, 300],
-                    "position": [0, 0],
+                    "anchor": [0, 0],
+                    "size": [1280, 720],
                     "angle": 0,
+                    "position": [0, 0],
                     "visible": true,
-                    "font": "trade windsRegular150",
-                    "text": "VICTORY!",
-                    "foreground": "#008000",
-                    "background": "#000000",
-                    "padding": [0, 0, 0, 0],
-                    "valign": "middle",
-                    "halign": "center"
+                    "color": "#000000aa"
                 },
-                "children": {},
                 "layout": {
+                    "x_anchor": "fill",
+                    "y_anchor": "fill",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": 0
+                }
+            },
+            "background": {
+                "type": "Image",
+                "data": {
+                    "texture": "big page",
+                    "anchor": [0.5, 1],
+                    "size": [700, 600],
+                    "visible": true
+                },
+                "layout": {
+                    "x_anchor": "center",
+                    "y_anchor": "top",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": 0
+                }
+            },
+            "settings": {
+                "type": "Widget",
+                "data": {
+                    "key": "uibutton",
+                    "variables": {
+                        "size": [200, 200],
+                        "anchor": [1,0],
+                        "up": "settings icon",
+                        "down": "settings icon",
+                        "toggle": false
+                    }
+                },
+                "layout": {
+                    "x_anchor": "right",
+                    "y_anchor": "bottom",
+                    "x_offset": -0.02,
+                    "y_offset": 0.02,
                     "priority": 0,
                     "padding": [0, 0, 0, 0]
                 }
+            },
+            "menu": {
+                "type": "Node",
+                "format": {
+                    "type": "Float",
+                    "x_alignment": "center",
+                    "y_alignment": "middle",
+                    "orientation": "vertical"
+                },
+                "data": {
+                    "anchor": [0.5, 1],
+                    "size": [700, 1000],
+                    "angle": 0,
+                    "position": [0, 0],
+                    "visible": true
+                },
+                "children": {
+                    "win": {
+                        "type": "Label",
+                        "data": {
+                            "anchor": [0.5, 1],
+                            "size": [1200, 200],
+                            "visible": true,
+                            "font": "trade windsRegular150",
+                            "text": "Victory!",
+                            "foreground": "#008000",
+                            "padding": [0, 0, 0, 0],
+                            "valign": "bottom",
+                            "halign": "center"
+                        },
+                        "children": {},
+                        "layout": {
+                            "x_anchor": "center",
+                            "y_anchor": "bottom",
+                            "priority": 0,
+                            "padding": [0, 50, 0, 0]
+                        }
+                    },
+                    "time": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "stat",
+                            "variables": {
+                                "name": "Time:",
+                                "name size": [400, 100],
+                                "value size": [800,100],
+                                "total size": [1200, 100]
+                            }
+                        },
+                        "layout": {
+                            "priority": 0,
+                            "padding": [0, 20, 0, 0],
+                            "x_anchor": "center",
+                            "y_anchor": "middle"
+                        }
+                    },
+                    "enemies": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "stat",
+                            "variables": {
+                                "name": "Enemies defeated:",
+                                "name size": [900, 100],
+                                "value size": [300,100],
+                                "total size": [1200, 100]
+                            }
+                        },
+                        "layout": {
+                            "priority": 0,
+                            "padding": [0, 20, 0, 0],
+                            "x_anchor": "center",
+                            "y_anchor": "middle"
+                        }
+                    },
+                    "force": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "stat",
+                            "variables": {
+                                "name": "Forces pushed:",
+                                "name size": [800, 100],
+                                "value size": [400,100],
+                                "total size": [1200, 100]
+                            }
+                        },
+                        "layout": {
+                            "priority": 0,
+                            "padding": [0, 20, 0, 0],
+                            "x_anchor": "center",
+                            "y_anchor": "middle"
+                        }
+                    },
+                    "iceberg": {
+                        "type": "Widget",
+                        "data": {
+                            "key": "stat",
+                            "variables": {
+                                "name": "Icebergs Placed:",
+                                "name size": [900, 100],
+                                "value size": [300,100],
+                                "total size": [1200, 100]
+                            }
+                        },
+                        "layout": {
+                            "priority": 0,
+                            "padding": [0, 0, 0, 0],
+                            "x_anchor": "center",
+                            "y_anchor": "middle"
+                        }
+                    },
+                    "buttons": {
+                        "type": "Node",
+                        "format": {
+                            "type"   : "Float",
+                            "orientation" : "horizontal",
+                            "x_alignment": "center",
+                            "y_alignment": "middle"
+                        },
+                        "data" : {
+                            "anchor" : [0.5,1],
+                            "size":  [500,200],
+                            "position": [0, 0]
+                        },
+                        "children": {
+                            "retry": {
+                                "type": "Widget",
+                                "data": {
+                                    "key": "uibutton",
+                                    "variables": {
+                                        "size": [200, 200],
+                                        "anchor": [0.5,0.5],
+                                        "up": "restart icon",
+                                        "down": "restart icon",
+                                        "toggle": false
+                                    }
+                                },
+                                "layout": {
+                                    "priority": 0,
+                                    "padding": [0, 0, 50, 0],
+                                    "x_anchor": "center",
+                                    "y_anchor": "middle"
+                                }
+                            },
+                            "exit": {
+                                "type": "Widget",
+                                "data": {
+                                    "key": "uibutton",
+                                    "variables": {
+                                        "size": [200, 200],
+                                        "anchor": [0.5,0.5],
+                                        "up": "exit icon",
+                                        "down": "exit icon",
+                                        "toggle": false
+                                    }
+                                },
+                                "layout": {
+                                    "priority": 0,
+                                    "padding": [50, 0, 0, 0],
+                                    "x_anchor": "center",
+                                    "y_anchor": "middle"
+                                }
+                            }
+                        },
+                        "layout" : {
+                            "priority": 0,
+                            "x_anchor" : "center",
+                            "y_anchor" : "bottom",
+                            "padding": [0, 0, 0, 0]
+                        }
+                    }
+                },
+                "layout": {
+                    "x_anchor": "center",
+                    "y_anchor": "top",
+                    "absolute": false,
+                    "x_offset": 0,
+                    "y_offset": -0.075
+                }
             }
+        },
+        "layout": {
+            "x_anchor": "fill",
+            "y_anchor": "fill",
+            "absolute": false,
+            "x_offset": 0,
+            "y_offset": 0
         }
     }
 }

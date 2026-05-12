@@ -79,7 +79,7 @@
                 },
                 "data": {
                     "anchor": [0.5, 1],
-                    "size": [700, 600],
+                    "size": [700, 700],
                     "angle": 0,
                     "position": [0, 0],
                     "visible": true
@@ -89,12 +89,12 @@
                         "type": "Label",
                         "data": {
                             "anchor": [0.5, 1],
-                            "size": [900, 200],
+                            "size": [900, 160],
                             "visible": true,
                             "font": "trade windsRegular150",
                             "text": "DEFEAT.",
                             "foreground": "#ff0000",
-                            "padding": [0, 0, 0, 0],
+                            "padding": [0, 50, 0, 0],
                             "valign": "bottom",
                             "halign": "center"
                         },
@@ -103,19 +103,19 @@
                             "x_anchor": "center",
                             "y_anchor": "top",
                             "priority": 0,
-                            "padding": [0, 0, 0, 0]
+                            "padding": [0, 50, 0, 0]
                         }
                     },
                     "try again": {
                         "type": "Label",
                         "data": {
                             "anchor": [0.5, 1],
-                            "size": [900, 150],
+                            "size": [900, 120],
                             "visible": true,
                             "font": "trade windsRegular100",
                             "text": "Try Again?",
                             "foreground": "#431d04",
-                            "padding": [0, 0, 0, 0],
+                            "padding": [0, 50, 0, 0],
                             "valign": "top",
                             "halign": "center"
                         },
@@ -124,7 +124,7 @@
                             "x_anchor": "top",
                             "y_anchor": "middle",
                             "priority": 0,
-                            "padding": [0, 20, 0, 0]
+                            "padding": [0, 50, 0, 0]
                         }
                     },
                     "buttons": {

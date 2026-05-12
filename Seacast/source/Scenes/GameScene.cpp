@@ -29,6 +29,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
     _isPaused = false;
     _pauseRequested = false;
     _restartRequested = false;
+    _winInit = false;
 
     // Initialize scene nodes
     _world = scene2::SceneNode::allocWithBounds(getSize()); // Make these the same size as screen
@@ -89,26 +90,53 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
         _icebergCooldown->setPolygon(circle);
     }
     
-    std::shared_ptr<scene2::SceneNode> win = _assets->get<scene2::SceneNode>("win");
-    win->setContentSize(dimen);
-    win->doLayout();
-    addChild(win);
-    
-    _winMessage = std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("win.win"));
+    //Win screen
+    _winMessage = _assets->get<scene2::SceneNode>("win");
+    _winMessage->setContentSize(dimen);
+    _winMessage->doLayout();
+    addChild(_winMessage);
     _winMessage->setVisible(false);
     
+    float scale = (9.5*dimen.height/10)/_winMessage->getChildByName("background")->getContentSize().height;
+    Vec2 pos = _winMessage->getChildByName("background")->getPosition();
+    _winMessage->getChildByName("background")->setScale(scale);
+    _winMessage->getChildByName("background")->setPosition(pos);
+    
+    _winSettings = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("win.settings"));
+    _winSettings->addListener([this](const std::string &name, bool down)
+                               {
+        if (down) {
+            _settingsOn = true;
+        }
+    });
+    
+    _winRestart = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("win.menu.buttons.retry"));
+    _winRestart->addListener([this](const std::string &name, bool down)
+                               {
+        if (down) {
+            _restartRequested = true;
+        }
+    });
+    
+    _winExit = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("win.menu.buttons.exit"));
+    _winExit->addListener([this](const std::string &name, bool down)
+                               {
+        if (down) {
+            _isOpen = false;
+        }
+    });
+    
+    //Lose screen
     _loseMessage = _assets->get<scene2::SceneNode>("lose");
     _loseMessage->setContentSize(dimen);
     _loseMessage->doLayout();
     addChild(_loseMessage);
     _loseMessage->setVisible(false);
     
-    Vec2 pos = _loseMessage->getChildByName("background")->getPosition();
-    _loseMessage->getChildByName("background")->setContentSize(dimen.width/2, 4*dimen.height/5);
+    scale = (4*dimen.height/5)/_loseMessage->getChildByName("background")->getContentSize().height;
+    pos = _loseMessage->getChildByName("background")->getPosition();
+    _loseMessage->getChildByName("background")->setScale(scale);
     _loseMessage->getChildByName("background")->setPosition(pos);
-    pos = _loseMessage->getChildByName("menu")->getPosition();
-    _loseMessage->getChildByName("menu")->setContentSize(dimen.width/2, 4*dimen.height/5);
-    _loseMessage->getChildByName("menu")->setPosition(pos);
     
     _loseSettings = std::dynamic_pointer_cast<scene2::Button>(_assets->get<scene2::SceneNode>("lose.settings"));
     _loseSettings->addListener([this](const std::string &name, bool down)
@@ -234,6 +262,19 @@ void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
     {
         _loseExit->setDown(false);
     }
+    if (_winSettings->isDown())
+    {
+        _winSettings->setDown(false);
+    }
+    if (_winRestart->isDown())
+    {
+        _winRestart->setDown(false);
+    }
+    if (_winExit->isDown())
+    {
+        _winExit->setDown(false);
+    }
+
 
     if (_gameplayController.getGameState() == 0)
     {
@@ -266,6 +307,7 @@ void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
     }
 
     //Game over states
+    //Lose
     if (_gameplayController.getGameState() == 1 && !_settingsOn)
     {
         if (!_loseMessage->isVisible())
@@ -306,11 +348,49 @@ void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
         }
     }
     
-    if (_gameplayController.getGameState() == 2)
+    
+    //Win
+    if (_gameplayController.getGameState() == 2 && !_winInit){
+        initWinScreen();
+    }
+    
+    if (_gameplayController.getGameState() == 2 && !_settingsOn)
     {
         if (!_winMessage->isVisible())
         {
             _winMessage->setVisible(true);
+        }
+        //buttons
+        if (!_winSettings->isActive())
+        {
+            _winSettings->activate();
+        }
+        if (!_winRestart->isActive())
+        {
+            _winRestart->activate();
+        }
+        if (!_winExit->isActive())
+        {
+            _winExit->activate();
+        }
+        
+    }else {
+        if (_winMessage->isVisible())
+        {
+            _winMessage->setVisible(false);
+        }
+        //buttons
+        if (_winSettings->isActive())
+        {
+            _winSettings->deactivate();
+        }
+        if (_winRestart->isActive())
+        {
+            _winRestart->deactivate();
+        }
+        if (_winExit->isActive())
+        {
+            _winExit->deactivate();
         }
     }
     
@@ -503,4 +583,43 @@ void GameScene::setTutorialText(std::string text)
     _tutorialLabel->setVisible(true);
     _tutorialLabel->setText(text);
 
+}
+
+void GameScene::initWinScreen(){
+    
+    //Time
+    int time = (int)(get<0>(_gameplayController.getStats()));
+    string timeString = "";
+    if (time > 86399){ // must be less than a day
+        timeString  = "Long! >_<";
+    }else if (time < 60){
+        timeString += to_string(time) + " secs!";
+    }
+    else{
+        int hours = 0;
+        int minutes = 0;
+        int seconds = time;
+        
+        while (seconds >= 3600){
+            hours++;
+            seconds -= 3600;
+        }
+        timeString += hours < 10 ? "0" : "";
+        timeString += to_string(hours) + ":";
+        
+        while (seconds >= 60){
+            minutes++;
+            seconds -= 60;
+        }
+        timeString += minutes < 10 ? "0" : "";
+        timeString += to_string(minutes) + ":";
+        timeString += seconds < 10 ? "0" : "";
+        timeString += to_string(seconds);
+    }
+    (std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("win.menu.time.value")))->setText(timeString);
+    (std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("win.menu.enemies.value")))->setText(to_string(get<1>(_gameplayController.getStats())));
+    (std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("win.menu.force.value")))->setText(to_string(get<2>(_gameplayController.getStats())));
+    (std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("win.menu.iceberg.value")))->setText(to_string(get<3>(_gameplayController.getStats())));
+    
+    _winInit = true;
 }

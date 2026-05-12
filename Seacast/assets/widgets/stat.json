@@ -1,0 +1,71 @@
+{
+    "variables" : {
+        "name": ["children", "name", "data", "text"],
+        "name size": ["children", "name", "data", "size"],
+        "value size": ["children", "value", "data", "size"],
+        "total size": ["data", "size"]
+    },
+    "contents": {
+        "type": "Node",
+        "format": {
+            "type"   : "Float",
+            "orientation" : "horizontal"
+        },
+        "data" : {
+            "anchor" : [0.5,0.5],
+            "size":  [700,100],
+            "position": [0, 0]
+        },
+        "children": {
+            "name": {
+                "type": "Label",
+                "data": {
+                    "anchor": [0, 0.5],
+                    "size": [400, 100],
+                    "visible": true,
+                    "font": "trade windsRegular100",
+                    "text": "Time:",
+                    "foreground": "#431d04",
+                    "padding": [0, 0, 0, 0],
+                    "valign": "middle",
+                    "halign": "left"
+                },
+                "children": {},
+                "layout": {
+                    "x_anchor": "left",
+                    "y_anchor": "middle",
+                    "priority": 0,
+                    "padding": [0, 0, 0, 0]
+                }
+            },
+            "value": {
+                "type": "Label",
+                "data": {
+                    "anchor": [1, 0.5],
+                    "size": [700, 100],
+                    "visible": true,
+                    "font": "trade windsRegular100",
+                    "text": "",
+                    "foreground": "#431d04",
+                    "padding": [0, 0, 0, 0],
+                    "valign": "middle",
+                    "halign": "right"
+                },
+                "children": {},
+                "layout": {
+                    "x_anchor": "right",
+                    "y_anchor": "middle",
+                    "priority": 0,
+                    "padding": [0, 0, 0, 0]
+                }
+            }
+        },
+        "layout" : {
+            "x_anchor" : "fill",
+            "y_anchor" : "middle",
+            "padding": [0, 0, 0, 0]
+        }
+    }
+}
+
+
