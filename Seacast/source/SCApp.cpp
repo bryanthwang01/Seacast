@@ -48,7 +48,7 @@ void SeacastApp::onStartup() {
     _assets->attach<Sound>(SoundLoader::alloc()->getHook());
     _assets->loadDirectory("json/loading.json");
 
-    _level = JsonReader::alloc("json/Ocean Map 1.json")->readJson();
+    _level = JsonReader::alloc("json/Ocean Map 3.json")->readJson();
     _wave  = JsonReader::alloc("json/level.json")->readJson();
     
     std::string path = cugl::Application::get()->getSaveDirectory() + "settings.json";

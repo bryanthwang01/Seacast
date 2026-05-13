@@ -408,20 +408,20 @@ void GameplayController::startGameplay()
     }
 
     // DEBUG: spawn a test eagle near the player
-    if (_eagleTexture) {
-        std::shared_ptr<Enemy> testEagle = std::make_shared<Enemy>();
-        testEagle->init(Enemy::EAGLE, _screenSize, PHYSICS_SCALE, _eagleTexture, _shadowTexture, _explosionTexture);
-        testEagle->setMoveSpeed(EnemyData::MOVE_SPEED_EAGLE);
-        Vec2 eagleSpawnPos = _playerSpawnPosition + Vec2(5.0f, 0.0f);
-        testEagle->spawn(eagleSpawnPos, Vec2::ZERO);
-        _physicsController->addObstacle(testEagle);
-        _enemies.push_back(testEagle);
-        if (_aboveWaterLayer && testEagle->getNode()) {
-            auto node = testEagle->getNode();
-            node->setPriority(node->getPositionY());
-            _aboveWaterLayer->addChild(node);
-        }
-    }
+    //if (_eagleTexture) {
+    //    std::shared_ptr<Enemy> testEagle = std::make_shared<Enemy>();
+    //    testEagle->init(Enemy::EAGLE, _screenSize, PHYSICS_SCALE, _eagleTexture, _shadowTexture, _explosionTexture);
+    //    testEagle->setMoveSpeed(EnemyData::MOVE_SPEED_EAGLE);
+    //    Vec2 eagleSpawnPos = _playerSpawnPosition + Vec2(5.0f, 0.0f);
+    //    testEagle->spawn(eagleSpawnPos, Vec2::ZERO);
+    //    _physicsController->addObstacle(testEagle);
+    //    _enemies.push_back(testEagle);
+    //    if (_aboveWaterLayer && testEagle->getNode()) {
+    //        auto node = testEagle->getNode();
+    //        node->setPriority(node->getPositionY());
+    //        _aboveWaterLayer->addChild(node);
+    //    }
+    //}
 
     // Initialize all obstacles
     for (int i = 0; i < _obstaclePositions.size(); i++)
