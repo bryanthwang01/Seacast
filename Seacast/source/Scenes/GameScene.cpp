@@ -1,8 +1,12 @@
 #include <cugl/cugl.h>
+#include <cugl/audio/CUAudioEngine.h>
+#include <cugl/audio/CUAudioQueue.h>
 #include "GameScene.h"
+
 
 using namespace cugl;
 using namespace std;
+using namespace audio;
 
 // Lock the screen size to fixed height regardless of aspect ratio
 #define SCENE_HEIGHT 720
@@ -205,6 +209,7 @@ void GameScene::dispose()
     _wave = nullptr;
     _enemiesRemaining = nullptr;
     Scene2::dispose();
+    _gameplayController.dispose();
 }
 
 #pragma mark -
@@ -243,6 +248,8 @@ void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
     if (_gameplayController.getGameState() == 0){
         _gameplayController.update(dt);
     }
+    AudioEngine::get()->getMusicQueue()->setVolume(musicVolume); //Update volume
+
     _gameplayController.setMusicVolume(musicVolume);
     _gameplayController.setSFXVolume(sfxVolume);
     

@@ -39,6 +39,8 @@ public:
     // Initialize the controller
     void init(cugl::Size screenSize, const std::shared_ptr<cugl::scene2::SceneNode>& worldNode,
         const std::shared_ptr<cugl::scene2::SceneNode>& HUDNode);
+    
+    void dispose();
 
     // Set up ocean card structure
     void initializeOceanCards();
@@ -92,6 +94,7 @@ public:
     float getForceCooldown(){return _windCooldown/_windMaxCooldown;};
     float getIcebergCooldown(){return _icebergCooldown/_icebergMaxCooldown;};
     tuple<float, int, int, int> getStats(){return make_tuple(_elapsedTime, _enemiesKilled, _forcesPushed, _iceBergsSpawned);};
+    void queueMusic();
     
 private:
 
