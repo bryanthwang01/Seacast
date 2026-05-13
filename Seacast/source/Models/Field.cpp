@@ -70,7 +70,7 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
             w = (h * (texture->getWidth()/_numFrames)/(texture->getHeight()/_numAngles))/FieldData::WAVE_SHAPE_COMPRESS; // shape to texture
             //CULog("wave: w %f h %f", w, h);
             
-            shadowPoly = factory.makeRect(0, 0, w, h);
+            shadowPoly = factory.makeRect(-w/2, -h/2, w/2, h/2);
             _fieldNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
             _fieldNode->setAnchor(Vec2::ANCHOR_CENTER);
             scale = w * PHYSICS_SCALE / (texture->getWidth()/_numAngles);

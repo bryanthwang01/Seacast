@@ -2,13 +2,10 @@
   "waves": [
     [
       { "type": "rowboat" },
-      { "type": "rowboat" },
-      { "type": "rowboat" },
       { "type": "rowboat" }
     ],
     [
-      { "type": "basic" },
-      { "type": "basic" },
+      { "type": "basic" },      
       { "type": "basic" }
     ],
     [
@@ -21,11 +18,24 @@
     [
       { "type": "rowboat" },
       { "type": "rowboat" },
-      { "type": "rowboat" },
-      { "type": "rowboat" },
+      { "type": "eagle" },
+      { "type": "eagle" }
+    ],
+    [
       { "type": "basic" },
       { "type": "basic" },
-      { "type": "basic" }
+      { "type": "basic" },
+      { "type": "eagle" }
+    ],
+    [
+      { "type": "basic" },
+      { "type": "basic" },
+      { "type": "basic" },
+      { "type": "rowboat" },
+      { "type": "rowboat" },
+      { "type": "rowboat" },
+      { "type": "eagle" },
+      { "type": "eagle" }
     ]
   ]
 }
