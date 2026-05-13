@@ -156,7 +156,7 @@
     "sounds" : {
         "menu" : {
             "type": "sample",
-            "file": "sounds/music/game1.ogg",
+            "file": "sounds/music/menu.ogg",
             "stream": true
         },
         "game track 1" : {
@@ -164,9 +164,9 @@
             "file": "sounds/music/game1.ogg",
             "stream": true
         },
-        "ocean" : {
+        "game track 2" : {
             "type": "sample",
-            "file": "sounds/music/game1.ogg",
+            "file": "sounds/music/game2.ogg",
             "stream": true
         },
         "win" : {

@@ -96,8 +96,13 @@ void SeacastApp::onShutdown() {
     Application::onShutdown();
 }
 
-void SeacastApp::onSuspend() {AudioEngine::get()->pause();}
-void SeacastApp::onResume()  {AudioEngine::get()->resume();}
+void SeacastApp::onSuspend() {
+    AudioEngine::get()->pause();
+    _game.pauseGame();
+}
+void SeacastApp::onResume()  {
+    AudioEngine::get()->resume();
+}
 
 void SeacastApp::update(float dt) {
     if (!_loading.isComplete()) {
@@ -162,7 +167,7 @@ void SeacastApp::update(float dt) {
             case GAME:
                 if (_game.isOpen() && _game.isPaused()) {
                     //CULog("game paused");
-
+                    _game.preUpdate(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
                     if (_pause.settingsOpen()) {
                         if (!_settings.isActive()) {
                             _settings.open();

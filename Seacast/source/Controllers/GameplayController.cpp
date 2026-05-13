@@ -80,7 +80,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _joystickOutside = assets->get<cugl::graphics::Texture>("joystick_outside");
     
     _buffer.push_back(assets->get<Sound>("game track 1"));
-    //AudioEngine::get()->getMusicQueue()->enqueue(_buffer[0]);
+    _buffer.push_back(assets->get<Sound>("game track 2"));
 }
 
 void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level)
@@ -223,6 +223,7 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
 
 void GameplayController::reset()
 {
+    
     _hud->removeAllChildren();
     _deckIsOpen = false;
     transitionState = 0;
@@ -295,7 +296,7 @@ void GameplayController::reset()
     //_deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
 
     _deckController = std::make_shared<DeckController>();
-    _deckController->init(_screenSize, _inputController, 5, _assets);
+    _deckController->init(_screenSize, _inputController, 20, _assets);
     _deckController->preUpdate(0);
     _hud->addChild(_deckController->getNode());
 
@@ -322,10 +323,7 @@ void GameplayController::reset()
     }
 
     initializeOceanCards();
-    //Start music
-    //AudioEngine::get()->pause();
-    //AudioEngine::get()->play("game track 1",_buffer[0],false,1.0,true);
-    //AudioEngine::get()->resume();
+    //queueMusic();
 }
 
 void GameplayController::initializeOceanCards()
@@ -459,11 +457,13 @@ void GameplayController::update(float dt)
 
     if (getGameState() != 0) return; // No updates if game is won/lost
     
+    
+    //Update sound
+    if (AudioEngine::get()->getMusicQueue()->getPending() < 2){
+        queueMusic();
+    }
+    
     _elapsedTime += dt;
-    
-    _enemiesKilled = _physicsController->getEnemiesKilled();
-    
-    //CULog("Time: %s     Enemies Killed: %d,     Forces Pushed: %d,      Icebergs Placed: %d", timeString.c_str(), _enemiesKilled, _forcesPushed, _iceBergsSpawned);
     
     // Open or close deck
     if (_inputController->didDoubleTap())
@@ -944,6 +944,8 @@ void GameplayController::update(float dt)
             }
         }
     }
+    
+    _enemiesKilled = _physicsController->getEnemiesKilled();
 }
 
 void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)
@@ -1609,4 +1611,61 @@ float GameplayController::diminishingPowerCalculator(int numWizards, float baseP
 void GameplayController::updateMaxCooldowns(){
     _windMaxCooldown = FieldData::WIND_MAX_COOLDOWN / (1.0f + FieldData::WIND_COOLDOWN_DECAY * _deckController->getSpellNums()[1]);
     _icebergMaxCooldown = ObstacleData::ICEBERG_MAX_COOLDOWN / (1.0f + ObstacleData::ICEBERG_COOLDOWN_DECAY * _deckController->getSpellNums()[2]);
+}
+
+void GameplayController::dispose(){
+    _inputController->dispose();
+    _inputController = nullptr;
+    _deckController->dispose();
+    _deckController = nullptr;
+    _aiController = nullptr;
+    _physicsController->dispose();
+    _physicsController = nullptr;
+    
+    _enemies.clear();
+    _fields.clear();
+    _obstacles.clear();
+    _projectiles.clear();
+    
+    _assets = nullptr;
+    _world = nullptr;
+    _hud = nullptr;
+    
+    _backgroundLayer = nullptr;
+    _inWaterLayer = nullptr;
+    _aboveWaterLayer = nullptr;
+    _topLayer = nullptr;
+    _waveData = nullptr;
+    
+    
+    _shipTexture = nullptr;
+    _playerShipTexture = nullptr;
+    _basicEnemyTexture = nullptr;
+    _rowboatEnemyTexture = nullptr;
+    _eagleTexture = nullptr;
+    _forceFieldTexture = nullptr;
+    _incomingWaveTexture = nullptr;
+    _iceFieldTexture = nullptr;
+    _oceanTexture = nullptr;
+    _oceanCardTexture = nullptr;
+    _shadowTexture = nullptr;
+    _deckWizardTexture = nullptr;
+    _deckTexture = nullptr;
+    _deckTopTexture = nullptr;
+    _swimmingWizardTexture = nullptr;
+    _obstacleTexture = nullptr;
+    _cannonballTexture = nullptr;
+    _indicatorTexture = nullptr;
+    _bellTexture = nullptr;
+    _explosionTexture = nullptr;
+    _joystickInside = nullptr;
+    _joystickOutside = nullptr;
+    
+    _buffer.clear();
+    AudioEngine::get()->getMusicQueue()->clear(1.0f);
+}
+
+void GameplayController::queueMusic(){
+    AudioEngine::get()->getMusicQueue()->enqueue(_buffer[0], false, 1, 1.0f);
+    AudioEngine::get()->getMusicQueue()->enqueue(_buffer[1], false, 1, 1.0f);
 }
