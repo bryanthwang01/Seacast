@@ -132,7 +132,7 @@ void SeacastApp::update(float dt) {
         switch (_scene) {
             case MENU:
                 if (_menu.isOpen()) {
-                    _menu.update(dt);
+                    _menu.update(dt, _settings.getMusicVolume());
                     
                     if (_menu.settingsOpen()) {
                         if (!_settings.isActive()) {

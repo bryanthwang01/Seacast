@@ -17,9 +17,12 @@ protected:
     bool _isOpen;
     bool _settingsOn;
     bool _tutorialOn;
+    bool _musicStarted;
+    std::shared_ptr<cugl::audio::Sound> _menuMusic;
     shared_ptr<scene2::Button> _startButton;
     shared_ptr<scene2::Button> _settingsButton;
     shared_ptr<scene2::Button> _tutorialButton;
+    
     
     struct OceanCard {
         // Node
@@ -82,7 +85,7 @@ public:
      *
      * @param dt    The amount of time (in seconds) since the last frame
      */
-    void update(float dt) override;
+    void update(float dt, float musicVolume);
 
     void render() override;
     

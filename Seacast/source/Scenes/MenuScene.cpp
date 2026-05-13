@@ -3,11 +3,14 @@
 #include <cugl/core/math/polygon/CUPathFactory.h>  // Bug that this is not in <cugl/cugl.h>
 #include <iostream>
 #include <sstream>
+#include <cugl/audio/CUAudioEngine.h>
+#include <cugl/audio/CUAudioQueue.h>
 
 #include "MenuScene.h"
 
 using namespace cugl;
 using namespace std;
+using namespace audio;
 
 #pragma mark -
 #pragma mark Level Layout
@@ -42,6 +45,7 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     _isOpen = false;
     _settingsOn = false;
     _tutorialOn = false;
+    _musicStarted = false;
     
     Size dimen = getSize();
     
@@ -111,6 +115,8 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
             _settingsOn = true;
         }
     });
+    
+    _menuMusic = assets->get<Sound>("menu");
 
     return true;
 }
@@ -121,6 +127,7 @@ void MenuScene::dispose() {
     _startButton = nullptr;
     _settingsButton = nullptr;
     _tutorialButton = nullptr;
+    _menuMusic = nullptr;
     
     for (auto &card : _waveCards)
     {
@@ -129,7 +136,7 @@ void MenuScene::dispose() {
     _waveCards.clear();
     _ship = nullptr;
     
-    
+    AudioEngine::get()->getMusicQueue()->clear(1.0f);
     Scene2::dispose();
 }
 
@@ -141,7 +148,14 @@ void MenuScene::dispose() {
  *
  * @param dt    The amount of time (in seconds) since the last frame
  */
-void MenuScene::update(float dt) {
+void MenuScene::update(float dt, float musicVolume) {
+    if (AudioEngine::get()->getMusicQueue()->getPending() == 0 && !_musicStarted){
+        AudioEngine::get()->getMusicQueue()->play(_menuMusic, true, 1.0f, 1.0f);
+        _musicStarted = true;
+    }
+
+    AudioEngine::get()->getMusicQueue()->setVolume(musicVolume); //Update volume
+
     if (_settingsOn){
         _startButton->deactivate();
         _tutorialButton->deactivate();

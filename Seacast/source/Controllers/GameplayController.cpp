@@ -1647,7 +1647,11 @@ void GameplayController::dispose(){
     _joystickOutside = nullptr;
     
     _buffer.clear();
+    CULog("pending: %lu", AudioEngine::get()->getMusicQueue()->getPending());
+
     AudioEngine::get()->getMusicQueue()->clear(1.0f);
+    CULog("pending: %lu", AudioEngine::get()->getMusicQueue()->getPending());
+
 }
 
 void GameplayController::queueMusic(){
