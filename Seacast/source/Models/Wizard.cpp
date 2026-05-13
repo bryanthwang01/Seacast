@@ -16,7 +16,7 @@ bool Wizard::init(std::shared_ptr<cugl::graphics::Texture> texture, Vec2 pos, fl
     
     float scale = radius / ((texture->getSize().width/WizardData::SHEET_COLS)/2);
     
-    _node = scene2::SceneNode::allocWithBounds(radius*(1+xOffset), radius*(1+yOffset));
+    _node = scene2::SceneNode::allocWithBounds(radius, radius);
     _node->setAnchor(Vec2::ANCHOR_CENTER);
     
     
@@ -37,20 +37,8 @@ bool Wizard::init(std::shared_ptr<cugl::graphics::Texture> texture, Vec2 pos, fl
     _node->addChild(shadow);
     _node->addChildWithName(wizard, "wizard");
     
-    
     _node->setPosition(_pos);
     
-    
-    
-    //_node->setAnchor(Vec2::ANCHOR_CENTER);
-    
-    //float scale = radius / ((texture->getSize().width/WizardData::SHEET_COLS)/2);
-    //_node->setScale(scale);
-    //_node->addChild(shadow);
-    
-
-    
-
     PolyFactory factory;
     Poly2 circlePoly = factory.makeCircle(_pos, _radius);
     _body = circlePoly;

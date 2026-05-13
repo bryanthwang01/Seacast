@@ -66,8 +66,6 @@ protected:
     /** UI for tutorial*/
     std::shared_ptr<cugl::scene2::Label> _tutorialLabel;
 
-    void buildGeometry();
-
 public:
 #pragma mark -
 #pragma mark Constructors
@@ -95,9 +93,7 @@ public:
 
 #pragma mark -
 #pragma mark Gameplay Handling
-    void preUpdate(float dt, float musicVolume, float sfxVolume);
-    void fixedUpdate(Uint64 step);
-    void postUpdate(float remain);
+    void update(float dt, float musicVolume, float sfxVolume);
     void render() override;
 
     bool isOpen() const { return _isOpen; }
@@ -114,7 +110,7 @@ public:
     
     void initWinScreen();
     
-    
+    void reset() override;
 };
 
 #endif /* __SC_GAME_SCENE_H__ */

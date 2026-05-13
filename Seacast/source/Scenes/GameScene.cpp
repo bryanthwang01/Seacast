@@ -51,8 +51,6 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
     _gameplayController.init(getSize(), _world, _hud);
     _gameplayController.startGameplay();
 
-    buildGeometry();
-
     Size dimen = getSize();
     
     std::shared_ptr<scene2::SceneNode> uiScene = _assets->get<scene2::SceneNode>("game ui");
@@ -243,16 +241,19 @@ void GameScene::resume()
 #pragma mark -
 #pragma mark Gameplay Handling
 
-void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
+void GameScene::update(float dt, float musicVolume, float sfxVolume)
 {
-    if (_gameplayController.getGameState() == 0){
+    //Gameplay
+    if (_gameplayController.getGameState() == 0 && !isPaused()){
         _gameplayController.update(dt);
     }
+    
     AudioEngine::get()->getMusicQueue()->setVolume(musicVolume); //Update volume
 
     _gameplayController.setMusicVolume(musicVolume);
     _gameplayController.setSFXVolume(sfxVolume);
     
+    //UI
     if (_pauseButton->isDown())
     {
         _pauseButton->setDown(false);
@@ -452,16 +453,6 @@ void GameScene::preUpdate(float dt, float musicVolume, float sfxVolume)
     
 }
 
-void GameScene::fixedUpdate(Uint64 step) {}
-
-void GameScene::postUpdate(float remain)
-{
-    if (_isPaused)
-        return;
-
-    _gameplayController.postUpdate(remain);
-}
-
 void GameScene::render()
 {
     // Draw all scene children
@@ -580,8 +571,6 @@ void GameScene::updateCooldowns(){
     }
 }
 
-void GameScene::buildGeometry() {}
-
 void GameScene::setTutorialText(std::string text)
 {
     if (_tutorialLabel == nullptr)
@@ -629,4 +618,14 @@ void GameScene::initWinScreen(){
     (std::dynamic_pointer_cast<scene2::Label>(_assets->get<scene2::SceneNode>("win.menu.iceberg.value")))->setText(to_string(get<3>(_gameplayController.getStats())));
     
     _winInit = true;
+}
+
+void GameScene::reset(){
+    _isPaused = false;
+    _pauseRequested = false;
+    _restartRequested = false;
+    _winInit = false;
+    
+    _gameplayController.reset();
+    _gameplayController.startGameplay();
 }

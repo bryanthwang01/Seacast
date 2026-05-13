@@ -224,7 +224,7 @@ void GameplayController::init(cugl::Size screenSize, const std::shared_ptr<cugl:
 void GameplayController::reset()
 {
     
-    _hud->removeAllChildren();
+    AudioEngine::get()->getMusicQueue()->clear(1.0f);
     _deckIsOpen = false;
     transitionState = 0;
     transitionRate = 2;
@@ -246,6 +246,7 @@ void GameplayController::reset()
     _iceBergsSpawned = 0;
 
     // Clear all storage
+    _hud->removeAllChildren();
     _obstacles.clear();
     _enemies.clear();
     _projectiles.clear();
@@ -267,9 +268,6 @@ void GameplayController::reset()
     }
     if (_physicsController)
         _physicsController->dispose();
-    //    _inputController = nullptr;
-    //    _deckController = nullptr;
-    //    _physicsController = nullptr;
 
     // Clear layered world content so reset can rebuild (pause / restart)
     if (_backgroundLayer)
@@ -291,25 +289,11 @@ void GameplayController::reset()
     _inputController = std::make_shared<InputController>();
     _inputController->init(_screenSize, _joystickOuterSize / 2);
 
-    //_deckController = std::make_shared<DeckController>(DeckController(_screenSize));
-    //_deckController->init(_inputController, 6, _deckWizardTexture, _deckTexture);
-    //_deckController->setBounds(cugl::Size(_screenSize.width / 3, _screenSize.height / 2.5f));
-
     _deckController = std::make_shared<DeckController>();
-    _deckController->init(_screenSize, _inputController, 20, _assets);
+    _deckController->init(_screenSize, _inputController, 5, _assets);
     _deckController->preUpdate(0);
     _hud->addChild(_deckController->getNode());
-
-    //    //DEBUGGING FOR SHIP SAFE AREA
-    //    Poly2 boundsPoly(Rect(0, 0, _safeArea.width, _safeArea.height));
-    //    Color4 boundsColor(0, 0, 0, 50); // Semi-transparent black
-    //    auto safeArea = scene2::PolygonNode::allocWithPoly(boundsPoly);
-    //    safeArea->setAnchor(Vec2::ANCHOR_CENTER);
-    //    safeArea->setColor(boundsColor);
-    //    safeArea->setPosition(_screenSize.width/2, _screenSize.height/2);
-    //    _hud->addChild(safeArea);
     
-
     // This will eventually be removed
     if (_backgroundLayer && _oceanTexture)
     {
@@ -323,7 +307,6 @@ void GameplayController::reset()
     }
 
     initializeOceanCards();
-    //queueMusic();
 }
 
 void GameplayController::initializeOceanCards()
@@ -946,6 +929,8 @@ void GameplayController::update(float dt)
     }
     
     _enemiesKilled = _physicsController->getEnemiesKilled();
+    
+    postUpdate(dt);
 }
 
 void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatch> &batch)

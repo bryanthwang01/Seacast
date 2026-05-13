@@ -108,6 +108,17 @@ void PauseScene::update(float dt) {
         _resumeRequested = false;
         close();
     }
+    if (settingsOpen()){
+        _resumeButton->deactivate();
+        _menuButton->deactivate();
+        _restartButton->deactivate();
+        _exitButton->deactivate();
+    }else{
+        _resumeButton->activate();
+        _menuButton->activate();
+        _restartButton->activate();
+        _exitButton->activate();
+    }
 }
 
 void PauseScene::render() {

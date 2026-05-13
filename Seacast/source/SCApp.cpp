@@ -133,15 +133,15 @@ void SeacastApp::update(float dt) {
             case MENU:
                 if (_menu.isOpen()) {
                     _menu.update(dt);
-
+                    
                     if (_menu.settingsOpen()) {
                         if (!_settings.isActive()) {
                             _settings.setActive(true);
                             _settings.open();
                         }
-                        //CULog("menu settings");
+                        
                         _settings.update(dt);
-
+                        
                         if (!_settings.isOpen()) {
                             _settings.setActive(false);
                             _settings.update(dt);
@@ -152,68 +152,76 @@ void SeacastApp::update(float dt) {
                     _menu.setActive(false);
                     _tutorialActive = _menu.isTutorial();
                     _menu.dispose();
-
+                    
                     _game.init(_assets, _level, _wave);
                     _game.setSpriteBatch(_batch);
                     _game.setActive(true);
                     _game.open();
                     _scene = GAME;
-                    setDeterministic(true);
                     if (_tutorialActive)
                         _tutorial = new TutorialController(_game.getGameplay());
                 }
                 break;
-
+                
             case GAME:
-                if (_game.isOpen() && _game.isPaused()) {
-                    //CULog("game paused");
-                    _game.preUpdate(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
-                    if (_pause.settingsOpen()) {
-                        if (!_settings.isActive()) {
-                            _settings.open();
-                            _settings.setActive(true);
-                        }
-                        //CULog("game settings");
-                        _settings.update(dt);
-
-                        if (!_settings.isOpen()) {
-                            _settings.setActive(false);
-                            _settings.update(dt);
-                            _pause.setSettingsOpen(false);
-                        }
-                    } else {
+                if (_game.isOpen()) {
+                    _game.update(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
+                    if (_tutorialActive && !_game.isPaused())
+                    {
+                        _tutorial->tutorialStep();
+                        _game.setTutorialText(_tutorial->getCurrentText());
+                    }
+                    
+                    if (_game.isPauseRequested()) {
+                        _game.pauseGame();
+                        _pause.open();
+                        return;
+                    }
+                    if (_game.isPaused()){
                         _pause.update(dt);
-
+                        
                         // Resume
                         if (!_pause.isOpen()) {
                             _game.resume();
-                            setDeterministic(true);
+                            _pause.close();
                         }
-
+                        
+                        if (_pause.settingsOpen()) {
+                            if (!_settings.isActive()) {
+                                _settings.open();
+                                _settings.setActive(true);
+                            }
+                            
+                            _settings.update(dt);
+                            
+                            if (!_settings.isOpen()) {
+                                _settings.setActive(false);
+                                _settings.update(dt);
+                                _pause.setSettingsOpen(false);
+                            }
+                        }
+                        
                         // Restart
                         if (_pause.isRestartRequested()) {
                             _pause.clearRestartRequest();
                             _pause.close();
                             _game.setActive(false);
                             _game.dispose();
-
+                            
                             _game.init(_assets, _level, _wave);
                             _game.setSpriteBatch(_batch);
                             _game.setActive(true);
                             _game.open();
-                            setDeterministic(true);
+                            //_game.reset();
                         }
-
+                        
                         // Exit to menu
                         if (_pause.isExitRequested()) {
                             _pause.clearExitRequest();
                             _pause.close();
                             _game.setActive(false);
                             _game.dispose();
-                            setDeterministic(false);
                             
-                            //AudioEngine::get()->pause();
-
                             _tutorialActive = false;
                             _scene = MENU;
                             _menu.init(_assets);
@@ -221,108 +229,57 @@ void SeacastApp::update(float dt) {
                             _menu.setActive(true);
                             _menu.open();
                         }
-                    }
-                }else if (_game.isOver()){
-                    _game.preUpdate(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
-                    if (_game.isRestartRequested()){ //restart
+                    }else if (_game.isOver()){
+                        if (_game.isRestartRequested()){ //restart
+                            _game.setActive(false);
+                            _game.dispose();
+                            
+                            _game.init(_assets, _level, _wave);
+                            _game.setSpriteBatch(_batch);
+                            _game.setActive(true);
+                            _game.open();
+                            
+                        }else if (!_game.isOpen()){ //exit
+                            _game.setActive(false);
+                            _game.dispose();
+                            
+                            _tutorialActive = false;
+                            _scene = MENU;
+                            _menu.init(_assets);
+                            _menu.setSpriteBatch(_batch);
+                            _menu.setActive(true);
+                            _menu.open();
+                        } else if (_game.isSettingsOpen()){ //settings
+                            if (!_settings.isActive()) {
+                                _settings.open();
+                                _settings.setActive(true);
+                            }
+                            
+                            _settings.update(dt);
+                            
+                            if (!_settings.isOpen()) {
+                                _settings.setActive(false);
+                                _settings.update(dt);
+                                _game.closeSettings();
+                            }
+                        }
+                        
+                    }else if (!_game.isOpen()) { //back to menu
                         _game.setActive(false);
                         _game.dispose();
-
-                        _game.init(_assets, _level, _wave);
-                        _game.setSpriteBatch(_batch);
-                        _game.setActive(true);
-                        _game.open();
-                        setDeterministic(true);
-                    }else if (!_game.isOpen()){ //exit
-                        _game.setActive(false);
-                        _game.dispose();
-                        setDeterministic(false);
                         
                         _tutorialActive = false;
                         _scene = MENU;
                         _menu.init(_assets);
                         _menu.setSpriteBatch(_batch);
                         _menu.setActive(true);
-                        _menu.open();
-                    } else if (_game.isSettingsOpen()){ //settings
-                        if (!_settings.isActive()) {
-                            _settings.open();
-                            _settings.setActive(true);
-                        }
-                        
-                        _settings.update(dt);
-                        
-                        if (!_settings.isOpen()) {
-                            _settings.setActive(false);
-                            _settings.update(dt);
-                            _game.closeSettings();
-                            setDeterministic(true);
-                        }
                     }
-                    
-                }else if (!_game.isOpen()) {
-                    _game.setActive(false);
-                    _game.dispose();
-                    setDeterministic(false);
-                    
-                    _tutorialActive = false;
-                    _scene = MENU;
-                    _menu.init(_assets);
-                    _menu.setSpriteBatch(_batch);
-                    _menu.setActive(true);
-                } 
+                }
                 break;
 
             default:
                 break;
         }
-    }
-}
-
-void SeacastApp::preUpdate(float dt) {
-    if (_scene != GAME || !_game.isOpen()) {
-        setDeterministic(false);
-        return;
-    }
-
-    if (_game.isOver()){
-        setDeterministic(false);
-    }
-    if (_game.isPauseRequested()) {
-        //CULog("game paused");
-        _game.pauseGame();
-        _pause.open();
-        setDeterministic(false);
-        return;
-    }
-
-    if (_game.isPaused()) {
-        setDeterministic(false);
-        return;
-    }
-
-    _game.preUpdate(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
-}
-
-void SeacastApp::fixedUpdate(Uint64 step) {
-    if (_scene == GAME && !_game.isPaused()) {
-        _game.fixedUpdate(step);
-    } else {
-        setDeterministic(false);
-    }
-}
-
-void SeacastApp::postUpdate(float dt) {
-    if (_scene == GAME && !_game.isPaused()) {
-        float time = getFixedRemainder() / 1000000.0f;
-        _game.postUpdate(time);
-        if (_tutorialActive)
-        {
-            _tutorial->tutorialStep();
-            _game.setTutorialText(_tutorial->getCurrentText());
-        }
-    } else {
-        setDeterministic(false);
     }
 }
 
