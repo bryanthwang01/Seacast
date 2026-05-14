@@ -499,7 +499,7 @@ void GameplayController::update(float dt)
     std::vector<int> spells = _deckController->getSpellNums();
     //float num = static_cast<float>(spells[0]) * 8.0f;
     // First wizard adds 8 power, then 4, then 2, then remaining are 1
-    float num = diminishingPowerCalculator(spells[0], 8.0f, 0.5f, 0.125f);
+    float num = diminishingPowerCalculator(spells[0], 10.0f, 0.7f, 0.125f);
     int numWind = spells[1];
     int numIce = spells[2];
     int numTime = spells[3];
@@ -632,26 +632,26 @@ void GameplayController::update(float dt)
         else
         {
              if (enemy->isAlive())
-{
-    if (enemy->getType() == Enemy::EAGLE)
-    {
-        bool grabbed = _aiController->updateEagle(enemy, _playerShip, simDt);
-        if (grabbed)
-        {
-            _deckController->removeWizard(1);
-            CULog("Eagle stole a wizard!");
-        }
-    }
-    else
-    {
-        _aiController->updateEnemy(enemy, _playerShip, _obstacles, _enemies, simDt);
-        if (_aiController->shouldShoot(enemy, _playerShip))
-        {
-            spawnEnemyProjectile(enemy, _playerShip);
-        }
-    }
-}
-            ++it;
+             {
+                if (enemy->getType() == Enemy::EAGLE)
+                {
+                    bool grabbed = _aiController->updateEagle(enemy, _playerShip, simDt);
+                    if (grabbed)
+                    {
+                        _deckController->removeWizard(1);
+                        CULog("Eagle stole a wizard!");
+                    }
+                }
+                else
+                {
+                    _aiController->updateEnemy(enemy, _playerShip, _obstacles, _enemies, simDt);
+                    if (_aiController->shouldShoot(enemy, _playerShip))
+                    {
+                        spawnEnemyProjectile(enemy, _playerShip);
+                    }
+                }
+             }
+             ++it;
         }
     }
 
@@ -746,6 +746,19 @@ void GameplayController::update(float dt)
             _incomingWaveNextFromLeft = !_incomingWaveNextFromLeft;
         }
     }
+
+    // Update physics controller viewable boundary
+    cugl::Vec2 cameraTargetPixel = (_screenSize / 2.0f - _world->getPosition()) / _world->getScaleX();
+    float visibleWidth = (_screenSize.width / _world->getScaleX()) / PHYSICS_SCALE;
+    float visibleHeight = (_screenSize.height / _world->getScaleX()) / PHYSICS_SCALE;
+    float buffer = 5.0f;
+    cugl::Rect visiblePhysicsBounds(
+        (cameraTargetPixel.x / PHYSICS_SCALE) - (visibleWidth / 2.0f) - buffer,
+        (cameraTargetPixel.y / PHYSICS_SCALE) - (visibleHeight / 2.0f) - buffer,
+        visibleWidth + (buffer * 2.0f),
+        visibleHeight + (buffer * 2.0f)
+    );
+    _physicsController->setVisibleBounds(visiblePhysicsBounds);
         
     // Update physics world, get collision reports
     vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);

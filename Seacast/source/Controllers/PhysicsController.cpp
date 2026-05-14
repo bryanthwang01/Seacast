@@ -99,12 +99,6 @@ bool PhysicsController::testForCollision(b2Fixture *a, b2Fixture *b)
     uint16 cat1 = obs1->getFilterData().categoryBits;
     uint16 cat2 = obs2->getFilterData().categoryBits;
 
-    if ((cat1 == CollisionCategory::PROJECTILE && cat2 == CollisionCategory::ENEMY) ||
-        (cat1 == CollisionCategory::ENEMY && cat2 == CollisionCategory::PROJECTILE))
-    {
-        return false;
-    }
-
     return true;
 }
 
@@ -147,12 +141,12 @@ void PhysicsController::projectileCollision(
     case CollisionCategory::ENEMY:
     {
         //TODO: enemies should be able to be hit by cannonballs
-//        Enemy *enemy = dynamic_cast<Enemy *>(other);
-//        if (proj->getType() == Projectile::CANNONBALL){
-//            enemy->beginDying(true);
-//            proj->setDestroyed(true);
-//            _enemiesKilled++;
-//        }
+        Enemy *enemy = dynamic_cast<Enemy *>(other);
+        if (proj->getType() == Projectile::CANNONBALL){
+            enemy->beginDying();
+            proj->setDestroyed(true);
+            _enemiesKilled++;
+        }
         
         return;
     }
@@ -269,6 +263,7 @@ void PhysicsController::enemyCollision(
         if (enemy->getType() == Enemy::ROWBOAT)
         {
             enemy->beginDying();
+            _enemiesKilled++;
         }
         break;
     }
@@ -276,6 +271,15 @@ void PhysicsController::enemyCollision(
     {
         // Eagle is not harmed by obstacles (including icebergs)
         if (enemy->getType() == Enemy::EAGLE) break;
+        if (enemy->getLinearVelocity().length() < 2.0f) break;
+
+        // Check if BOTH the enemy and the obstacle are inside the visible bounds
+        if (!_visibleBounds.contains(enemy->getPosition()) ||
+            !_visibleBounds.contains(other->getPosition()))
+        {
+            break;
+        }
+
         enemy->beginDying();
         _enemiesKilled++;
         break;
@@ -284,8 +288,10 @@ void PhysicsController::enemyCollision(
     {
         // Eagle ignores walls so it can fly off-screen
         if (enemy->getType() == Enemy::EAGLE) break;
-        enemy->beginDying();
-        _enemiesKilled++;
+
+        // Should enemies die when hitting world boundary?
+        //enemy->beginDying();
+        //_enemiesKilled++;
         break;
     }
     case CollisionCategory::ENEMY:

@@ -39,10 +39,12 @@ private:
     
     int _enemiesKilled;
 
+    cugl::Rect _visibleBounds;
+
 public:
 
 
-    PhysicsController(float scale=50) : PHYSICS_SCALE(scale) {};
+    PhysicsController(float scale=50) : PHYSICS_SCALE(scale), _enemiesKilled(0) {};
 
     ~PhysicsController() { dispose(); }
     
@@ -91,6 +93,8 @@ public:
     vector<shared_ptr<physics2::PolygonObstacle>> update(float dt);
     
     int getEnemiesKilled(){return _enemiesKilled;};
+
+    void setVisibleBounds(const cugl::Rect& bounds) { _visibleBounds = bounds; }
 
     void dispose();
 };
