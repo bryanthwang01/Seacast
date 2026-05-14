@@ -64,7 +64,7 @@ constexpr float WIZARD_HEIGHT = 0.75f;
 
 
 // ===== ANIMATION =====
-constexpr int CANNONBALL_FRAMES = 1;
+constexpr int CANNONBALL_FRAMES = 4;
 constexpr int CANNONBALL_ANGLES = 8;
 constexpr float CANNONBALL_ANIMATION_SPEED = 0.1f;
 

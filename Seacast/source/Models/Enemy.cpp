@@ -326,7 +326,6 @@ void Enemy::updateNodeAndLogic(float dt) {
  
     float prevDirection = _currDirection;
  
-    CULog("curr cooldown %f", _currSwitchCooldown);
     // Eagle has only 1 angle so skip direction logic
     if (_lifeState == LifeState::ALIVE &&
         (_type == BASIC || _type == ROWBOAT || _type == SHARK) && _currSwitchCooldown == 0.0f) {

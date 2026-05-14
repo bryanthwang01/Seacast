@@ -154,7 +154,7 @@ void Projectile::updateNodeAndLogic(float dt) {
             _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
             _currFrame += _animationSpeed;
             if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
-                _currFrame = _currDirection;
+                _currFrame = _currDirection * _numFrames;
                
             }
         } else if(_type == SWIMMING_WIZARD){
