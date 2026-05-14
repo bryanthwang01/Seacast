@@ -39,6 +39,9 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
     _type         = type;
     _texture      = texture;
     _death = death;
+    
+    _angleSwitchCooldown = 1.5f;
+    _currSwitchCooldown = 0.0f;
  
     float w = 0;
     switch (_type) {
@@ -277,12 +280,17 @@ void Enemy::faceTowards(const Vec2& target) {
 }
  
 void Enemy::updateNodeAndLogic(float dt) {
+    if (_body == nullptr || _node == nullptr) return;
+    
     if (_shootTimer > 0.0f) {
         _shootTimer -= dt;
         if (_shootTimer < 0.0f) _shootTimer = 0.0f;
     }
  
-    if (_body == nullptr || _node == nullptr) return;
+    if (_currSwitchCooldown > 0.0f){
+        _currSwitchCooldown -= dt;
+        _currSwitchCooldown = _currSwitchCooldown <= 0 ? 0 : _currSwitchCooldown;
+    }
  
     //Death
     if (_lifeState == LifeState::DYING) {
@@ -312,9 +320,10 @@ void Enemy::updateNodeAndLogic(float dt) {
  
     float prevDirection = _currDirection;
  
+    CULog("curr cooldown %f", _currSwitchCooldown);
     // Eagle has only 1 angle so skip direction logic
     if (_lifeState == LifeState::ALIVE &&
-        (_type == BASIC || _type == ROWBOAT || _type == SHARK)) {
+        (_type == BASIC || _type == ROWBOAT || _type == SHARK) && _currSwitchCooldown == 0.0f) {
         const float hys = range * 0.15f;
  
         auto angDist = [&](float angle, int dir) -> float {
@@ -344,13 +353,11 @@ void Enemy::updateNodeAndLogic(float dt) {
                 (float)(7 * M_PI / 6),
                 (float)(11 * M_PI / 6)
             };
-        
-            
-            
             
             _shadowNode->setAngle(kShadowAngles[_currDirection]);
             
             _enemyNode->setPosition(kPos[_currDirection]);
+            _currSwitchCooldown = _angleSwitchCooldown;
         }
     }
  

@@ -62,6 +62,10 @@ private:
     bool  _hasPath;
     
     Vec2 kPos[6];
+    
+    //For fixing jitter
+    float _angleSwitchCooldown;
+    float _currSwitchCooldown;
 
 public:
     Enemy();
