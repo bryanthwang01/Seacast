@@ -125,8 +125,8 @@ void PhysicsController::projectileCollision(
         {
             return;
         }
-        proj->setDestroyed(true);
-        projectile->setDestroyed(true);
+        proj->beginDying();
+        projectile->beginDying();
         break;
     }
     case CollisionCategory::FIELD:
@@ -158,7 +158,7 @@ void PhysicsController::projectileCollision(
             playerShip->setPendingHitSource(proj->getPosition());
             playerShip->hit();
         }
-        proj->setDestroyed(true);
+        proj->beginDying();
         break;
     }
     case CollisionCategory::OBSTACLE:
@@ -166,7 +166,7 @@ void PhysicsController::projectileCollision(
         Obstacle *obstacle = dynamic_cast<Obstacle *>(other);
         if (proj->getType() != Projectile::SWIMMING_WIZARD)
         {
-            proj->setDestroyed(true);
+            proj->beginDying();
             if (obstacle != nullptr && obstacle->getType() == Obstacle::ICEBERG)
                 obstacle->setDestroyed(true);
         }
@@ -176,12 +176,12 @@ void PhysicsController::projectileCollision(
     {
         if (proj->getType() != Projectile::SWIMMING_WIZARD)
         {
-            proj->setDestroyed(true);
+            proj->beginDying();
         }
         break;
     }
     default:
-        proj->setDestroyed(true);
+        proj->beginDying();
         break;
     }
 }

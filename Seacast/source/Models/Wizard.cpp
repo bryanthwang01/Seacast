@@ -26,13 +26,13 @@ bool Wizard::init(std::shared_ptr<cugl::graphics::Texture> texture, Vec2 pos, fl
     shadow->setFrame(0);
     shadow->setColor(Color4(0,0,0,100));
     shadow->setScale(scale);
-    shadow->setPosition(-xOffset*radius, -yOffset*radius);
+    shadow->setPosition(_node->getWidth()/2-xOffset*radius, _node->getHeight()/2-yOffset*radius);
     
     std::shared_ptr<scene2::SpriteNode> wizard = scene2::SpriteNode::allocWithSheet(texture, WizardData::SHEET_ROWS, WizardData::SHEET_ROWS);
     wizard->setAnchor(Vec2::ANCHOR_CENTER);
     wizard->setFrame(_currFrame);
     wizard->setScale(scale);
-    wizard->setPosition(0, 0);
+    wizard->setPosition(_node->getWidth()/2, _node->getHeight()/2);
     
     _node->addChild(shadow);
     _node->addChildWithName(wizard, "wizard");
