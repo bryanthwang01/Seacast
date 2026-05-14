@@ -13,6 +13,7 @@
 class AIController {
 public:
     enum class EagleState {
+        CIRCLING,
         DIVING,
         GRABBING,
         FLEEING
@@ -25,6 +26,8 @@ public:
                      const std::vector<std::shared_ptr<Obstacle>>& obstacles,
                      const std::vector<std::shared_ptr<Enemy>>& enemies,
                      float dt);
+
+    void removeEnemy(const Enemy* enemy);
 
     // Returns true the exact frame the eagle grabs a wizard.
     bool updateEagle(const std::shared_ptr<Enemy>& enemy,
@@ -48,7 +51,7 @@ public:
 
 private:
     std::unordered_map<Enemy*, EagleState> _eagleStates;
-    std::unordered_map<Enemy*, float>      _eagleFleeTimers;
+    std::unordered_map<Enemy*, float>      _eagleTimers;
     std::unordered_map<Enemy*, cugl::Vec2> _sharkSmoothedDir;
     std::unordered_map<Enemy*, float>      _sharkWanderPhase;
 
@@ -137,6 +140,9 @@ private:
     static constexpr float kEagleDiveSpeed   = 8.0f;
     static constexpr float kEagleFleeSpeed   = 10.0f;
     static constexpr float kEagleFleeDuration = 5.0f; // seconds before self-destruct
+    static constexpr float kEagleCircleRadius = 15.0f;
+    static constexpr float kEagleCircleSpeed  = 1.5f; // angular velocity (rad/s)
+    static constexpr float kEagleCircleDuration = 4.0f; // seconds to circle
 
     static constexpr float kSharkWanderAmp   = 2.2f;
     static constexpr float kSharkWanderFreq  = 1.7f;

@@ -242,8 +242,14 @@ void Enemy::setPhysicsVelocity(const Vec2& vel) {
     } else {
         b2Vec2 curr   = getBody()->GetLinearVelocity();
         b2Vec2 delta  = b2Vec2(targetVel.x, targetVel.y) - curr;
-        getBody()->ApplyLinearImpulse(getBody()->GetMass() * delta,
-                                      getBody()->GetWorldCenter(), true);
+        
+        // Instead of using an instantaneous ApplyLinearImpulse (which strictly overrides
+        // any external forces like wind), we apply a proportional steering force.
+        // A factor of 20.0f means it corrects the velocity quickly but still allows
+        // environmental forces to push the enemy.
+        float steeringFactor = 20.0f; 
+        b2Vec2 force = steeringFactor * getBody()->GetMass() * delta;
+        getBody()->ApplyForceToCenter(force, true);
     }
 }
  
@@ -373,6 +379,9 @@ void Enemy::updateNodeAndLogic(float dt) {
                 }
                 break;
             case EAGLE:
+                // Visually rotate the eagle's node to match its physics angle.
+                // Subtract M_PI_2 assuming the sprite is drawn facing UP. If drawn facing RIGHT, remove the - M_PI_2.
+                _enemyNode->setAngle(getAngle() - (float)M_PI_2);
                 _currFrame += _animationSpeed;
                 if (_currFrame > EnemyData::EAGLE_FRAMES-1){
                     _currFrame = 0;
@@ -387,8 +396,8 @@ void Enemy::updateNodeAndLogic(float dt) {
             default:
                 break;
         }
- 
-        _enemyNode->setFrame(_currFrame);
+    
+            _enemyNode->setFrame(_currFrame);
     }
  
     _node->setPosition(getPosition() * PHYSICS_SCALE);

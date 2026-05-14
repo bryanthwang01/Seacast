@@ -588,6 +588,7 @@ void GameplayController::update(float dt)
             {
                 spawnSwimmingWizard(enemy->getPosition(), Vec2::ZERO);
             }
+            _aiController->removeEnemy(enemy.get());
             _physicsController->removeObstacle(enemy);
             if (enemy->getNode())
             {

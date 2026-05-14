@@ -164,26 +164,21 @@ void Field::exertForces()
         return;
     }
 
-    Vec2 force = getForce();
-
-    // for (auto it = _within.begin(); it != _within.end(); ) {
-    //     // .lock() creates a temporary shared_ptr if the object still exists
-    //     if (std::shared_ptr<cugl::physics2::Obstacle> obj = it->lock()) {
-    //         obj->getBody()->ApplyForceToCenter(b2Vec2(force.x, force.y), true);
-    //         ++it;
-    //     }
-    //     else {
-    //         // The object was destroyed externally. Erase the expired weak_ptr.
-    //         it = _within.erase(it);
-    //     }
-    // }
+    Vec2 windVel = getForce(); // This is actually the wind velocity vector (magnitude around 5.0)
 
     for (cugl::physics2::Obstacle *obs : _within)
     {
         if (obs->getBody() != nullptr)
         {
-            //CULog("applying force %f", force.x);
-            obs->getBody()->ApplyForceToCenter(b2Vec2(force.x, force.y), true);
+            b2Vec2 currVel = obs->getBody()->GetLinearVelocity();
+            b2Vec2 diff = b2Vec2(windVel.x, windVel.y) - currVel;
+            
+            // Apply a force proportional to the difference in velocity and the object's mass.
+            // This acts like aerodynamic drag, accelerating the object to the wind's speed.
+            float dragCoefficient = 10.0f; // Adjust this to make wind stronger or weaker
+            b2Vec2 force = dragCoefficient * obs->getBody()->GetMass() * diff;
+            
+            obs->getBody()->ApplyForceToCenter(force, true);
         }
     }
 }
