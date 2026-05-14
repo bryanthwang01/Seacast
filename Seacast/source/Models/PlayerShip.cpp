@@ -23,7 +23,7 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     _shadowNode->setAnchor(Vec2::ANCHOR_CENTER);
     _shadowNode->setScale(((3*w*PHYSICS_SCALE)/4)/shadow->getWidth(), (h*PHYSICS_SCALE/shadow->getHeight()));
     //Change whenever sprite changes!
-    _numFrames = 1;
+    _numFrames = 7;
     _numAngles = 5;
     
     _shipNode = scene2::SpriteNode::allocWithSheet(texture, _numAngles, _numFrames);
@@ -34,7 +34,7 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     _prevWest = true;
     
     
-    float scale = w * PHYSICS_SCALE / texture->getWidth()/_numFrames;
+    float scale = w * PHYSICS_SCALE / (texture->getWidth()/_numFrames);
     _shipNode->setScale(scale);
 
     _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, h*PHYSICS_SCALE+_shipNode->getHeight()/_numAngles);
@@ -162,7 +162,7 @@ void PlayerShip::updateNodeAndLogic(float dt) {
         
         float prevDirection = _currDirection;
         bool west = _prevWest;
-
+        
         if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
             _currDirection = 0;
             west = false;
@@ -205,21 +205,27 @@ void PlayerShip::updateNodeAndLogic(float dt) {
         
         
         if (_prevWest != west){
-                _shipNode->setScale(-_shipNode->getScaleX(), _shipNode->getScaleY());
+            _shipNode->setScale(-_shipNode->getScaleX(), _shipNode->getScaleY());
             _prevWest = west;
         }
         if ((_currDirection == 2 || _currDirection == 4) && _shipNode->getScaleX() < 0){
             _shipNode->setScale(-_shipNode->getScaleX(), _shipNode->getScaleY());
             _prevWest = !_prevWest;
         }
-       // _shadowNode->setAngle(getAngle());
+        // _shadowNode->setAngle(getAngle());
         
         
         
-        _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
-        _currFrame += _animationSpeed;
-        if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
-            _currFrame = _currDirection;
+        //Closed sails frame 0
+        b2Vec2 vel = _body->GetLinearVelocity();
+        if (hypot(vel.x, vel.y) < 1){
+            _currFrame = _currFrame = _currDirection * _numFrames;;
+        }else{
+            _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
+            _currFrame += _animationSpeed;
+            if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
+                _currFrame = _currDirection * _numFrames + 1;
+            }
         }
         
 //        CULog("frame: %f angle: %f", _currFrame, a*180/M_PI);

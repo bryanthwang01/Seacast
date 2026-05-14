@@ -2,6 +2,7 @@
 #define __PLAYER_SHIP_H__
 
 #include <cugl/cugl.h>
+#include <cmath>
 #include "../Data.h"
 
 using namespace cugl;
