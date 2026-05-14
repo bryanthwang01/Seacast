@@ -595,7 +595,7 @@ void GameplayController::update(float dt)
     for (auto it = _projectiles.begin(); it != _projectiles.end();)
     {
         auto &proj = *it;
-        if (proj->isDestroyed())
+        if (proj->isDead())
         {
             _physicsController->removeObstacle(proj);
             if (proj->getNode())
@@ -1409,7 +1409,7 @@ void GameplayController::spawnSwimmingWizard(const Vec2 &worldPos, const Vec2 &v
     }
     //CULog("try spawn swimming wizard");
     auto wiz = std::make_shared<Projectile>();
-    if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _swimmingWizardTexture, _shadowTexture))
+    if (!wiz->init(Projectile::SWIMMING_WIZARD, _screenSize, PHYSICS_SCALE, _swimmingWizardTexture, _shadowTexture, _explosionTexture))
     {
         return;
     }
@@ -1459,7 +1459,7 @@ bool GameplayController::tryRescueSwimmingWizardWithTap(const Vec2 &tapScreen)
     Vec2 ppos = _playerShip->getPosition();
     for (auto &pr : _projectiles)
     {
-        if (pr == nullptr || pr->isDestroyed() || pr->getType() != Projectile::SWIMMING_WIZARD)
+        if (pr == nullptr || pr->isDead() || pr->getType() != Projectile::SWIMMING_WIZARD)
         {
             continue;
         }
@@ -1559,7 +1559,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
     spawnPos = clampSpawnToWorld(spawnPos, _worldSize, 0.5f);
 
     std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>();
-    projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _cannonballTexture, _shadowTexture);
+    projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _cannonballTexture, _shadowTexture, _explosionTexture);
     projectile->spawn(spawnPos, aimDir * projectileSpeed, -1, angle);
 
     _physicsController->addObstacle(projectile);
