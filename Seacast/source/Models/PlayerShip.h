@@ -56,7 +56,8 @@ public:
     void applyRotationalForce(Vec2 direction, float force);
 
     // Was the ship hit this frame?
-    bool wasHit() const { return _wasHit; }
+    bool wasHit() const {return _wasHit; }
+    void resetHit(){_wasHit = false;}
 
     // Is the ship on hit cooldown?
     bool onHitCooldown() const { return _hitCooldown > 0; }
@@ -72,6 +73,8 @@ public:
     // Match node to physics body, update specific logic
     // Note: collision resolution logic (i.e. wizard removal) should happen BEFORE this is called, but AFTER the physics world update!
     void updateNodeAndLogic(float dt);
+    
+    
 };
 
 #endif

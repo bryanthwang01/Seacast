@@ -111,7 +111,29 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
         _node->addChild(_shadowNode);
         _node->addChild(_enemyNode);
         _shadowNode->setPosition(_node->getWidth() / 2, _node->getHeight() / 2);
+        
     }
+    switch (_type) {
+        case ROWBOAT:
+            kPos[0] = Vec2(2*_node->getWidth()/3, _node->getHeight()/3); //E
+            kPos[1] = Vec2(1.75*_node->getWidth()/3, _node->getHeight()/4); //NE
+            kPos[2] = Vec2(1.25*_node->getWidth()/3, _node->getHeight()/4); //NW
+            kPos[3] = Vec2(_node->getWidth()/3, _node->getHeight()/3); //W
+            kPos[4] = Vec2(_node->getWidth()/3, _node->getHeight()/3); //SW
+            kPos[5] = Vec2(2*_node->getWidth()/3, _node->getHeight()/3); // SE
+            break;
+            
+        default:
+            kPos[0] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //E
+            kPos[1] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //NE
+            kPos[2] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //NW
+            kPos[3] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //W
+            kPos[4] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //SW
+            kPos[5] = Vec2(_node->getWidth()/2, _node->getHeight()/2);  //SE
+            break;
+    }
+    
+    _enemyNode->setPosition(kPos[_currDirection]);
 
     if (_type == SHARK) {
         _enemyNode->setColor(Color4(120, 200, 255, 255));
@@ -129,6 +151,7 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
         filter.categoryBits = EnemyData::CATEGORY_BITS;
         setFilterData(filter);
     }
+    
  
     return _node != nullptr;
 }
@@ -321,28 +344,7 @@ void Enemy::updateNodeAndLogic(float dt) {
                 (float)(7 * M_PI / 6),
                 (float)(11 * M_PI / 6)
             };
-            
-            Vec2 kPos[6];
-            switch (_type) {
-                case ROWBOAT:
-                    kPos[0] = Vec2(2*_node->getWidth()/3, _node->getHeight()/3); //E
-                    kPos[1] = Vec2(1.75*_node->getWidth()/3, _node->getHeight()/4); //NE
-                    kPos[2] = Vec2(1.25*_node->getWidth()/3, _node->getHeight()/4); //NW
-                    kPos[3] = Vec2(_node->getWidth()/3, _node->getHeight()/3); //W
-                    kPos[4] = Vec2(_node->getWidth()/3, _node->getHeight()/3); //SW
-                    kPos[5] = Vec2(2*_node->getWidth()/3, _node->getHeight()/3); // SE
-                    
-                    break;
-                default:
-                    kPos[0] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //E
-                    kPos[1] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //NE
-                    kPos[2] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //NW
-                    kPos[3] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //W
-                    kPos[4] = Vec2(_node->getWidth()/2, _node->getHeight()/2); //SW
-                    kPos[5] = Vec2(_node->getWidth()/2, _node->getHeight()/2);  //SE
-                    
-                    break;
-            }
+        
             
             
             

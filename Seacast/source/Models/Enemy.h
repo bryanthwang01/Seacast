@@ -60,6 +60,8 @@ private:
     float _pathReplanTimer;
     cugl::Vec2 _lastPathGoal;
     bool  _hasPath;
+    
+    Vec2 kPos[6];
 
 public:
     Enemy();

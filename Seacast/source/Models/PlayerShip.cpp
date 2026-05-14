@@ -131,7 +131,6 @@ bool PlayerShip::consumePendingHitSource(Vec2 &outWorldPoint) {
 }
 
 bool PlayerShip::hit() {
-    //CULog("hit attempted");
     //CULog("cooldown value: %x", _hitCooldown);
     if (!_wasHit && !onHitCooldown()) {
         _wasHit = true;
@@ -238,7 +237,7 @@ void PlayerShip::updateNodeAndLogic(float dt) {
         // TODO: update the node to match the ship's velocity
 
         // Hit flag immediately set to false (is only ever true for a portion of the update loop)
-        _wasHit = false;
+        //_wasHit = false;
         if (onHitCooldown()) _hitCooldown--;
     }
     

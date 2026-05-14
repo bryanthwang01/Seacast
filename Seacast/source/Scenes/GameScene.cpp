@@ -161,6 +161,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
                                {
         if (down) {
             _isOpen = false;
+            CULog("exit button");
         }
     });
     
@@ -174,7 +175,7 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
     
     _tutorialLabel->setAnchor(Vec2(0.5f, 0.5f));
     _tutorialLabel->setPosition(Vec2(getSize().width * 0.5f,
-                                     getSize().height * 0.2f));
+                                     getSize().height * 0.3f));
 
     _tutorialLabel->setForeground(Color4::BLACK);
     _tutorialLabel->setVisible(false);

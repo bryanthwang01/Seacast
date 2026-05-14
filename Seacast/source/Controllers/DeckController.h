@@ -71,6 +71,12 @@ private:
     float _animationSpeed;
     float _currFrame;
     float _numFrames;
+    
+    float _shakeDuration;
+    float _currShake;
+    bool _isShaking;
+    float _shakeIntensity;
+    Vec2 _origPosition;
 
 public:
 #pragma mark Constructors
@@ -184,6 +190,9 @@ public:
 
     // Initiate bell ringing
     void ringBell(float volume);
+    
+    //Shake effect
+    void shake();
 
 //#pragma mark Visual
     /**

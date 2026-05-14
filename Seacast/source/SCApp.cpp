@@ -164,6 +164,7 @@ void SeacastApp::update(float dt) {
                 break;
                 
             case GAME:
+                
                 if (_game.isOpen()) {
                     _game.update(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
                     if (_tutorialActive && !_game.isPaused())
@@ -239,17 +240,7 @@ void SeacastApp::update(float dt) {
                             _game.setActive(true);
                             _game.open();
                             
-                        }else if (!_game.isOpen()){ //exit
-                            _game.setActive(false);
-                            _game.dispose();
-                            
-                            _tutorialActive = false;
-                            _scene = MENU;
-                            _menu.init(_assets);
-                            _menu.setSpriteBatch(_batch);
-                            _menu.setActive(true);
-                            _menu.open();
-                        } else if (_game.isSettingsOpen()){ //settings
+                        }else if (_game.isSettingsOpen()){ //settings
                             if (!_settings.isActive()) {
                                 _settings.open();
                                 _settings.setActive(true);
@@ -263,17 +254,18 @@ void SeacastApp::update(float dt) {
                                 _game.closeSettings();
                             }
                         }
-                        
-                    }else if (!_game.isOpen()) { //back to menu
-                        _game.setActive(false);
-                        _game.dispose();
-                        
-                        _tutorialActive = false;
-                        _scene = MENU;
-                        _menu.init(_assets);
-                        _menu.setSpriteBatch(_batch);
-                        _menu.setActive(true);
                     }
+                        
+                }else { //back to menu
+                    _game.setActive(false);
+                    _game.dispose();
+                    CULog("exit");
+                    _tutorialActive = false;
+                    _scene = MENU;
+                    _menu.init(_assets);
+                    _menu.setSpriteBatch(_batch);
+                    _menu.setActive(true);
+                    _menu.open();
                 }
                 break;
 

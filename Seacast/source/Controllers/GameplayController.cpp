@@ -715,9 +715,11 @@ void GameplayController::update(float dt)
         
     // Update physics world, get collision reports
     vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
-        
+      
+    
     if (_playerShip->wasHit())
     {
+        //CULog("hit");
         Vec2 src;
         bool spawnSwimming = false; // Whether or not the removed wizard becomes a swimming wizard
 
@@ -742,6 +744,7 @@ void GameplayController::update(float dt)
         }
 
         _deckController->removeWizard(1, spawnSwimming);
+        _playerShip->resetHit();
     }
         
     // Do collision resolutions (add things)
@@ -807,11 +810,11 @@ void GameplayController::update(float dt)
     if (transitionState >= 1.0f)
     {
         _deckController->preUpdate(dt);
-        return;
+        //return;
     }
 
     // If we are anywhere between 0.0 and 1.0, a transition is happening: block all ocean interactions
-    if (transitionState > 0.0f)
+    if (transitionState > 0.0f && transitionState < 1.0f)
     {
         return;
     }
@@ -1142,14 +1145,28 @@ void GameplayController::postUpdate(float dt)
 }
 
 void GameplayController::updateEnemyIndicators() {
-    if (!_indicatorTexture || _deckIsOpen)
+//    if (!_indicatorTexture || _deckIsOpen)
+//    {
+//        // Hide all indicators if the deck is open or missing texture
+//        for (auto& ind : _indicators) {
+//            if (ind.node) ind.node->setVisible(false);
+//        }
+//        return;
+//    }
+    if (!_indicatorTexture)
     {
-        // Hide all indicators if the deck is open or missing texture
         for (auto& ind : _indicators) {
             if (ind.node) ind.node->setVisible(false);
         }
         return;
     }
+
+    // Always hide all first, then selectively show below if deck is not open
+    for (auto& ind : _indicators) {
+        if (ind.node) ind.node->setVisible(false);
+    }
+
+    if (_deckIsOpen) return;  // <-- exit after hiding, not before
 
     float currentScale = _world->getScaleX();
     cugl::Vec2 worldPos = _world->getPosition();
@@ -1647,10 +1664,7 @@ void GameplayController::dispose(){
     _joystickOutside = nullptr;
     
     _buffer.clear();
-    CULog("pending: %lu", AudioEngine::get()->getMusicQueue()->getPending());
-
     AudioEngine::get()->getMusicQueue()->clear(1.0f);
-    CULog("pending: %lu", AudioEngine::get()->getMusicQueue()->getPending());
 
 }
 

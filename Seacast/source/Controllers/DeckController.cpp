@@ -53,6 +53,8 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     auto bg = scene2::PolygonNode::allocWithTexture(assets->get<cugl::graphics::Texture>("deck"));
     bg->setContentSize(screenSize);
     _node->addChild(bg);
+    _origPosition = _node->getPosition();
+    
     
     setBounds(Size(screenSize.width / 2.8, screenSize.height / 2.45f));
 
@@ -82,6 +84,11 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     _numFrames = 1;
     _animationSpeed = 0.1f;
     _currFrame = 0;
+    
+    _isShaking = false;
+    _shakeDuration = 0.5f;
+    _currShake = 0.0f;
+    _shakeIntensity = 20.0f;
 }
         
 /**
@@ -151,7 +158,24 @@ void DeckController::setBounds(Size bound) {
 */
 void DeckController::preUpdate(float dt){
     if (_input == nullptr) return;
-
+    
+    if (_isShaking){
+        _node->setColor(Color4(200,55,55));
+        _currShake += dt;
+        if (_currShake >= _shakeDuration){
+            _currShake = 0.0f;
+            _isShaking = false;
+            _node->setPosition(_origPosition);
+            _node->setColor(Color4::WHITE);
+        }else{
+            float remaining = 1.0f - (_currShake / _shakeDuration);
+            float currentIntensity = _shakeIntensity * remaining;
+            float dx = ((std::rand() % 200) - 100) / 100.0f * currentIntensity;
+            float dy = ((std::rand() % 200) - 100) / 100.0f * currentIntensity;
+            _node->setPosition(_origPosition + Vec2(dx, dy));
+        }
+    }
+    
     // Update dying wizards
     for (auto it = _dyingWizards.begin(); it != _dyingWizards.end(); ) {
         auto node = it->wiz->getNode();
@@ -409,6 +433,9 @@ void DeckController::addWizard(){
 * @param num    The number of wizards to remove.
 */
 void DeckController::removeWizard(int num, bool flingOff){
+    if(_open){
+        shake();
+    }
     
     for(int i = 0; i < num; i++)
     {
@@ -481,5 +508,11 @@ void DeckController::ringBell(float volume) {
         AudioEngine::get()->play("bell", _bellSFX, false, volume, true);
         _bellFrame = 0.0f;
         _bellNode->setFrame(0);
+    }
+}
+
+void DeckController::shake(){
+    if (!_isShaking){
+        _isShaking = true;
     }
 }
