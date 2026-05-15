@@ -2,31 +2,32 @@
 
 using namespace cugl;
 
-Obstacle::Obstacle() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::ROCK), _isDestroyed(false), _lifetime(0), _alpha(1.0f) {}
+Obstacle::Obstacle() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::ROCK), _isDestroyed(false), _lifetime(0), _alpha(1.0f), _lifeState(LifeState::BUILDING), _deathTimer(0.0f), _deathDuration(0.15f), _explode(false) {}
 
-bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow) {
+bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow, std::shared_ptr<cugl::graphics::Texture> death) {
     PHYSICS_SCALE = physics_scale;
     _type = type;
     
+    _death = death;
+    
+    _currFrame = 0.0f;
     float w = 0.0f;
     float h = 0.0f;
     int rows = 0;
     int cols = 0;
-    int curFrame = 0;
     switch (_type) {
         case ROCK:
+            _lifeState = ALIVE;
             w = ObstacleData::ROCK_WIDTH;
             h = ObstacleData::ROCK_HEIGHT;
             rows = 1;
             cols = 1;
-            curFrame = 0;
             break;
         case ICEBERG:
             w = ObstacleData::ICEBERG_WIDTH;
             h = ObstacleData::ICEBERG_HEIGHT;
             rows = ObstacleData::ICEBERG_SHEET_ROWS;
             cols = ObstacleData::ICEBERG_SHEET_COLS;
-            curFrame = 5;
             break;
             
         default:
@@ -46,7 +47,7 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
     
     float scale = w * PHYSICS_SCALE / (texture->getWidth()/cols);
     _obstacleNode->setScale(scale);
-    _obstacleNode->setFrame(curFrame);
+    _obstacleNode->setFrame(_currFrame);
     
     _node = scene2::SceneNode::allocWithBounds(w*PHYSICS_SCALE, h*PHYSICS_SCALE+_obstacleNode->getHeight());
     _node->setAnchor(Vec2::ANCHOR_CENTER);
@@ -64,35 +65,35 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
 
     // Initialize physics parameters
     switch (_type) {
-    case Type::ROCK: {
-        // Rocks should never move
-        // As is, rocks will not collide with dynamic bodies (wind)
-        setBodyType(b2_staticBody);
-        //setDensity(ObstacleData::ROCK_DENSITY);
-        //setLinearDamping(ObstacleData::ROCK_LINEAR_DAMPING);
-        setFixedRotation(ObstacleData::ROCK_FIXED_ROTATION);
-        //setRestitution(ObstacleData::ROCK_RESTITUTION);
-        //setFriction(ObstacleData::ROCK_FRICTION);
+        case Type::ROCK: {
+            // Rocks should never move
+            // As is, rocks will not collide with dynamic bodies (wind)
+            setBodyType(b2_staticBody);
+            //setDensity(ObstacleData::ROCK_DENSITY);
+            //setLinearDamping(ObstacleData::ROCK_LINEAR_DAMPING);
+            setFixedRotation(ObstacleData::ROCK_FIXED_ROTATION);
+            //setRestitution(ObstacleData::ROCK_RESTITUTION);
+            //setFriction(ObstacleData::ROCK_FRICTION);
 
-        // Set unique bit value for obstacle (see physics controller for key)
-        b2Filter filter;
-        filter.categoryBits = ObstacleData::ROCK_CATEGORY_BITS;
-        setFilterData(filter);
-        break;
-    }
-    case Type::ICEBERG: {
-        setBodyType(b2_dynamicBody);
-        setDensity(ObstacleData::ICEBERG_DENSITY);
-        setLinearDamping(ObstacleData::ICEBERG_LINEAR_DAMPING);
-        setFixedRotation(ObstacleData::ICEBERG_FIXED_ROTATION);
-        setRestitution(ObstacleData::ICEBERG_RESTITUTION);
-        setFriction(ObstacleData::ICEBERG_FRICTION);
+            // Set unique bit value for obstacle (see physics controller for key)
+            b2Filter filter;
+            filter.categoryBits = ObstacleData::ROCK_CATEGORY_BITS;
+            setFilterData(filter);
+            break;
+        }
+        case Type::ICEBERG: {
+            setBodyType(b2_dynamicBody);
+            setDensity(ObstacleData::ICEBERG_DENSITY);
+            setLinearDamping(ObstacleData::ICEBERG_LINEAR_DAMPING);
+            setFixedRotation(ObstacleData::ICEBERG_FIXED_ROTATION);
+            setRestitution(ObstacleData::ICEBERG_RESTITUTION);
+            setFriction(ObstacleData::ICEBERG_FRICTION);
 
-        b2Filter filterIce;
-        filterIce.categoryBits = ObstacleData::ICEBERG_CATEGORY_BITS;
-        setFilterData(filterIce);
-        break;
-    }
+            b2Filter filterIce;
+            filterIce.categoryBits = ObstacleData::ICEBERG_CATEGORY_BITS;
+            setFilterData(filterIce);
+            break;
+        }
     }
 
     return _node != nullptr;
@@ -132,14 +133,64 @@ void Obstacle::updateNodeAndLogic(float dt) {
         _shadowNode->setPriority(_node->getPositionY());
         _obstacleNode->setPriority(_node->getPositionY());
     }
-    if (_lifetime > 0) _lifetime--;
-    if (_type == ICEBERG && _lifetime < _maxLifetime/2){
-        _alpha -= dt;
-        if (_alpha < ObstacleData::ICEBERG_MIN_ALPHA){
-            _alpha = ObstacleData::ICEBERG_MIN_ALPHA;
+    if (_type == ICEBERG){
+        if (_lifeState == LifeState::BUILDING) {
+            _currFrame = std::min(_currFrame + ObstacleData::ICEBERG_ANIMATION_SPEED, float(ObstacleData::ICEBERG_FRAMES-1));
+            _obstacleNode->setFrame(_currFrame);
+            if (_currFrame == float(ObstacleData::ICEBERG_FRAMES-1)){
+                _lifeState = ALIVE;
+            }
+        }else if (_lifeState == LifeState::DYING){
+            if (_explode){
+                _deathFrame = std::min(_deathFrame + DeathData::ICEBERG_ANIMATION_SPEED, float(DeathData::ICEBERG_FRAMES-1));
+                _deathNode->setFrame(_deathFrame);
+                
+                if (_deathFrame == DeathData::ICEBERG_FRAMES-1) {
+                    _lifeState = LifeState::DEAD;
+                }
+            }else{
+                _currFrame = std::max(_currFrame - ObstacleData::ICEBERG_ANIMATION_SPEED, 0.0f);
+                _obstacleNode->setFrame(_currFrame);
+                if (_currFrame == 0.0f) {
+                    _lifeState = LifeState::DEAD;
+                }
+            }
         }
-        _shadowNode->setColor(Color4f(1, 1, 1, _alpha));
-        _obstacleNode->setColor(Color4f(1, 1, 1, _alpha));
+        
     }
-    if (_lifetime == 0) _isDestroyed = true;
+    if (_lifeState == ALIVE){
+        if (_lifetime > 0 && _lifetime != -1) _lifetime-= dt;
+        if (_lifetime <= 0 && _lifetime != -1){ _isDestroyed = true; _lifeState = LifeState::DYING;};
+    }
+}
+
+bool Obstacle::beginDying() {
+    if (_lifeState != LifeState::ALIVE) {
+        return false;
+    }
+    _explode = true;
+    _isDestroyed = true;
+    _body->SetAwake(false);
+    _lifeState = LifeState::DYING;
+    _deathTimer = _deathDuration;
+    _obstacleNode->setVisible(false);
+    _deathNode = scene2::SpriteNode::allocWithSheet(_death, DeathData::ICEBERG_ROWS, DeathData::ICEBERG_COLS);
+    float scale =  _obstacleNode->getWidth() / (_death->getWidth() / DeathData::ICEBERG_ROWS);
+    _deathNode->setScale(scale);
+    _deathNode->setAnchor(_obstacleNode->getAnchor());
+    _deathNode->setPosition(_obstacleNode->getPosition());
+    _deathFrame      = 0;
+    _deathNode->setFrame(_deathFrame);
+    _node->addChild(_deathNode);
+    
+    if (getBody() == nullptr) return false;
+       getBody()->SetLinearVelocity(b2Vec2(0, 0));
+
+    b2Filter filter = getFilterData();
+    filter.maskBits = 0;
+    setFilterData(filter);
+    
+   
+        
+    return true;
 }

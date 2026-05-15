@@ -144,9 +144,12 @@ void PhysicsController::projectileCollision(
         Enemy *enemy = dynamic_cast<Enemy *>(other);
         if (proj->getType() == Projectile::CANNONBALL){
             enemy->beginDying();
-            proj->setDestroyed(true);
+            proj->beginDying();
             _enemiesKilled++;
         }
+//        else if(proj->getType() == Projectile::SWIMMING_WIZARD){
+//            proj->beginDying();
+//        }
         
         return;
     }
@@ -164,12 +167,14 @@ void PhysicsController::projectileCollision(
     case CollisionCategory::OBSTACLE:
     {
         Obstacle *obstacle = dynamic_cast<Obstacle *>(other);
-        if (proj->getType() != Projectile::SWIMMING_WIZARD)
-        {
-            proj->beginDying();
-            if (obstacle != nullptr && obstacle->getType() == Obstacle::ICEBERG)
-                obstacle->setDestroyed(true);
+        if (!obstacle->isAlive()) break;
+//        if (proj->getType() != Projectile::SWIMMING_WIZARD)
+//        {
+        proj->beginDying();
+        if (obstacle != nullptr && obstacle->getType() == Obstacle::ICEBERG){
+            obstacle->beginDying();
         }
+        //}
         break;
     }
     case CollisionCategory::WALL:
@@ -215,12 +220,13 @@ void PhysicsController::fieldCollision(
     case CollisionCategory::OBSTACLE:
     {
         Obstacle *obstacle = dynamic_cast<Obstacle *>(other);
+        if (!obstacle->isAlive()) break;
         if (obstacle != nullptr && obstacle->getType() == Obstacle::ROCK)
         {
-            if (field->getType() == Field::WAVE)
-            {
-                field->setDestroyed(true);
-            }
+//            if (field->getType() == Field::WAVE)
+//            {
+//                field->setDestroyed(true);
+//            }
             return;
         }
         if (field != nullptr && obstacle != nullptr)
@@ -263,7 +269,7 @@ void PhysicsController::enemyCollision(
         if (enemy->getType() == Enemy::ROWBOAT)
         {
             enemy->beginDying();
-            _enemiesKilled++;
+            //_enemiesKilled++;
         }
         break;
     }
@@ -271,13 +277,20 @@ void PhysicsController::enemyCollision(
     {
         // Eagle is not harmed by obstacles (including icebergs)
         if (enemy->getType() == Enemy::EAGLE) break;
-        if (enemy->getLinearVelocity().length() < 2.0f) break;
-
+        Obstacle *obstacle = dynamic_cast<Obstacle *>(other);
+        if (enemy->getLinearVelocity().length() < HIT_VELOCITY && obstacle->getLinearVelocity().length() < HIT_VELOCITY) break;
+        if (!obstacle->isAlive()) break;
+        
         // Check if BOTH the enemy and the obstacle are inside the visible bounds
         if (!_visibleBounds.contains(enemy->getPosition()) ||
             !_visibleBounds.contains(other->getPosition()))
         {
             break;
+        }
+        
+        
+        if (obstacle != nullptr && obstacle->getType() == Obstacle::ICEBERG){
+            obstacle->beginDying();
         }
 
         enemy->beginDying();
@@ -316,6 +329,7 @@ void PhysicsController::enemyCollision(
 void PhysicsController::obstacleCollision(
     Obstacle *obs, physics2::Obstacle *other)
 {
+    if (!obs->isAlive()) return;
     uint16 cat2 = other->getFilterData().categoryBits;
     switch (cat2)
     {
@@ -336,10 +350,11 @@ void PhysicsController::obstacleCollision(
     case CollisionCategory::OBSTACLE:
     {
         Obstacle *obstacle = dynamic_cast<Obstacle *>(other);
-        if (obstacle != nullptr && obstacle->getType() == Obstacle::ICEBERG)
-            obstacle->setDestroyed(true);
-        if (obs != nullptr && obs->getType() == Obstacle::ICEBERG)
-            obs->setDestroyed(true);
+        if ((obstacle != nullptr && obstacle->getType() == Obstacle::ICEBERG && obstacle->isAlive())
+            && (obs != nullptr && obs->getType() == Obstacle::ICEBERG && obs->isAlive())){
+            obstacle->beginDying();
+            obs->beginDying();
+        }
         break;
     }
     default:

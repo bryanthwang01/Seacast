@@ -201,6 +201,7 @@ bool Enemy::beginDying() {
     _body->SetAwake(false);
     _lifeState = LifeState::DYING;
     _deathTimer = _deathDuration;
+    _enemyNode->setVisible(false);
     _deathNode = scene2::SpriteNode::allocWithSheet(_death, DeathData::EXPLOSION_ROWS, DeathData::EXPLOSION_COLS);
     float scale =  _enemyNode->getWidth() / (_death->getWidth() / DeathData::EXPLOSION_ROWS);
     _deathNode->setScale(scale);
@@ -300,16 +301,16 @@ void Enemy::updateNodeAndLogic(float dt) {
  
     //Death
     if (_lifeState == LifeState::DYING) {
-        _deathTimer -= dt;
-        if (_deathTimer < 0.0f) {
-            _deathTimer = 0.0f;
-        }
- 
-        float t = (_deathDuration > 0.0f) ? (_deathTimer / _deathDuration) : 0.0f;
-        t = std::max(0.0f, std::min(1.0f, t));
-        Color4f dyingColor(1.0f, 1.0f, 1.0f, t);
-        _shadowNode->setColor(dyingColor);
-        _enemyNode->setColor(dyingColor);
+//        _deathTimer -= dt;
+//        if (_deathTimer < 0.0f) {
+//            _deathTimer = 0.0f;
+//        }
+// 
+//        float t = (_deathDuration > 0.0f) ? (_deathTimer / _deathDuration) : 0.0f;
+//        t = std::max(0.0f, std::min(1.0f, t));
+//        Color4f dyingColor(1.0f, 1.0f, 1.0f, t);
+//        _shadowNode->setColor(dyingColor);
+//        _enemyNode->setColor(dyingColor);
         
         _deathFrame = std::min(_deathFrame + DeathData::EXPLOSION_ANIMATION_SPEED, float(DeathData::EXPLOSION_FRAMES-1));
         _deathNode->setFrame(_deathFrame);

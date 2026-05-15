@@ -237,7 +237,7 @@ void InputController::update() {
                     // Tap / Double Tap
                     Vec2 lastPos = get<0>(_lastTap);
                     Timestamp lastTime = get<1>(_lastTap);
-                    _doubleTap = (abs(lastPos.x - _tapPos.x) <= DOUBLETAPDIST) && (Timestamp::ellapsedMillis(lastTime, _currTime) <= DOUBLETAPTIME);
+                    _doubleTap = (abs(lastPos.x - _tapPos.x) <= DOUBLETAPDIST && abs(lastPos.y - _tapPos.y) <= DOUBLETAPDIST) && (Timestamp::ellapsedMillis(lastTime, _currTime) <= DOUBLETAPTIME);
                     _tapThisFrame = !_doubleTap;
                     
                     if (_doubleTap) {

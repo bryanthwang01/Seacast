@@ -40,7 +40,7 @@ private:
     float _deathFrame;
     
     Type _type;
-    int _lifetime; // -1 means lives forever
+    float _lifetime; // -1 means lives forever
     bool _isDestroyed;
     LifeState _lifeState;
     float _deathTimer;

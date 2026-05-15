@@ -60,6 +60,9 @@
         "iceberg": {
             "file": "textures/player/iceberg.png"
         },
+        "iceberg death": {
+            "file": "textures/player/iceberg_death.png"
+        },
         "pause icon": {
             "file": "textures/ui/pause.png"
         },

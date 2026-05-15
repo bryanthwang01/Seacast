@@ -2,7 +2,7 @@
 
 using namespace cugl;
 
-Projectile::Projectile() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::CANNONBALL), _isDestroyed(false), _lifetime(0), _lifeState(LifeState::ALIVE), _deathTimer(0.0f), _deathDuration(0.15f), _explode(false) {}
+Projectile::Projectile() : physics2::PolygonObstacle(), _node(nullptr), PHYSICS_SCALE(0), _type(Type::CANNONBALL), _isDestroyed(false), _lifetime(0.0f), _lifeState(LifeState::ALIVE), _deathTimer(1.0f), _deathDuration(1.0f), _explode(false) {}
 
 bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<graphics::Texture> shadow, std::shared_ptr<graphics::Texture> death) {
     PHYSICS_SCALE = physics_scale;
@@ -19,7 +19,6 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
             _numFrames = ProjectileData::CANNONBALL_FRAMES;
             _numAngles = ProjectileData::CANNONBALL_ANGLES;
             _animationSpeed = ProjectileData::CANNONBALL_ANIMATION_SPEED;
-            _lifetime = 4.0f;
             break;
         case SWIMMING_WIZARD:
             w = ProjectileData::WIZARD_WIDTH;
@@ -27,7 +26,6 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
             _numFrames = ProjectileData::WIZARD_FRAMES;
             _numAngles = ProjectileData::WIZARD_ANGLES;
             _animationSpeed = ProjectileData::WIZARD_ANIMATION_SPEED;
-            _lifetime = -1;
             break;
             
         default:
@@ -148,52 +146,57 @@ void Projectile::updateNodeAndLogic(float dt) {
                     _lifeState = LifeState::DEAD;
                 }
             }
-        }else if (_lifeState == LifeState::ALIVE){
-            //Pick angle
-            float range = 2*M_PI/_numAngles;
-            float a = getAngle();
-            while (a < 0) a += 2.0f * M_PI;
-            while (a > 2*M_PI) a -= 2.0f * M_PI;
-            float prevDirection = _currDirection;
-            
-            if (_type == CANNONBALL){
-                if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
-                    _currDirection = 0;
-                    _shadowNode->setAngle(0);
-                }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
-                    _currDirection = 1;
-                    _shadowNode->setAngle(M_PI/6);
-                }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north
-                    _currDirection = 2;
-                    _shadowNode->setAngle(M_PI_2);
-                }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 3){ // north west
-                    _currDirection = 3;
-                    _shadowNode->setAngle(5*M_PI/6);
-                }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 4){ // west
-                    _currDirection = 4;
-                    _shadowNode->setAngle(0);
-                }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south west
-                    _currDirection = 5;
-                    _shadowNode->setAngle(7*M_PI/6);
-                }else if (a >= range/2 + 5*range && a < range/2 + 6*range && _currDirection != 6){ // south
-                    _currDirection = 6;
-                    _shadowNode->setAngle(3*M_PI_2);
-                }else if (a >= range/2 + 6*range && a < range/2 + 7*range && _currDirection != 7){ // south east
-                    _currDirection = 7;
-                    _shadowNode->setAngle(11*M_PI/6);
-                }
-                _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
-                _currFrame += _animationSpeed;
-                if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
-                    _currFrame = _currDirection * _numFrames;
-                    
-                }
-            } else if(_type == SWIMMING_WIZARD){
-                _currFrame += _animationSpeed;
-                if (_currFrame > 47){
-                    _currFrame = 0;
-                }
+        }
+       
+        //Pick angle
+        float range = 2*M_PI/_numAngles;
+        float a = getAngle();
+        while (a < 0) a += 2.0f * M_PI;
+        while (a > 2*M_PI) a -= 2.0f * M_PI;
+        float prevDirection = _currDirection;
+        
+        if (_type == CANNONBALL){
+            if ((a < range/2 || a >= 2*M_PI - range/2) && _currDirection != 0){ //east
+                _currDirection = 0;
+                _shadowNode->setAngle(0);
+            }else if (a >= range/2 && a < range/2 + range && _currDirection != 1){ //north east
+                _currDirection = 1;
+                _shadowNode->setAngle(M_PI/6);
+            }else if (a >= range/2 + range && a < range/2 + 2*range && _currDirection != 2){ // north
+                _currDirection = 2;
+                _shadowNode->setAngle(M_PI_2);
+            }else if (a >= range/2 + 2*range && a < range/2 + 3*range && _currDirection != 3){ // north west
+                _currDirection = 3;
+                _shadowNode->setAngle(5*M_PI/6);
+            }else if (a >= range/2 + 3*range && a < range/2 + 4*range && _currDirection != 4){ // west
+                _currDirection = 4;
+                _shadowNode->setAngle(0);
+            }else if (a >= range/2 + 4*range && a < range/2 + 5*range && _currDirection != 5){ // south west
+                _currDirection = 5;
+                _shadowNode->setAngle(7*M_PI/6);
+            }else if (a >= range/2 + 5*range && a < range/2 + 6*range && _currDirection != 6){ // south
+                _currDirection = 6;
+                _shadowNode->setAngle(3*M_PI_2);
+            }else if (a >= range/2 + 6*range && a < range/2 + 7*range && _currDirection != 7){ // south east
+                _currDirection = 7;
+                _shadowNode->setAngle(11*M_PI/6);
             }
+            _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
+            _currFrame += _animationSpeed;
+            if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
+                _currFrame = _currDirection * _numFrames;
+                
+            }
+        } else if(_type == SWIMMING_WIZARD){
+            _currFrame += _animationSpeed;
+            if (_currFrame > 47){
+                _currFrame = 0;
+            }
+        }
+        
+        if (_lifeState == LifeState::ALIVE){
+            if (_lifetime > 0 && _lifetime != -1) _lifetime-= dt;
+            if (_lifetime <= 0 && _lifetime != -1){ _isDestroyed = true; _lifeState = LifeState::DYING;};
         }
         
         _projectileNode->setFrame(_currFrame);
@@ -205,8 +208,6 @@ void Projectile::updateNodeAndLogic(float dt) {
         _projectileNode->setPriority(_node->getPositionY());
         
     }
-    if (_lifetime > 0 && _lifetime != -1) _lifetime--;
-    if (_lifetime <= 0 && _lifetime != -1){ _isDestroyed = true; _lifeState = LifeState::DYING;};
 }
 
 bool Projectile::beginDying() {
@@ -218,16 +219,16 @@ bool Projectile::beginDying() {
     _body->SetAwake(false);
     _lifeState = LifeState::DYING;
     _deathTimer = _deathDuration;
-    if (_explode){
-        _deathNode = scene2::SpriteNode::allocWithSheet(_death, DeathData::EXPLOSION_ROWS, DeathData::EXPLOSION_COLS);
-        float scale =  _projectileNode->getWidth() / (_death->getWidth() / DeathData::EXPLOSION_ROWS);
-        _deathNode->setScale(scale);
-        _deathNode->setAnchor(_projectileNode->getAnchor());
-        _deathNode->setPosition(_projectileNode->getPosition());
-        _deathFrame      = 0;
-        _deathNode->setFrame(_deathFrame);
-        _node->addChild(_deathNode);
-    }
+    _projectileNode->setVisible(false);
+    _deathNode = scene2::SpriteNode::allocWithSheet(_death, DeathData::EXPLOSION_ROWS, DeathData::EXPLOSION_COLS);
+    float scale =  _projectileNode->getWidth() / (_death->getWidth() / DeathData::EXPLOSION_ROWS);
+    _deathNode->setScale(scale);
+    _deathNode->setAnchor(_projectileNode->getAnchor());
+    _deathNode->setPosition(_projectileNode->getPosition());
+    _deathFrame      = 0;
+    _deathNode->setFrame(_deathFrame);
+    _node->addChild(_deathNode);
+    
     
     if (getBody() == nullptr) return false;
        getBody()->SetLinearVelocity(b2Vec2(0, 0));

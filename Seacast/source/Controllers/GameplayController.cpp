@@ -38,7 +38,7 @@ using namespace audio;
     /** Straight-line wave speed */
     static constexpr float kIncomingWaveSpeed = 6.5f;
     static constexpr float kIncomingWaveMagnitude = 12.0f;
-    static constexpr float kIncomingWaveTestInterval = 4.0f;
+    static constexpr float kIncomingWaveTestInterval = 9.0f;
 
     /** chance to spawn a swimming-wizard pickup when the player ship is hit */
     static constexpr int kSwimWizardSpawnOnHitPercent = 50;
@@ -65,6 +65,7 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     _forceFieldTexture = assets->get<cugl::graphics::Texture>("force field");
     _incomingWaveTexture = assets->get<cugl::graphics::Texture>("huge wave");
     _iceFieldTexture = assets->get<cugl::graphics::Texture>("iceberg");
+    _iceDeathTexture = assets->get<cugl::graphics::Texture>("iceberg death");
     _deckWizardTexture = assets->get<cugl::graphics::Texture>("deck wizard");
     _deckTexture = assets->get<cugl::graphics::Texture>("deck");
     _deckTopTexture = assets->get<cugl::graphics::Texture>("deck top");
@@ -442,7 +443,7 @@ void GameplayController::startGameplay()
     {
         std::printf("Obstacle");
         std::shared_ptr<Obstacle> obstacle = std::make_shared<Obstacle>();
-        obstacle->init(Obstacle::ROCK, _screenSize, PHYSICS_SCALE, _obstacleTexture, _shadowTexture);
+        obstacle->init(Obstacle::ROCK, _screenSize, PHYSICS_SCALE, _obstacleTexture, _shadowTexture, _iceDeathTexture);
         obstacle->spawn(_obstaclePositions[i]);
         _obstacles.emplace_back(obstacle);
         _physicsController->addObstacle(obstacle);
@@ -695,7 +696,7 @@ void GameplayController::update(float dt)
     for (auto it = _obstacles.begin(); it != _obstacles.end();)
     {
         auto &obs = *it;
-        if (obs->isDestroyed())
+        if (obs->isDead())
         {
             _physicsController->removeObstacle(obs);
             if (obs->getNode())
@@ -736,7 +737,7 @@ void GameplayController::update(float dt)
     }
 
     //incoming waves
-    if (!_deckIsOpen && _playerShip && _wave ==0) // TEMP: only have waves on last wave
+    if (!_deckIsOpen && _playerShip && _wave > 2) // Only have waves after wave 3
     {
         _incomingWaveTimer += simDt;
         if (_incomingWaveTimer >= kIncomingWaveTestInterval)
@@ -917,7 +918,7 @@ void GameplayController::update(float dt)
                     Vec2 origin = _playerShip->getPosition();
                     //float speed = 5.0f + 4.0f * static_cast<float>(numWind - 1);
                     float speed = diminishingPowerCalculator(numWind, 5.0f, 0.8f, 0.4f);
-                    float lifetime = 40.0f;
+                    float lifetime = numWind*3.0f;
                     //float magnitude = 10.0f * static_cast<float>(numWind);
                     float magnitude = diminishingPowerCalculator(numWind, 10.0f, 0.8f, 0.4f);
                         
@@ -1573,7 +1574,7 @@ void GameplayController::spawnEnemyProjectile(const std::shared_ptr<Enemy> &enem
 
     std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>();
     projectile->init(Projectile::CANNONBALL, _screenSize, PHYSICS_SCALE, _cannonballTexture, _shadowTexture, _explosionTexture);
-    projectile->spawn(spawnPos, aimDir * projectileSpeed, -1, angle);
+    projectile->spawn(spawnPos, aimDir * projectileSpeed, 3.0f, angle);
 
     _physicsController->addObstacle(projectile);
     _projectiles.push_back(projectile);
@@ -1590,7 +1591,7 @@ void GameplayController::spawnIceberg(const Vec2 &position)
     if (_iceFieldTexture != nullptr)
     {
         // 2x2 sheet: frame 0 = top-left (cyan / ice variant).
-        iceOk = iceberg->init(Obstacle::Type::ICEBERG, _screenSize, PHYSICS_SCALE, _iceFieldTexture, _shadowTexture);
+        iceOk = iceberg->init(Obstacle::Type::ICEBERG, _screenSize, PHYSICS_SCALE, _iceFieldTexture, _shadowTexture, _iceDeathTexture);
     }
     if (iceOk)
     {
@@ -1727,6 +1728,7 @@ void GameplayController::dispose(){
     _forceFieldTexture = nullptr;
     _incomingWaveTexture = nullptr;
     _iceFieldTexture = nullptr;
+    _iceDeathTexture = nullptr;
     _oceanTexture = nullptr;
     _oceanCardTexture = nullptr;
     _shadowTexture = nullptr;

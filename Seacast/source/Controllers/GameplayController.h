@@ -261,6 +261,7 @@ private:
     /** Incoming wave field art (see assets.json "huge wave"). */
     std::shared_ptr<cugl::graphics::Texture> _incomingWaveTexture;
     std::shared_ptr<cugl::graphics::Texture> _iceFieldTexture;
+    std::shared_ptr<cugl::graphics::Texture> _iceDeathTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanTexture;
     std::shared_ptr<cugl::graphics::Texture> _oceanCardTexture;
     std::shared_ptr<cugl::graphics::Texture> _shadowTexture;

@@ -47,7 +47,7 @@ constexpr float ICEBERG_COOLDOWN_DECAY = 0.5f;
 
 // ===== ANIMATION =====
 constexpr int ICEBERG_FRAMES = 6;
-constexpr float ICEBERG_ANIMATION_SPEED = 0.075f;
+constexpr float ICEBERG_ANIMATION_SPEED = 0.1f;
 
 constexpr int ICEBERG_SHEET_ROWS = 2;
 constexpr int ICEBERG_SHEET_COLS = 3;
@@ -240,8 +240,13 @@ namespace DeathData {
 
 // ===== ANIMATION =====
 static constexpr int EXPLOSION_FRAMES = 12;
-static constexpr float EXPLOSION_ANIMATION_SPEED = 0.3f;
 constexpr int EXPLOSION_ROWS = 3;
 constexpr int EXPLOSION_COLS = 4;
+static constexpr float EXPLOSION_ANIMATION_SPEED = 0.3f;
 
+
+static constexpr int ICEBERG_FRAMES = 6;
+static constexpr float ICEBERG_ANIMATION_SPEED = 0.2f;
+constexpr int ICEBERG_ROWS = 2;
+constexpr int ICEBERG_COLS = 3;
 }

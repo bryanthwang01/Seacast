@@ -72,7 +72,7 @@ public:
 
     bool init(Type type, cugl::Size screenSize, float physics_scale,
               std::shared_ptr<cugl::graphics::Texture> texture,
-              std::shared_ptr<cugl::graphics::Texture> shadow,std::shared_ptr<cugl::graphics::Texture> death);
+              std::shared_ptr<cugl::graphics::Texture> shadow, std::shared_ptr<cugl::graphics::Texture> death);
 
     std::shared_ptr<cugl::scene2::SceneNode> getNode() const;
     Type getType() const;

@@ -179,7 +179,7 @@ void Field::exertForces()
             if (_type == WIND){
                 dragCoefficient = 10.0f;
             }else{
-                dragCoefficient = 5.0f;
+                dragCoefficient = 2.5f;
             }
             b2Vec2 force = dragCoefficient * obs->getBody()->GetMass() * diff;
             
