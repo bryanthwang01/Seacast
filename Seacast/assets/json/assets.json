@@ -169,6 +169,16 @@
             "file": "sounds/music/game2.ogg",
             "stream": true
         },
+        "victory" : {
+            "type": "sample",
+            "file": "sounds/music/victory.ogg",
+            "stream": true
+        },
+        "defeat" : {
+            "type": "sample",
+            "file": "sounds/music/defeat.ogg",
+            "stream": true
+        },
         "win" : {
             "type": "sample",
             "file": "sounds/sfxs/bell.wav",
