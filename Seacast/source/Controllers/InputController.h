@@ -87,6 +87,11 @@ protected:
     /** Which finger is on the right joystick */
     float _rightStickFinger;
     
+    /** The base position of the left joystick */
+    cugl::Vec2 _leftStickBase;
+    /** The current position of the left joystick */
+    cugl::Vec2 _leftStickPos;
+    
     
     /** True if a tap was detected this frame */
     bool _tapThisFrame;
@@ -242,6 +247,12 @@ public:
     
     /** Returns the current finger on the left joystick */
     float getLeftStickFinger() { return _leftStickFinger; }
+    
+    /** Returns the base position of the left joystick */
+    cugl::Vec2 getLeftStickBase() const { return _leftStickBase; }
+    
+    /** Returns the current position of the left joystick */
+    cugl::Vec2 getLeftStickPos() const { return _leftStickPos; }
     
     /** Returns the current finger on the right joystick */
     float getRightStickFinger() { return _rightStickFinger; }

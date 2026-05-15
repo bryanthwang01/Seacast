@@ -60,7 +60,8 @@ bool InputController::init(Size screenSize, float joystickRadius, float dragThre
     _screenSize = screenSize;
     _joystickRadius = joystickRadius;
     _dragThresholdDistance = dragThresh;
-    _maxDragDist = 0.0f;
+    _maxDragDist1 = 0.0f;
+    _maxDragDist2 = 0.0f;
     _lastTap = std::make_tuple(Vec2(), Timestamp());
     
 #ifdef CU_TOUCH_SCREEN
@@ -204,6 +205,8 @@ void InputController::update() {
 #else
                 _leftStickFinger = 0;
 #endif
+                _leftStickBase = startPos;
+                _leftStickPos = curr;
             }
         }
         else if (down) {
@@ -213,6 +216,7 @@ void InputController::update() {
             }
 
             if (isJoystickZone(startPos)) {
+                _leftStickPos = curr;
                 Vec2 dir = curr - startPos;
                 dir.y = -dir.y;
                 

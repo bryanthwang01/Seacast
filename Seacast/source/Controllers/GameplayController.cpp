@@ -990,8 +990,8 @@ void GameplayController::drawJoystick(const std::shared_ptr<graphics::SpriteBatc
         return;
     }
     
-    cugl::Vec2 base = _inputController->getTapPos();
-    cugl::Vec2 curr = _inputController->getPosition(1);
+    cugl::Vec2 base = _inputController->getLeftStickBase();
+    cugl::Vec2 curr = _inputController->getLeftStickPos();
 
     base.y = _screenSize.height - base.y;
     curr.y = _screenSize.height - curr.y;
