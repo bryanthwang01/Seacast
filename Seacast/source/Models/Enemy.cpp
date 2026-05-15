@@ -75,6 +75,9 @@ bool Enemy::init(Type type, Size screenSize, float physics_scale,
  
     float h = w * EnemyData::HEIGHT_RATIO;
  
+    w *= ScaleData::SHIPS_SCALE;
+    h *= ScaleData::SHIPS_SCALE;
+    
     PolyFactory factory;
     Poly2 shadowPoly = factory.makeEllipse(0, 0, 2 * w / 3, h);
  
@@ -301,16 +304,6 @@ void Enemy::updateNodeAndLogic(float dt) {
  
     //Death
     if (_lifeState == LifeState::DYING) {
-//        _deathTimer -= dt;
-//        if (_deathTimer < 0.0f) {
-//            _deathTimer = 0.0f;
-//        }
-// 
-//        float t = (_deathDuration > 0.0f) ? (_deathTimer / _deathDuration) : 0.0f;
-//        t = std::max(0.0f, std::min(1.0f, t));
-//        Color4f dyingColor(1.0f, 1.0f, 1.0f, t);
-//        _shadowNode->setColor(dyingColor);
-//        _enemyNode->setColor(dyingColor);
         
         _deathFrame = std::min(_deathFrame + DeathData::EXPLOSION_ANIMATION_SPEED, float(DeathData::EXPLOSION_FRAMES-1));
         _deathNode->setFrame(_deathFrame);

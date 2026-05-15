@@ -16,6 +16,8 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
         case CANNONBALL:
             w = ProjectileData::CANNONBALL_WIDTH;
             h = ProjectileData::CANNONBALL_HEIGHT;
+            w *= ScaleData::SHIPS_SCALE;
+            h *= ScaleData::SHIPS_SCALE;
             _numFrames = ProjectileData::CANNONBALL_FRAMES;
             _numAngles = ProjectileData::CANNONBALL_ANGLES;
             _animationSpeed = ProjectileData::CANNONBALL_ANIMATION_SPEED;
@@ -23,6 +25,8 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
         case SWIMMING_WIZARD:
             w = ProjectileData::WIZARD_WIDTH;
             h = ProjectileData::WIZARD_HEIGHT;
+            w *= ScaleData::ENVIRONMENT_SCALE;
+            h *= ScaleData::ENVIRONMENT_SCALE;
             _numFrames = ProjectileData::WIZARD_FRAMES;
             _numAngles = ProjectileData::WIZARD_ANGLES;
             _animationSpeed = ProjectileData::WIZARD_ANIMATION_SPEED;

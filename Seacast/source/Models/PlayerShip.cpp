@@ -16,6 +16,8 @@ bool PlayerShip::init(Size screenSize, float physics_scale, std::shared_ptr<cugl
     // Define a simple circle for the ship shadow
     float w = PlayerShipData::SHIP_WIDTH;
     float h = PlayerShipData::SHIP_HEIGHT;
+    w *= ScaleData::SHIPS_SCALE;
+    h *= ScaleData::SHIPS_SCALE;
     PolyFactory factory;
     Poly2 shadowPoly = factory.makeEllipse(0,0,3*w/4,h);
     
@@ -79,6 +81,7 @@ void PlayerShip::spawn(const Vec2& pos, const Vec2& velocity,  float angle) {
 void PlayerShip::applyForwardForce(float force) {
     if (_body == nullptr) return;
     float currAngle = getAngle();
+    force *= ScaleData::SHIPS_SCALE;
     b2Vec2 forceVec = b2Vec2(2*force/3 * cos(currAngle), 2*force/3 * sin(currAngle));
     getBody()->ApplyForceToCenter(forceVec, true);
 }

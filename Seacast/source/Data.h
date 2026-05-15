@@ -56,8 +56,8 @@ constexpr int ICEBERG_SHEET_COLS = 3;
 
 namespace ProjectileData {
 // ===== SIZE =====
-constexpr float CANNONBALL_WIDTH = 1.0f;
-constexpr float CANNONBALL_HEIGHT = 0.5f;
+constexpr float CANNONBALL_WIDTH = 1.25f;
+constexpr float CANNONBALL_HEIGHT = 0.75f;
 
 constexpr float WIZARD_WIDTH = 1.5f;
 constexpr float WIZARD_HEIGHT = 0.75f;
@@ -70,7 +70,7 @@ constexpr float CANNONBALL_ANIMATION_SPEED = 0.1f;
 
 constexpr int WIZARD_FRAMES = 7;
 constexpr int WIZARD_ANGLES = 7;
-constexpr float WIZARD_ANIMATION_SPEED = 0.55f;
+constexpr float WIZARD_ANIMATION_SPEED = 0.2f;
 
 
 
@@ -250,3 +250,11 @@ static constexpr float ICEBERG_ANIMATION_SPEED = 0.2f;
 constexpr int ICEBERG_ROWS = 2;
 constexpr int ICEBERG_COLS = 3;
 }
+
+namespace ScaleData {
+
+// ===== ANIMATION =====
+static constexpr float SHIPS_SCALE = 1.35f; //enemy ships, player ship, cannonballs
+static constexpr float ENVIRONMENT_SCALE = 1.0f; //wave obstacles, icebergs, force, rocks, swimming wizards
+}
+

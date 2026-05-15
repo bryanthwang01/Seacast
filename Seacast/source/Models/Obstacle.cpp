@@ -33,6 +33,8 @@ bool Obstacle::init(Type type, Size screenSize, float physics_scale, std::shared
         default:
             break;
     }
+    w *= ScaleData::ENVIRONMENT_SCALE;
+    h *= ScaleData::ENVIRONMENT_SCALE;
     
     // Define a simple circle for the ship shadow
     PolyFactory factory;

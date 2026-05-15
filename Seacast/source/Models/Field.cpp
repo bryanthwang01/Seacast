@@ -37,6 +37,8 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
             _animationSpeed = FieldData::WIND_ANIMATION_SPEED;
             h = FieldData::WIND_HEIGHT;
             w = FieldData::WIND_WIDTH;
+            w *= ScaleData::ENVIRONMENT_SCALE;
+            h *= ScaleData::ENVIRONMENT_SCALE;
             
             _numFrames = FieldData::WIND_FRAMES;
             _numAngles = FieldData::WIND_ANGLES;
@@ -68,6 +70,8 @@ bool Field::init(Type type, Size screenSize, float physics_scale, std::shared_pt
             _numAngles = FieldData::WAVE_ANGLES;
             h = (screenSize.height * FieldData::WAVE_SCREEN_HEIGHT_RATIO)/PHYSICS_SCALE; // size of ocean cards
             w = (h * (texture->getWidth()/_numFrames)/(texture->getHeight()/_numAngles))/FieldData::WAVE_SHAPE_COMPRESS; // shape to texture
+            w *= ScaleData::ENVIRONMENT_SCALE;
+            h *= ScaleData::ENVIRONMENT_SCALE;
             //CULog("wave: w %f h %f", w, h);
             
             shadowPoly = factory.makeRect(-w/2, -h/2, w/2, h/2);
