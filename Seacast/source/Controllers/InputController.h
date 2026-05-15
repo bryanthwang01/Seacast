@@ -47,7 +47,10 @@ protected:
     bool _prevDown2;
 
     float _dragThresholdDistance; // How far a pressed finger must move before registering as a drag instead of a tap
-    float _maxDragDist; // The maximum distance of the current gesture
+    float _maxDragDist1; // The maximum distance of the current gesture for finger 1
+    float _maxDragDist2; // The maximum distance of the current gesture for finger 2
+    cugl::Vec2 _startPos1; // The start position of finger 1
+    cugl::Vec2 _startPos2; // The start position of finger 2
 
 protected:
 	/** The key for the mouse listeners */

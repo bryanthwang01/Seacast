@@ -1616,28 +1616,25 @@ void GameplayController::spawnIceberg(const Vec2 &position)
 
 bool GameplayController::inSafeArea(Vec2 tap)
 {
-    //// cannot place too close to the ship (middle box of screen)
-    //bool horizontalShipBounds = tap.x >= _screenSize.width / 2 - _safeArea.width / 2 && tap.x <= _screenSize.width / 2 + _safeArea.width / 2;   // In horizontal middle 5th of screen
-    //bool verticalShipBounds = tap.y >= _screenSize.height / 2 - _safeArea.height / 2 && tap.y <= _screenSize.height / 2 + _safeArea.height / 2; // In verticle middle 5th of screen
-    //return horizontalShipBounds && verticalShipBounds;                                                                                          // In middle ship box
-
     if (!_playerShip || !_world) return false;
 
-    // 1. Get current scale and camera offset
+    // Convert screen tap (Y-down) to Y-up
+    Vec2 tapW = tap;
+    tapW.y = _screenSize.height - tapW.y;
+
+    // Get current scale and camera offset
     float currentScale = _world->getScaleX();
     Vec2 worldPos = _world->getPosition();
 
-    // 2. Convert the ship's world position to Y-up screen coordinates
-    Vec2 shipScreen = (_playerShip->getPosition() * PHYSICS_SCALE * currentScale) + worldPos;
+    // Convert tap position to physics coordinates
+    Vec2 tapWorld = (tapW - worldPos) / (PHYSICS_SCALE * currentScale);
 
-    // 3. Convert the Y-up screen position to Y-down to match the 'tap' coordinate system
-    shipScreen.y = _screenSize.height - shipScreen.y;
+    // Calculate safe area radius in physics coordinates based on the pixel safe area
+    float safeAreaRadiusPhysics = (_safeArea.width / 2.0f) / (PHYSICS_SCALE * currentScale);
 
-    // 4. Check bounds against the ACTUAL screen position of the ship
-    bool horizontalShipBounds = tap.x >= shipScreen.x - _safeArea.width / 2 && tap.x <= shipScreen.x + _safeArea.width / 2;
-    bool verticalShipBounds = tap.y >= shipScreen.y - _safeArea.height / 2 && tap.y <= shipScreen.y + _safeArea.height / 2;
-
-    return horizontalShipBounds && verticalShipBounds;
+    // Check if the tap is within the ship's physical radius
+    float distanceSq = tapWorld.distanceSquared(_playerShip->getPosition());
+    return distanceSq <= (safeAreaRadiusPhysics * safeAreaRadiusPhysics);
 }
 
 float GameplayController::nearestOceanCard(float posY)
@@ -1692,13 +1689,19 @@ void GameplayController::updateMaxCooldowns(){
 }
 
 void GameplayController::dispose(){
-    _inputController->dispose();
-    _inputController = nullptr;
-    _deckController->dispose();
-    _deckController = nullptr;
+    if (_inputController) {
+        _inputController->dispose();
+        _inputController = nullptr;
+    }
+    if (_deckController) {
+        _deckController->dispose();
+        _deckController = nullptr;
+    }
     _aiController = nullptr;
-    _physicsController->dispose();
-    _physicsController = nullptr;
+    if (_physicsController) {
+        _physicsController->dispose();
+        _physicsController = nullptr;
+    }
     
     _enemies.clear();
     _fields.clear();
@@ -1740,8 +1743,9 @@ void GameplayController::dispose(){
     _joystickOutside = nullptr;
     
     _buffer.clear();
-    AudioEngine::get()->getMusicQueue()->clear(1.0f);
-
+    if (AudioEngine::get()) {
+        AudioEngine::get()->getMusicQueue()->clear(1.0f);
+    }
 }
 
 void GameplayController::queueMusic(){
