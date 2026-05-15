@@ -79,7 +79,7 @@ void PlayerShip::spawn(const Vec2& pos, const Vec2& velocity,  float angle) {
 void PlayerShip::applyForwardForce(float force) {
     if (_body == nullptr) return;
     float currAngle = getAngle();
-    b2Vec2 forceVec = b2Vec2(force/2 * cos(currAngle), force/2 * sin(currAngle));
+    b2Vec2 forceVec = b2Vec2(2*force/3 * cos(currAngle), 2*force/3 * sin(currAngle));
     getBody()->ApplyForceToCenter(forceVec, true);
 }
 

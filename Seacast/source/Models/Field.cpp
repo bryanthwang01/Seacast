@@ -175,7 +175,12 @@ void Field::exertForces()
             
             // Apply a force proportional to the difference in velocity and the object's mass.
             // This acts like aerodynamic drag, accelerating the object to the wind's speed.
-            float dragCoefficient = 10.0f; // Adjust this to make wind stronger or weaker
+            float dragCoefficient;// Adjust this to make wind stronger or weaker
+            if (_type == WIND){
+                dragCoefficient = 10.0f;
+            }else{
+                dragCoefficient = 5.0f;
+            }
             b2Vec2 force = dragCoefficient * obs->getBody()->GetMass() * diff;
             
             obs->getBody()->ApplyForceToCenter(force, true);

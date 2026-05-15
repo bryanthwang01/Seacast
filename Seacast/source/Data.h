@@ -193,7 +193,7 @@ constexpr int SHARK_FRAMES = 1;
 constexpr float SHARK_ANIMATION_SPEED = 0.1f;
 
 constexpr int ANGLES = 6;
-constexpr int BASIC_FRAMES = 1;
+constexpr int BASIC_FRAMES = 6;
 constexpr int ROWBOAT_FRAMES = 24;
 
 
