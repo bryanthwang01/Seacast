@@ -103,6 +103,9 @@ public:
                 _rootNode->setPositionY(0); // Reset position in case we re-open
             }
             _startButton->activate();
+            _startButton->setDown(false);
+            if (_tutorialButton) _tutorialButton->setDown(false);
+            if (_settingsButton) _settingsButton->setDown(false);
         }
     };
     
