@@ -82,7 +82,7 @@ void PlayerShip::applyForwardForce(float force) {
     if (_body == nullptr) return;
     float currAngle = getAngle();
     force *= ScaleData::SHIPS_SCALE;
-    b2Vec2 forceVec = b2Vec2(2*force/3 * cos(currAngle), 2*force/3 * sin(currAngle));
+    b2Vec2 forceVec = b2Vec2(4*force/5 * cos(currAngle), 4*force/5 * sin(currAngle));
     getBody()->ApplyForceToCenter(forceVec, true);
 }
 

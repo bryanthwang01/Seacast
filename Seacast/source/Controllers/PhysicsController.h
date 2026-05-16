@@ -40,16 +40,23 @@ private:
     int _enemiesKilled;
 
     cugl::Rect _visibleBounds;
+    
+    //sound effects
+    shared_ptr<cugl::audio::Sound> _crashSFX;
+    shared_ptr<cugl::audio::Sound> _explosionSFX;
+    shared_ptr<cugl::audio::Sound> _cawSFX;
+    shared_ptr<cugl::audio::Sound> _screamSFX;
+    float _sfxVolume;
 
 public:
 
 
-    PhysicsController(float scale=50) : PHYSICS_SCALE(scale), _enemiesKilled(0) {};
+    PhysicsController(float scale=50) : PHYSICS_SCALE(scale), _enemiesKilled(0), _sfxVolume(1.0f) {};
 
     ~PhysicsController() { dispose(); }
     
     // World size IN PHYSICS UNITS (meters)
-    bool init(const Size& worldSize);
+    bool init(const Size& worldSize, const std::shared_ptr<cugl::AssetManager> &assets);
 
     void createWorldBounds(const Rect& bounds);
 
@@ -95,6 +102,8 @@ public:
     int getEnemiesKilled(){return _enemiesKilled;};
 
     void setVisibleBounds(const cugl::Rect& bounds) { _visibleBounds = bounds; }
+    
+    void updateSFXVolume(float volume){_sfxVolume = volume;};
 
     void dispose();
 };

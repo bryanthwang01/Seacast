@@ -1,7 +1,11 @@
+#include <cugl/audio/CUAudioEngine.h>
+#include <cugl/audio/CUAudioQueue.h>
 #include "PhysicsController.h"
 using namespace cugl;
+using namespace std;
+using namespace audio;
 
-bool PhysicsController::init(const Size &worldSize)
+bool PhysicsController::init(const Size &worldSize, const std::shared_ptr<cugl::AssetManager> &assets)
 {
     _world = std::make_shared<physics2::ObstacleWorld>();
     Rect bounds = Rect(Vec2(0, 0), Vec2(worldSize.width, worldSize.height));
@@ -18,6 +22,11 @@ bool PhysicsController::init(const Size &worldSize)
     { this->detectExit(contact); };
     _world->shouldCollide = [this](b2Fixture *a, b2Fixture *b)
     { return this->testForCollision(a, b); };
+    
+    _crashSFX = assets->get<Sound>("crash");
+    _explosionSFX = assets->get<Sound>("explosion");
+    _cawSFX = assets->get<Sound>("caw");
+    _screamSFX = assets->get<Sound>("scream");
 
     return true;
 }
@@ -127,6 +136,8 @@ void PhysicsController::projectileCollision(
         }
         proj->beginDying();
         projectile->beginDying();
+        AudioEngine::get()->play("explosion", _explosionSFX, false, _sfxVolume, true);
+
         break;
     }
     case CollisionCategory::FIELD:
@@ -145,6 +156,7 @@ void PhysicsController::projectileCollision(
         if (proj->getType() == Projectile::CANNONBALL){
             enemy->beginDying();
             proj->beginDying();
+            AudioEngine::get()->play("explosion", _explosionSFX, false, _sfxVolume, true);
             _enemiesKilled++;
         }
 //        else if(proj->getType() == Projectile::SWIMMING_WIZARD){
@@ -162,6 +174,12 @@ void PhysicsController::projectileCollision(
             playerShip->hit();
         }
         proj->beginDying();
+        if (proj->getType() == Projectile::CANNONBALL){
+            AudioEngine::get()->play("explosion", _explosionSFX, false, _sfxVolume, true);
+        }else if (proj->getType() == Projectile::SWIMMING_WIZARD){
+            AudioEngine::get()->play("scream", _screamSFX, false, _sfxVolume, true);
+        }
+
         break;
     }
     case CollisionCategory::OBSTACLE:
@@ -171,6 +189,12 @@ void PhysicsController::projectileCollision(
 //        if (proj->getType() != Projectile::SWIMMING_WIZARD)
 //        {
         proj->beginDying();
+        if (proj->getType() == Projectile::CANNONBALL){
+            AudioEngine::get()->play("explosion", _explosionSFX, false, _sfxVolume, true);
+        }else if (proj->getType() == Projectile::SWIMMING_WIZARD){
+            AudioEngine::get()->play("scream", _screamSFX, false, _sfxVolume, true);
+        }
+        
         if (obstacle != nullptr && obstacle->getType() == Obstacle::ICEBERG){
             obstacle->beginDying();
         }
@@ -182,6 +206,7 @@ void PhysicsController::projectileCollision(
         if (proj->getType() != Projectile::SWIMMING_WIZARD)
         {
             proj->beginDying();
+            AudioEngine::get()->play("explosion", _explosionSFX, false, _sfxVolume, true);
         }
         break;
     }
@@ -269,6 +294,8 @@ void PhysicsController::enemyCollision(
         if (enemy->getType() == Enemy::ROWBOAT)
         {
             enemy->beginDying();
+            AudioEngine::get()->play("explosion", _explosionSFX, false, _sfxVolume, true);
+
             //_enemiesKilled++;
         }
         break;
@@ -294,6 +321,8 @@ void PhysicsController::enemyCollision(
         }
 
         enemy->beginDying();
+        AudioEngine::get()->play("explosion", _explosionSFX, false, _sfxVolume, true);
+
         _enemiesKilled++;
         break;
     }
@@ -316,6 +345,8 @@ void PhysicsController::enemyCollision(
             if (enemy->getType() == Enemy::EAGLE || enemy2->getType() == Enemy::EAGLE) break;
             enemy->beginDying();
             enemy2->beginDying();
+            AudioEngine::get()->play("explosion", _explosionSFX, false, _sfxVolume, true);
+
             _enemiesKilled += 2;
         }
         break;
@@ -343,6 +374,7 @@ void PhysicsController::obstacleCollision(
             {
                 playerShip->setPendingHitSource(obs->getPosition());
                 playerShip->hit();
+                AudioEngine::get()->play("crash", _crashSFX, false, _sfxVolume, true);
             }
         }
         break;
@@ -354,6 +386,7 @@ void PhysicsController::obstacleCollision(
             && (obs != nullptr && obs->getType() == Obstacle::ICEBERG && obs->isAlive())){
             obstacle->beginDying();
             obs->beginDying();
+            AudioEngine::get()->play("crash", _crashSFX, false, _sfxVolume, true);
         }
         break;
     }
@@ -517,4 +550,8 @@ void PhysicsController::dispose()
     _world->dispose();
     walls.clear();
     toAdd.clear();
+    _crashSFX = nullptr;
+    _explosionSFX = nullptr;
+    _cawSFX = nullptr;
+    _screamSFX = nullptr;
 }

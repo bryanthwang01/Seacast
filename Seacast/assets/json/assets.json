@@ -182,16 +182,6 @@
             "file": "sounds/music/defeat.ogg",
             "stream": true
         },
-        "win" : {
-            "type": "sample",
-            "file": "sounds/sfxs/bell.wav",
-            "stream": false
-        },
-        "lose" : {
-            "type": "sample",
-            "file": "sounds/sfxs/bell.wav",
-            "stream": false
-        },
         "bell" : {
             "type": "sample",
             "file": "sounds/sfxs/bell.wav",
@@ -199,32 +189,32 @@
         },
         "crash" : {
             "type": "sample",
-            "file": "sounds/sfxs/bell.wav",
+            "file": "sounds/sfxs/crash.wav",
             "stream": false
         },
         "caw" : {
             "type": "sample",
-            "file": "sounds/sfxs/bell.wav",
+            "file": "sounds/sfxs/caw.wav",
             "stream": false
         },
         "scream" : {
             "type": "sample",
-            "file": "sounds/sfxs/bell.wav",
+            "file": "sounds/sfxs/scream.wav",
             "stream": false
         },
         "explosion" : {
             "type": "sample",
-            "file": "sounds/sfxs/bell.wav",
+            "file": "sounds/sfxs/explosion.wav",
             "stream": false
         },
-        "help" : {
+        "sploosh" : {
             "type": "sample",
-            "file": "sounds/sfxs/bell.wav",
+            "file": "sounds/sfxs/sploosh.wav",
             "stream": false
         },
         "yay" : {
             "type": "sample",
-            "file": "sounds/sfxs/bell.wav",
+            "file": "sounds/sfxs/yay.wav",
             "stream": false
         }
     },
