@@ -270,7 +270,7 @@ bool PlayerShip::beginDying() {
     }
     _body->SetAwake(false);
     _lifeState = LifeState::DYING;
-    _shadowNode->setVisible(false)
+    _shadowNode->setVisible(false);
     _shipNode->setVisible(false);
     _deathNode = scene2::SpriteNode::allocWithSheet(_death, 4, 4);
     float scale =  _shipNode->getWidth() / (_death->getWidth() / 2);
