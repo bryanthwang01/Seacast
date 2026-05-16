@@ -67,6 +67,7 @@ private:
     bool _isBellRinging;
     
     std::shared_ptr<cugl::audio::Sound> _bellSFX;
+    std::shared_ptr<cugl::audio::Sound> _screamSFX;
     
     float _animationSpeed;
     float _currFrame;
@@ -77,6 +78,7 @@ private:
     bool _isShaking;
     float _shakeIntensity;
     Vec2 _origPosition;
+
 
 public:
 #pragma mark Constructors
@@ -155,8 +157,9 @@ public:
      *
      * @param num    The number of wizards to remove.
      * @param flingOff   whether to animate the wizard flinging off screen or not
+     * @param voluume   The sfx volume
      */
-    void removeWizard(int num = 1, bool flingOff = false);
+    void removeWizard(int num = 1, bool flingOff = false, float volume = 1);
 
 #pragma mark Attributes
     /**

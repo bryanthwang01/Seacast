@@ -98,6 +98,11 @@ public:
     
 private:
 
+    //sound effects
+    shared_ptr<cugl::audio::Sound> _splooshSFX;
+    shared_ptr<cugl::audio::Sound> _yaySFX;
+    shared_ptr<cugl::audio::Sound> _cawSFX;
+    
     // These nodes are also accessed by GameScene
     // Gameplay visuals and entities on-screen
     std::shared_ptr<scene2::SceneNode> _world;

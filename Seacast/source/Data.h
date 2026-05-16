@@ -70,7 +70,7 @@ constexpr float CANNONBALL_ANIMATION_SPEED = 0.1f;
 
 constexpr int WIZARD_FRAMES = 7;
 constexpr int WIZARD_ANGLES = 7;
-constexpr float WIZARD_ANIMATION_SPEED = 0.2f;
+constexpr float WIZARD_ANIMATION_SPEED = 0.3f;
 
 
 

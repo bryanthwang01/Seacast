@@ -76,6 +76,8 @@ void DeckController::init(Size screenSize, std::shared_ptr<InputController> inpu
     _node->addChild(_bellNode);
     
     _bellSFX = assets->get<cugl::audio::Sound>("bell");
+    _screamSFX= assets->get<cugl::audio::Sound>("scream");
+
 
     for (int i = 0; i < num; i++) {
         addWizard();
@@ -100,6 +102,7 @@ void DeckController::dispose(){
     _wizardTexture = nullptr;
     _bellNode = nullptr;
     _bellSFX = nullptr;
+    _screamSFX = nullptr;
     for (auto &w : _wizards)
     {
         w->dispose();
@@ -432,10 +435,14 @@ void DeckController::addWizard(){
 *
 * @param num    The number of wizards to remove.
 */
-void DeckController::removeWizard(int num, bool flingOff){
+void DeckController::removeWizard(int num, bool flingOff, float volume){
     if(_open){
         shake();
     }
+    if (flingOff && _open){
+        AudioEngine::get()->play("scream", _screamSFX, false, volume, true);
+    }
+
     
     for(int i = 0; i < num; i++)
     {

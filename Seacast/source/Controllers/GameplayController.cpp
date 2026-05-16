@@ -82,6 +82,10 @@ void GameplayController::loadAssets(const std::shared_ptr<cugl::AssetManager> &a
     
     _buffer.push_back(assets->get<Sound>("game track 1"));
     _buffer.push_back(assets->get<Sound>("game track 2"));
+    
+    _splooshSFX = assets->get<Sound>("sploosh");
+    _yaySFX = assets->get<Sound>("yay");
+    _cawSFX = assets->get<Sound>("caw");
 }
 
 void GameplayController::loadLevel(const std::shared_ptr<cugl::JsonValue> &level)
@@ -283,7 +287,7 @@ void GameplayController::reset()
     // Create new controllers
 
     _physicsController = std::make_shared<PhysicsController>();
-    _physicsController->init(_worldSize);
+    _physicsController->init(_worldSize, _assets);
 
     _aiController = std::make_shared<AIController>();
 
@@ -625,6 +629,7 @@ void GameplayController::update(float dt)
             if (et == Enemy::BASIC || et == Enemy::SHARK)
             {
                 spawnSwimmingWizard(enemy->getPosition(), Vec2::ZERO);
+                AudioEngine::get()->play("sploosh", _splooshSFX, false, _sfxVolume, true);
             }
             _aiController->removeEnemy(enemy.get());
             _physicsController->removeObstacle(enemy);
@@ -643,7 +648,8 @@ void GameplayController::update(float dt)
                     bool grabbed = _aiController->updateEagle(enemy, _playerShip, simDt);
                     if (grabbed)
                     {
-                        _deckController->removeWizard(1);
+                        AudioEngine::get()->play("caw", _cawSFX, false, _sfxVolume, true);
+                        _deckController->removeWizard(1, false, _sfxVolume);
                         CULog("Eagle stole a wizard!");
                     }
                 }
@@ -766,6 +772,7 @@ void GameplayController::update(float dt)
     _physicsController->setVisibleBounds(visiblePhysicsBounds);
         
     // Update physics world, get collision reports
+    _physicsController->updateSFXVolume(_sfxVolume);
     vector<std::shared_ptr<cugl::physics2::PolygonObstacle>> toAdd = _physicsController->update(simDt);
       
     
@@ -791,11 +798,12 @@ void GameplayController::update(float dt)
             {
                 //CULog("spawn wiz!");
                 spawnSwimmingWizard(p + away * 5.0f, away * 10.0f);
+                AudioEngine::get()->play("sploosh", _splooshSFX, false, _sfxVolume, true);
                 spawnSwimming = true;
             }
         }
 
-        _deckController->removeWizard(1, spawnSwimming);
+        _deckController->removeWizard(1, spawnSwimming, _sfxVolume);
         _playerShip->resetHit();
     }
         
@@ -1491,6 +1499,8 @@ bool GameplayController::tryRescueSwimmingWizardWithTap(const Vec2 &tapScreen)
         pr->setDestroyed(true);
         _deckController->addWizard();
         _wizardRescued = true;
+        AudioEngine::get()->play("yay", _yaySFX, false, _sfxVolume, true);
+
         return true;
     }
     return false;
@@ -1749,6 +1759,10 @@ void GameplayController::dispose(){
     _explosionTexture = nullptr;
     _joystickInside = nullptr;
     _joystickOutside = nullptr;
+    
+    _splooshSFX = nullptr;
+    _yaySFX = nullptr;
+    _cawSFX = nullptr;
     
     _buffer.clear();
     if (AudioEngine::get()) {
