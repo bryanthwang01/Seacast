@@ -878,7 +878,7 @@ void GameplayController::update(float dt)
     // All ocean player inputs here
     // Apply a rotational force based on joystick direction
     Vec2 dir = _inputController->getLeftStick().getNormalization();
-    _playerShip->applyRotationalForce(dir, num / 4);
+    _playerShip->applyRotationalForce(dir, num *1.2f);
         
     /* Wind spell: swipe on ocean spawns a moving wind field
         *
