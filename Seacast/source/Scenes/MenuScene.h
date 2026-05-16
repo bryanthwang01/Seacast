@@ -22,7 +22,9 @@ protected:
     shared_ptr<scene2::Button> _startButton;
     shared_ptr<scene2::Button> _settingsButton;
     shared_ptr<scene2::Button> _tutorialButton;
-    
+
+    // The root node for the entire menu UI, used for transitions
+    std::shared_ptr<cugl::scene2::SceneNode> _rootNode;
     
     struct OceanCard {
         // Node
@@ -38,6 +40,9 @@ protected:
     float _yMax;
     float _yMin;
     float _yStep;
+
+    float _transitionState; // -1 for no transition, 0 for fully in menu scene (but transitioning)
+    float _transitionRate; // Number of seconds a transition should last
     
     
 public:
@@ -90,7 +95,16 @@ public:
     void render() override;
     
     //Opens the menu scene. Must be called whenever the scene is reopened!
-    void open(){if (!_isOpen){_isOpen = true; _startButton->activate();}}; //_settingsButton->activate();}};
+    void open() {
+        if (!_isOpen) {
+            _isOpen = true;
+            _transitionState = -1.0f;
+            if (_rootNode) {
+                _rootNode->setPositionY(0); // Reset position in case we re-open
+            }
+            _startButton->activate();
+        }
+    };
     
     bool isOpen(){return _isOpen;};
     bool isTutorial(){return _tutorialOn;};
@@ -98,6 +112,7 @@ public:
     bool settingsOpen(){return _settingsOn;};
     void setSettingsOpen(bool open){_settingsOn = open;};
     
+    bool isTransitioning() { return _transitionState >= 0.0f; }
 };
 
 #endif /* __MENU_SCENE_H__ */

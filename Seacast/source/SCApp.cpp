@@ -133,6 +133,16 @@ void SeacastApp::update(float dt) {
             case MENU:
                 if (_menu.isOpen()) {
                     _menu.update(dt, _settings.getMusicVolume());
+
+                    // Initialize the game scene in the background as soon as the transition out of menu starts
+                    if (_menu.isTransitioning() && !_game.isActive()) {
+                        _game.init(_assets, _level, _wave);
+                        _game.setSpriteBatch(_batch);
+                        _game.setActive(true);
+                        
+                        // Update the game ONE TIME to fully initialize
+                        _game.update(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
+                    }
                     
                     if (_menu.settingsOpen()) {
                         if (!_settings.isActive()) {
@@ -152,10 +162,14 @@ void SeacastApp::update(float dt) {
                     _menu.setActive(false);
                     _tutorialActive = _menu.isTutorial();
                     _menu.dispose();
+
+                    if (!_game.isActive()) {
+                        _game.init(_assets, _level, _wave);
+                        _game.setSpriteBatch(_batch);
+                        _game.setActive(true);
+                        _game.update(dt, _settings.getMusicVolume(), _settings.getSFXVolume());
+                    }
                     
-                    _game.init(_assets, _level, _wave);
-                    _game.setSpriteBatch(_batch);
-                    _game.setActive(true);
                     _game.open();
                     _scene = GAME;
                     if (_tutorialActive)
@@ -285,7 +299,14 @@ void SeacastApp::draw() {
             break;
 
         case MENU:
+            // If the game has been initialized during the transition, draw it behind the menu
+            if (_game.isActive()) {
+                _game.render();
+            }
+
+            // Draw the menu on top of the game scene
             _menu.render();
+
             if (_menu.settingsOpen()) {
                 _settings.render();
             }
