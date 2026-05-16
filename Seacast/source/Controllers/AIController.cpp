@@ -542,6 +542,12 @@ void AIController::updateEnemy(
         const float trackSpeed  = speed * 0.4f;
         const float chargeSpeed = speed * 0.55f; // More subtle effect
         const float chargeRange = 8.0f;
+        const float cancelRange = 20.0f; // The distance at which the rowboat gives up the divebomb
+
+        if (enemy->isCharging() && dist > cancelRange) {
+            // Stop charging if too far from player
+            enemy->setCharging(false);
+        }
 
         if (enemy->isCharging()) {
             Vec2 dir = enemy->getChargeDirection();
