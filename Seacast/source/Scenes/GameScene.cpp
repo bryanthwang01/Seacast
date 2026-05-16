@@ -251,6 +251,11 @@ void GameScene::resume()
 
 void GameScene::update(float dt, float musicVolume, float sfxVolume)
 {
+
+    // Clamp to guarantee safe audio engine values
+    musicVolume = std::max(0.0f, std::min(1.0f, musicVolume));
+    sfxVolume = std::max(0.0f, std::min(1.0f, sfxVolume));
+
     //Gameplay
     if (_gameplayController.getGameState() == 0 && !isPaused()){
         _gameplayController.update(dt);
@@ -262,7 +267,7 @@ void GameScene::update(float dt, float musicVolume, float sfxVolume)
     
     if (!_played && _gameplayController.getGameState() != 0){
         _curVol = musicVolume;
-        _curVol -= dt;
+        _curVol = max(_curVol - dt, 0.0f);
         AudioEngine::get()->getMusicQueue()->setVolume(_curVol); //Update volume
         if (_gameplayController.getGameState() == 1){
             AudioEngine::get()->play("defeat", _loseSound, false, sfxVolume, true);
@@ -278,11 +283,19 @@ void GameScene::update(float dt, float musicVolume, float sfxVolume)
             _done = true;
         }
         
+        _curVol = std::max(0.0f, std::min(1.0f, _curVol));
         AudioEngine::get()->getMusicQueue()->setVolume(_curVol); //Update volume
     }else{
-        if (_curVol != musicVolume){
-            _curVol = min(_curVol + dt, musicVolume);
+        if (std::abs(_curVol - musicVolume) < 0.01f) {
+            _curVol = musicVolume;
         }
+        else if (_curVol < musicVolume) {
+            _curVol = std::min(_curVol + dt, musicVolume);
+        }
+        else {
+            _curVol = std::max(_curVol - dt, musicVolume);
+        }
+        _curVol = std::max(0.0f, std::min(1.0f, _curVol));
         AudioEngine::get()->getMusicQueue()->setVolume(_curVol); //Update volume
     }
     
@@ -610,8 +623,21 @@ void GameScene::setTutorialText(std::string text)
         return;
 
     _tutorialLabel->setVisible(true);
+    _tutorialLabel->setScale(1.0f);
     _tutorialLabel->setText(text);
 
+
+    // Force the label to update its internal bounding box.
+    _tutorialLabel->doLayout();
+    _tutorialLabel->setPosition(Vec2(getSize().width * 0.5f, getSize().height * 0.3f));
+
+    // Calculate the maximum allowed width (leaving a 5% buffer on each side)
+    float maxWidth = getSize().width * 0.9f;
+    // If the text is still wider than the screen, shrink it down
+    if (_tutorialLabel->getWidth() > maxWidth) {
+        float scaleDown = maxWidth / _tutorialLabel->getWidth();
+        _tutorialLabel->setScale(scaleDown);
+    }
 }
 
 void GameScene::initWinScreen(){
@@ -660,6 +686,8 @@ void GameScene::reset(){
     _winInit = false;
     _played = false;
     _done = false;
+
+    _curVol = 1.0f;
     
     _gameplayController.reset();
     _gameplayController.startGameplay();

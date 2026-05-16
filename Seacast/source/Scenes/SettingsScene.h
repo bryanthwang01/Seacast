@@ -47,7 +47,7 @@ public:
      * This constructor does not allocate any objects or start the game.
      * This allows us to use the object without a heap pointer.
      */
-    SettingsScene() : cugl::scene2::Scene2() {}
+    SettingsScene() : cugl::scene2::Scene2(), _musicVolume(1.0f), _sfxVolume(1.0f) {}
 
     /**
      * Disposes of all (non-static) resources allocated to this mode.

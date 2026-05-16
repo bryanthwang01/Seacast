@@ -120,7 +120,7 @@ std::string TutorialController::getCurrentText()
     switch (_state)
     {
         case TutorialState::OpenDeck:
-            return string("Double tap on the ship\nto open the deck");
+            return string("Double tap on the ship to open the deck");
         
         case TutorialState::DragWind:
             return string("Drag the wizard to 'Wind' slot");
@@ -138,16 +138,16 @@ std::string TutorialController::getCurrentText()
             return string("Drag the wizard to 'Force' slot");
             
         case TutorialState::CastForce:
-            return string("Swipe from the ship to enemy\nto cast the force spell");
+            return string("Swipe from the ship to enemy to cast the force spell");
         
         case TutorialState::DragIce:
-            return string("You can also try other spells,\nwhat about ice?");
+            return string("You can also try other spells, what about ice?");
             
         case TutorialState::CastIce:
-            return string("Tap on the screen to\nspawn an iceberg there");
+            return string("Tap on the screen to spawn an iceberg there");
             
         case TutorialState::WizardRescue:
-            return string("Tap on the floating wizard\nto rescue them");
+            return string("Tap on the floating wizard to rescue them");
             
         case TutorialState::Complete:
             return string("Now you completed the tutorial!");
