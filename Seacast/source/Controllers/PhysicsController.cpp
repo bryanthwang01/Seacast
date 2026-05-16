@@ -228,6 +228,9 @@ void PhysicsController::fieldCollision(
         if (field != nullptr && enemy != nullptr)
         {
             field->addToWithin(enemy);
+            if (enemy->getType() == Enemy::EAGLE && field->getType() == Field::WIND) {
+                enemy->beginDying();
+            }
         }
         break;
     }
