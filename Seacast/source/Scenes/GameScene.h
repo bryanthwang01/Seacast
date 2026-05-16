@@ -52,6 +52,12 @@ protected:
     int _numVertices;
     float _cooldownRadius;
     
+    shared_ptr<cugl::audio::Sound> _winSound;
+    shared_ptr<cugl::audio::Sound> _loseSound;
+    bool _played;
+    bool _done;
+    float _curVol;
+    
 
     /**Whether the game is paused */
     bool _isPaused;
