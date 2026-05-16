@@ -185,7 +185,7 @@ void Projectile::updateNodeAndLogic(float dt) {
                 _currDirection = 7;
                 _shadowNode->setAngle(11*M_PI/6);
             }
-            _currFrame += _numFrames * (_currDirection - prevDirection); //Update row
+            _currFrame += _numFrames * abs(_currDirection - prevDirection); //Update row
             _currFrame += _animationSpeed;
             if (_currFrame > (_numFrames * (_currDirection+1)) - 1){
                 _currFrame = _currDirection * _numFrames;

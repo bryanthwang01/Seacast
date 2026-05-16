@@ -281,6 +281,8 @@ private:
     std::shared_ptr<cugl::graphics::Texture> _bellTexture;
     
     std::shared_ptr<cugl::graphics::Texture> _explosionTexture;
+    std::shared_ptr<cugl::graphics::Texture> _playerDeath;
+
 
 
     cugl::Size _worldSize; // Physics units

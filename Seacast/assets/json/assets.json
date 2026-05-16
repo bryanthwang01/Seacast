@@ -54,6 +54,9 @@
         "player ship": {
             "file": "textures/player/player_ship.png"
         },
+        "player death": {
+            "file": "textures/player/player_ship_death.png"
+        },
         "force field": {
             "file": "textures/player/force.png"
         },

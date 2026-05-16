@@ -8,12 +8,20 @@
 using namespace cugl;
 
 class PlayerShip : public physics2::PolygonObstacle {
+public:
+    enum LifeState {
+        ALIVE,
+        DYING,
+        DEAD
+    };
 private:
     float PHYSICS_SCALE;
     
     std::shared_ptr<scene2::SceneNode> _node;
     std::shared_ptr<scene2::SpriteNode> _shadowNode;
     std::shared_ptr<scene2::SpriteNode> _shipNode;
+    std::shared_ptr<scene2::SpriteNode>      _deathNode;
+    std::shared_ptr<cugl::graphics::Texture> _death;
     
     //std::shared_ptr<physics2::PolygonObstacle> _body;
     std::shared_ptr<graphics::Texture> _texture;
@@ -37,11 +45,15 @@ private:
     /** World point for swimming-wizard knockback (set by physics before hit). */
     bool _hasPendingHitSource;
     cugl::Vec2 _pendingHitSource;
+    
+    LifeState _lifeState;
+    float _deathFrame;
 
 public:
+    
     PlayerShip();
 
-    bool init(Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<cugl::graphics::Texture> shadow);
+    bool init(Size screenSize, float physics_scale, std::shared_ptr<graphics::Texture> texture, std::shared_ptr<cugl::graphics::Texture> shadow, std::shared_ptr<graphics::Texture> death);
 
     //std::shared_ptr<scene2::SceneNode> getNode() const;
     std::shared_ptr<scene2::SceneNode> getNode() const;
@@ -59,6 +71,11 @@ public:
     // Was the ship hit this frame?
     bool wasHit() const {return _wasHit; }
     void resetHit(){_wasHit = false;}
+    
+    bool isAlive() const { return _lifeState == LifeState::ALIVE; }
+    bool isDying() const { return _lifeState == LifeState::DYING; }
+    bool isDead() const { return _lifeState == LifeState::DEAD; }
+    bool beginDying();
 
     // Is the ship on hit cooldown?
     bool onHitCooldown() const { return _hitCooldown > 0; }
