@@ -50,10 +50,10 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     Size dimen = getSize();
     
     
-    std::shared_ptr<scene2::SceneNode> scene = assets->get<scene2::SceneNode>("title screen");
-    scene->setContentSize(dimen);
-    scene->doLayout();
-    addChild(scene);
+    _rootNode = assets->get<scene2::SceneNode>("title screen");
+    _rootNode->setContentSize(dimen);
+    _rootNode->doLayout();
+    addChild(_rootNode);
     
     _ship = assets->get<scene2::SceneNode>("title screen.ship");
     _ship->setScale(dimen.height/900);
@@ -94,7 +94,9 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     _startButton->addListener([this](const std::string &name, bool down)
     {
         if (down) {
-            _isOpen = false;
+            //_isOpen = false;
+            // Initiate transition instead of immediately closing
+            _transitionState = 0.0f;
         }
     });
     
@@ -118,6 +120,9 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     
     _menuMusic = assets->get<Sound>("menu");
 
+    _transitionState = -1;
+    _transitionRate = 1;
+
     return true;
 }
 /**
@@ -128,6 +133,7 @@ void MenuScene::dispose() {
     _settingsButton = nullptr;
     _tutorialButton = nullptr;
     _menuMusic = nullptr;
+    _rootNode = nullptr; // Clear root node
     
     for (auto &card : _waveCards)
     {
@@ -136,7 +142,7 @@ void MenuScene::dispose() {
     _waveCards.clear();
     _ship = nullptr;
     
-    AudioEngine::get()->getMusicQueue()->clear(1.0f);
+    //AudioEngine::get()->getMusicQueue()->clear(1.0f);
     Scene2::dispose();
 }
 
@@ -156,17 +162,43 @@ void MenuScene::update(float dt, float musicVolume) {
 
     AudioEngine::get()->getMusicQueue()->setVolume(musicVolume); //Update volume
 
-    if (_settingsOn){
-        _startButton->deactivate();
-        _tutorialButton->deactivate();
-        _settingsButton->deactivate();
-        _settingsButton->setVisible(false);
-        _settingsButton->setDown(false);
-    }else{
-        _startButton->activate();
-        _settingsButton->setVisible(true);
-        _settingsButton->activate();
-        _tutorialButton->activate();
+    // If transition is happening, do transition
+    if (_transitionState >= 0.0f) {
+        // Deactivate all buttons on the first frame of the transition
+        if (_startButton->isActive()) {
+            _startButton->deactivate();
+            _settingsButton->deactivate();
+            _tutorialButton->deactivate();
+        }
+
+        _transitionState += dt;
+
+        // Calculate interpolation and move the entire root node up
+        float t = _transitionState / _transitionRate;
+        if (t > 1.0f) t = 1.0f;
+
+        _rootNode->setPositionY(t * SCENE_HEIGHT);
+
+        // Transition is complete
+        if (_transitionState >= _transitionRate) {
+            _isOpen = false;
+        }
+    }
+    else {
+        // If no transition happening, then handle other button pressing
+        if (_settingsOn) {
+            _startButton->deactivate();
+            _tutorialButton->deactivate();
+            _settingsButton->deactivate();
+            _settingsButton->setVisible(false);
+            _settingsButton->setDown(false);
+        }
+        else {
+            if (!_startButton->isActive()) _startButton->activate();
+            _settingsButton->setVisible(true);
+            if (!_settingsButton->isActive()) _settingsButton->activate();
+            if (!_tutorialButton->isActive()) _tutorialButton->activate();
+        }
     }
     for (auto &card : _waveCards)
     {

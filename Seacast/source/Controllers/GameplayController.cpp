@@ -298,6 +298,10 @@ void GameplayController::reset()
     _deckController->init(_screenSize, _inputController, 5, _assets);
     _deckController->preUpdate(0);
     _hud->addChild(_deckController->getNode());
+    if (_deckController->getNode()) { // This starts off as closed
+        _deckController->getNode()->setVisible(false);
+        _deckController->getNode()->setColor(Color4(255, 255, 255, 0));
+    }
     
     // This will eventually be removed
     if (_backgroundLayer && _oceanTexture)
@@ -872,6 +876,8 @@ void GameplayController::update(float dt)
     // If we are anywhere between 0.0 and 1.0, a transition is happening: block all ocean interactions
     if (transitionState > 0.0f && transitionState < 1.0f)
     {
+        //return;
+        postUpdate(dt); // Only visual updates
         return;
     }
         
