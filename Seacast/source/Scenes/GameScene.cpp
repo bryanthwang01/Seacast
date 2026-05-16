@@ -181,6 +181,11 @@ bool GameScene::init(const std::shared_ptr<cugl::AssetManager> &assets,
     _tutorialLabel->setVisible(false);
 
     _ui->addChild(_tutorialLabel);
+    
+    _winSound = assets->get<Sound>("victory");
+    _loseSound = assets->get<Sound>("defeat");
+    _played = false;
+    _done = false;
 
     return true;
 }
@@ -207,6 +212,8 @@ void GameScene::dispose()
     _totalWizards = nullptr;
     _wave = nullptr;
     _enemiesRemaining = nullptr;
+    _winSound = nullptr;
+    _loseSound = nullptr;
     Scene2::dispose();
     _gameplayController.dispose();
 }
@@ -249,10 +256,35 @@ void GameScene::update(float dt, float musicVolume, float sfxVolume)
         _gameplayController.update(dt);
     }
     
-    AudioEngine::get()->getMusicQueue()->setVolume(musicVolume); //Update volume
-
     _gameplayController.setMusicVolume(musicVolume);
     _gameplayController.setSFXVolume(sfxVolume);
+    
+    
+    if (!_played && _gameplayController.getGameState() != 0){
+        _curVol = musicVolume;
+        _curVol -= dt;
+        AudioEngine::get()->getMusicQueue()->setVolume(_curVol); //Update volume
+        if (_gameplayController.getGameState() == 1){
+            AudioEngine::get()->play("defeat", _loseSound, false, sfxVolume, true);
+        }else if (_gameplayController.getGameState() == 2){
+            AudioEngine::get()->play("victory", _winSound, false, sfxVolume, true);
+        }
+        _played = true;
+    }else if (_played && !_done){
+        _curVol = max(_curVol - dt, 0.0f);
+        
+        if (!AudioEngine::get()->isActive("defeat") && !AudioEngine::get()->isActive("victory")){
+            _curVol += dt;
+            _done = true;
+        }
+        
+        AudioEngine::get()->getMusicQueue()->setVolume(_curVol); //Update volume
+    }else{
+        if (_curVol != musicVolume){
+            _curVol = min(_curVol + dt, musicVolume);
+        }
+        AudioEngine::get()->getMusicQueue()->setVolume(_curVol); //Update volume
+    }
     
     //UI
     if (_pauseButton->isDown())
@@ -626,6 +658,8 @@ void GameScene::reset(){
     _pauseRequested = false;
     _restartRequested = false;
     _winInit = false;
+    _played = false;
+    _done = false;
     
     _gameplayController.reset();
     _gameplayController.startGameplay();
