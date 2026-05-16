@@ -105,7 +105,8 @@ bool MenuScene::init(const std::shared_ptr<cugl::AssetManager>& assets) {
     {
         if (down) {
             //CULog("Click button");
-            _isOpen = false;
+            //_isOpen = false;
+            _transitionState = 0.0f;
             _tutorialOn = true;
         }
     });

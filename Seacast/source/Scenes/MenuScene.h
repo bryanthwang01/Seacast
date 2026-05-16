@@ -98,6 +98,7 @@ public:
     void open() {
         if (!_isOpen) {
             _isOpen = true;
+            _tutorialOn = false;
             _transitionState = -1.0f;
             if (_rootNode) {
                 _rootNode->setPositionY(0); // Reset position in case we re-open
