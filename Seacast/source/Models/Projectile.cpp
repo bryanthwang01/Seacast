@@ -61,6 +61,7 @@ bool Projectile::init(Type type, Size screenSize, float physics_scale, std::shar
     switch (_type) {
         case CANNONBALL:
             _projectileNode->setPosition(_node->getWidth()/2, 3*_node->getHeight()/5);
+            _currDirection = 0;
             break;
         case SWIMMING_WIZARD:
             _projectileNode->setPosition(_node->getWidth()/2, _node->getHeight()/2);
